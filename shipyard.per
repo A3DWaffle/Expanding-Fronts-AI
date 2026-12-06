@@ -4,14 +4,15 @@
 ;   Builds Shipyards, researches naval upgrades, and trains naval packages.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 0: SETUP
 ;	Chapter 1: BUILDINGS
-;	Chapter 2: UPGRADES
-;	Chapter 3: FISHING
-;	Chapter 4: NAVAL PACKAGES
+;	Chapter 2: WARBOATS
+;	Chapter 3: TRANSPORTS
+;	Chapter 4: UPGRADES
+;	Chapter 5: FISHING BOATS
 ;
 ; =====================================================
 ; *** Chapter 0: SETUP ***
@@ -28,6 +29,7 @@
 	(disable-self)
 )
 
+; SN sn-minimum-water-body-size-for-dock=500, sn-maximum-fish-boat-drop-distance=30
 (defrule
 	(not (map-type precipice))
 =>
@@ -37,6 +39,7 @@
 	(disable-self)
 )
 
+; SN sn-number-boat-explore-groups=1, sn-dock-defend-priority=1
 (defrule
 	(true)
 =>
@@ -45,6 +48,7 @@
 	(disable-self)
 )
 
+; SN sn-number-boat-explore-groups=0, sn-maximum-boat-explore-group-size=0 ...
 (defrule
 	(game-time > 2400)
 =>
@@ -54,14 +58,15 @@
 	(disable-self)
 )
 
+; Set lategamefish=NO
 (defrule
 	(true)
 =>
-	(set-goal boattobuild FISHBOAT)
 	(set-goal lategamefish NO)
 	(disable-self)
 )
 
+; Set support-sea=YES, support-sealift=YES (+1 SN) - WATER
 (defrule
 	(goal special-map WATER)
 =>
@@ -71,6 +76,7 @@
 	(disable-self)
 )
 
+; SN sn-desired-number-transport-escorts=2 - WATER
 (defrule
 	(goal special-map WATER)
 	(not (strategic-number sn-desired-number-transport-escorts == 2))
@@ -79,187 +85,196 @@
 )
 
 ; =====================================================
-; CHAPTER 1: BUILDINGS
+; *** Chapter 1: BUILDINGS ***
 ; =====================================================
 
 ; A HYBRID marker/fallback selects naval support even below fishing thresholds.
 ; Start one military Shipyard at TL2 without requiring a fishing economy.
 (defrule
-    (current-age >= tech-level-2)
-    (goal special-map HYBRID)
-    (building-type-count-total BLDG-TRAINBOAT == 0)
-    (building-type-count BLDG-DROPCARBON > 0)
-    (building-type-count BLDG-POWERCORE > 0)
-    (can-build BLDG-TRAINBOAT)
-    (not (too-many-unpowered-buildings))
-    (not (goal buildpause YES))
-    (goal raid-build-open YES)
+	(current-age >= tech-level-2)
+	(goal special-map HYBRID)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
+	(building-type-count-total BLDG-TRAINBOAT == 0)
+	(building-type-count BLDG-DROPCARBON > 0)
+	(building-type-count BLDG-POWERCORE > 0)
+	(can-build BLDG-TRAINBOAT)
+	(not (too-many-unpowered-buildings))
 =>
-    (build BLDG-TRAINBOAT)
+	(build BLDG-TRAINBOAT)
 )
 
+; Build BLDG-TRAINBOAT - WATER
 (defrule
 	(goal special-map WATER)
 	(goal support-sealift YES)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
 	(building-type-count-total BLDG-TRAINBOAT == 0)
 	(building-type-count-total BLDG-DROPCARBON > 0)
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(can-build-with-escrow BLDG-TRAINBOAT)
 	(not (too-many-unpowered-buildings))
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINBOAT)
 	(set-goal resourcerefund cshipyard)
 )
 
+; Build BLDG-TRAINBOAT (< 3) - TL2+ WATER
 (defrule
 	(current-age >= tech-level-2)
 	(goal special-map WATER)
 	(goal support-sealift YES)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
 	(building-type-count-total BLDG-TRAINBOAT < 3)
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(can-build-with-escrow BLDG-TRAINBOAT)
 	(not (too-many-unpowered-buildings))
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINBOAT)
 	(set-goal resourcerefund cshipyard)
 )
 
+; Build BLDG-TRAINBOAT (< 5) - TL3+ WATER
 (defrule
 	(current-age >= tech-level-3)
 	(goal special-map WATER)
 	(goal support-sealift YES)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
 	(building-type-count-total BLDG-TRAINBOAT < 5)
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(can-build-with-escrow BLDG-TRAINBOAT)
 	(not (too-many-unpowered-buildings))
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINBOAT)
 	(set-goal resourcerefund cshipyard)
 )
 
-; RAID: split oversized prerequisite list
+; rule-gate block: Build BLDG-TRAINBOAT
 (defrule
 	(true)
 =>
-	(set-goal raid-rule-check YES)
+	(set-goal rule-gate YES)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (not (goal fish-present NO)))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
-	(not (or (goal special-map WATER) (goal special-map HYBRID)))
+	(goal rule-gate YES)
+	(not
+		(or
+			(goal special-map WATER)
+			(goal special-map HYBRID)
+		)
+	)
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (building-type-count-total BLDG-DROPCARBON > 0))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (building-type-count-total BLDG-DROPCHOW > 0))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (building-type-count-total BLDG-TRAINTROOPER > 0))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (building-type-count-total BLDG-TRAINBOAT == 0))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (building-type-count-total BLDG-POWERCORE > 0))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (can-build-with-escrow BLDG-TRAINBOAT))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (not (too-many-unpowered-buildings)))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (not (goal buildpause YES)))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (goal raid-build-open YES))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINBOAT)
 	(set-goal resourcerefund cshipyard)
 )
-
-
 
 ; Hybrid's second Shipyard follows expansion to three Command Centers.
 (defrule
 	(current-age >= tech-level-3)
 	(goal special-map HYBRID)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
 	(building-type-count-total BLDG-TRAINBOAT == 1)
 	(building-type-count BLDG-MAIN >= 3)
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(can-build-with-escrow BLDG-TRAINBOAT)
 	(not (too-many-unpowered-buildings))
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINBOAT)
 	(set-goal resourcerefund cshipyard)
 )
 
+; Build BLDG-TRAINBOAT (< 2) - TL1 WATER
 (defrule
 	(current-age == tech-level-1)
 	(goal special-map WATER)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
 	(building-type-count-total BLDG-DROPCARBON > 0)
 	(building-type-count-total BLDG-DROPCHOW > 0)
 	(building-type-count-total BLDG-TRAINTROOPER > 0)
@@ -267,211 +282,202 @@
 	(building-type-count-total BLDG-TRAINBOAT < 2)
 	(can-build BLDG-TRAINBOAT)
 	(not (too-many-unpowered-buildings))
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
 =>
 	(build BLDG-TRAINBOAT)
 	(set-goal resourcerefund cshipyard)
 )
 
-; RAID: split oversized prerequisite list
+; rule-gate block: Build BLDG-TRAINBOAT (< 2) - TL2 WATER
 (defrule
 	(true)
 =>
-	(set-goal raid-rule-check YES)
+	(set-goal rule-gate YES)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (current-age == tech-level-2))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (goal special-map WATER))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (building-type-count-total BLDG-DROPCARBON > 0))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (building-type-count-total BLDG-TRAINMECH > 0))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (building-type-count-total BLDG-SPACEPORT > 0))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (building-type-count-total BLDG-TRAINBOAT < 2))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (building-type-count-total BLDG-POWERCORE > 0))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
-	(not (goal importantT2research DONE))
-=>
-	(set-goal raid-rule-check NO)
-)
-
-(defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (can-build-with-escrow BLDG-TRAINBOAT))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (not (too-many-unpowered-buildings)))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (not (goal buildpause YES)))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (goal raid-build-open YES))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINBOAT)
 	(set-goal resourcerefund cshipyard)
 )
 
-
-
-; RAID: split oversized prerequisite list
+; rule-gate block: Build BLDG-TRAINBOAT (< 4) - WATER
 (defrule
 	(true)
 =>
-	(set-goal raid-rule-check YES)
+	(set-goal rule-gate YES)
 )
 
 (defrule
-	(goal raid-rule-check YES)
-	(not (or (current-age == tech-level-3) (current-age == tech-level-4)))
+	(goal rule-gate YES)
+	(not
+		(or
+			(current-age == tech-level-3)
+			(current-age == tech-level-4)
+		)
+	)
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (goal special-map WATER))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (building-type-count-total BLDG-TRAINBOAT < 4))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (building-type-count-total BLDG-POWERCORE > 0))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
-	(not (or (building-type-count-total BLDG-MAIN > 2) (building-type-count-total BLDG-TRAINAIR >= 2)))
+	(goal rule-gate YES)
+	(not
+		(or
+			(building-type-count-total BLDG-MAIN > 2)
+			(building-type-count-total BLDG-TRAINAIR >= 2)
+		)
+	)
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
-	(not (goal importantT3research DONE))
-=>
-	(set-goal raid-rule-check NO)
-)
-
-(defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (can-build-with-escrow BLDG-TRAINBOAT))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (not (too-many-unpowered-buildings)))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (not (goal buildpause YES)))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (goal raid-build-open YES))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINBOAT)
 	(set-goal resourcerefund cshipyard)
 )
 
-
-
+; Build BLDG-TRAINBOAT (< 7) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
 	(building-type-count-total BLDG-TRAINBOAT < 7)
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(can-build-with-escrow BLDG-TRAINBOAT)
 	(not (too-many-unpowered-buildings))
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINBOAT)
@@ -479,7 +485,7 @@
 )
 
 ; ============================================================================
-; WARBOATS: COMBAT PRODUCTION BEFORE TRANSPORTS AND FISHING
+; *** Chapter 2: WARBOATS ***
 ; ============================================================================
 
 ; WATER deathball priority:
@@ -495,6 +501,7 @@
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-LASER-LINE (< 5) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
@@ -503,9 +510,9 @@
 	(can-train BOAT-LASER-LINE)
 =>
 	(train BOAT-LASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-ARTILLERY-LINE (< 1) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
@@ -517,6 +524,7 @@
 	(train BOAT-ARTILLERY-LINE)
 )
 
+; Train BOAT-ARTILLERY-LINE (< 2) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
@@ -528,6 +536,7 @@
 	(train BOAT-ARTILLERY-LINE)
 )
 
+; Train BOAT-CUTLASER-LINE (< 1) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
@@ -537,9 +546,9 @@
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-MONITOR-LINE (< 1) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
@@ -549,77 +558,80 @@
 	(can-train BOAT-MONITOR-LINE)
 =>
 	(train BOAT-MONITOR-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
 ; TL2 opening: frigates are the main body, AA destroyers only answer real air.
 
-
-
 (defrule
 	(current-age == tech-level-2)
 	(goal special-map WATER)
+	(goal enemyairsighted AIR-ALERT-LOW)
 	(unit-type-count-total BOAT-MISSILE-LINE < TL2-aa-destroyer-detect-air-alert-low-p1-water)
-	(goal enemyairsighted AIR-ALERT-LOW)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-MISSILE-LINE (< TL2-aa-destroyer-detect-air-alert-low-p1-hybrid) - TL2 HYBRID
 (defrule
 	(current-age == tech-level-2)
 	(goal special-map HYBRID)
+	(goal enemyairsighted AIR-ALERT-LOW)
 	(unit-type-count-total BOAT-MISSILE-LINE < TL2-aa-destroyer-detect-air-alert-low-p1-hybrid)
-	(goal enemyairsighted AIR-ALERT-LOW)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-MISSILE-LINE (< TL2-aa-destroyer-detect-air-alert-guard-p2-water) - TL2 WATER
 (defrule
 	(current-age == tech-level-2)
 	(goal special-map WATER)
 	(not (goal passiveage YES))
+	(goal enemyairsighted AIR-ALERT-GUARD)
 	(unit-type-count-total BOAT-MISSILE-LINE < TL2-aa-destroyer-detect-air-alert-guard-p2-water)
-	(goal enemyairsighted AIR-ALERT-GUARD)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-MISSILE-LINE (< TL2-aa-destroyer-detect-air-alert-guard-p2-hybrid) - TL2 HYBRID
 (defrule
 	(current-age == tech-level-2)
 	(goal special-map HYBRID)
 	(not (goal passiveage YES))
-	(unit-type-count-total BOAT-MISSILE-LINE < TL2-aa-destroyer-detect-air-alert-guard-p2-hybrid)
 	(goal enemyairsighted AIR-ALERT-GUARD)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL2-aa-destroyer-detect-air-alert-guard-p2-hybrid)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-MISSILE-LINE (< TL2-aa-destroyer-detect-air-alert-danger-p3-water) - TL2 WATER
 (defrule
 	(current-age == tech-level-2)
 	(goal special-map WATER)
 	(not (goal passiveage YES))
-	(unit-type-count-total BOAT-MISSILE-LINE < TL2-aa-destroyer-detect-air-alert-danger-p3-water)
 	(goal enemyairsighted AIR-ALERT-DANGER)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL2-aa-destroyer-detect-air-alert-danger-p3-water)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-MISSILE-LINE (< TL2-aa-destroyer-detect-air-alert-danger-p3-hybrid) - TL2 HYBRID
 (defrule
 	(current-age == tech-level-2)
 	(goal special-map HYBRID)
 	(not (goal passiveage YES))
-	(unit-type-count-total BOAT-MISSILE-LINE < TL2-aa-destroyer-detect-air-alert-danger-p3-hybrid)
 	(goal enemyairsighted AIR-ALERT-DANGER)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL2-aa-destroyer-detect-air-alert-danger-p3-hybrid)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-LASER-LINE (< TL2-frigate-core-water) - TL2 WATER
 (defrule
 	(current-age == tech-level-2)
 	(goal special-map WATER)
@@ -627,9 +639,9 @@
 	(can-train BOAT-LASER-LINE)
 =>
 	(train BOAT-LASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-LASER-LINE (< TL2-frigate-core-hybrid) - TL2 HYBRID
 (defrule
 	(current-age == tech-level-2)
 	(goal special-map HYBRID)
@@ -637,7 +649,6 @@
 	(can-train BOAT-LASER-LINE)
 =>
 	(train BOAT-LASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
 ; TL3 SEA package.
@@ -650,9 +661,64 @@
 	(can-train BOAT-LASER-LINE)
 =>
 	(train BOAT-LASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Extended package: TL3-frigate-arm-water P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p1-water)
+	(unit-type-count-total BOAT-LASER-LINE < TL3-frigate-arm-p2-water)
+	(research-completed ut-boat-laser-3)
+	(can-train BOAT-LASER-LINE)
+=>
+	(train BOAT-LASER-LINE)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p2-water)
+	(unit-type-count-total BOAT-LASER-LINE < TL3-frigate-arm-p3-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 3)
+	(research-completed ut-boat-laser-3)
+	(can-train BOAT-LASER-LINE)
+=>
+	(train BOAT-LASER-LINE)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p3-water)
+	(unit-type-count-total BOAT-LASER-LINE < TL3-frigate-arm-p5-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-laser-3)
+	(can-train BOAT-LASER-LINE)
+=>
+	(train BOAT-LASER-LINE)
+)
+
+; Train BOAT-LASER-LINE (TL3-frigate-arm p5-water..p6-water) - TL3 WATER
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p5-water)
+	(unit-type-count-total BOAT-LASER-LINE < TL3-frigate-arm-p6-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-laser-3)
+	(can-train BOAT-LASER-LINE)
+=>
+	(train BOAT-LASER-LINE)
+)
+
+
+; Train BOAT-LASER-LINE (< TL3-frigate-arm-p1-hybrid) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
@@ -661,9 +727,64 @@
 	(can-train BOAT-LASER-LINE)
 =>
 	(train BOAT-LASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Extended package: TL3-frigate-arm-hybrid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p1-hybrid)
+	(unit-type-count-total BOAT-LASER-LINE < TL3-frigate-arm-p2-hybrid)
+	(research-completed ut-boat-laser-3)
+	(can-train BOAT-LASER-LINE)
+=>
+	(train BOAT-LASER-LINE)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p2-hybrid)
+	(unit-type-count-total BOAT-LASER-LINE < TL3-frigate-arm-p3-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 3)
+	(research-completed ut-boat-laser-3)
+	(can-train BOAT-LASER-LINE)
+=>
+	(train BOAT-LASER-LINE)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p3-hybrid)
+	(unit-type-count-total BOAT-LASER-LINE < TL3-frigate-arm-p5-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-laser-3)
+	(can-train BOAT-LASER-LINE)
+=>
+	(train BOAT-LASER-LINE)
+)
+
+; Train BOAT-LASER-LINE (TL3-frigate-arm p5-hybrid..p6-hybrid) - TL3 HYBRID
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p5-hybrid)
+	(unit-type-count-total BOAT-LASER-LINE < TL3-frigate-arm-p6-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-laser-3)
+	(can-train BOAT-LASER-LINE)
+=>
+	(train BOAT-LASER-LINE)
+)
+
+
+; Train BOAT-MISSILE-LINE (< TL3-aa-destroyer-arm-p1-water) - TL3 WATER
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
@@ -675,6 +796,62 @@
 	(train BOAT-MISSILE-LINE)
 )
 
+; Extended package: TL3-aa-destroyer-arm-water P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p4-water)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL3-aa-destroyer-arm-p1-water)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-arm-p2-water)
+	(can-train BOAT-MISSILE-LINE)
+=>
+	(train BOAT-MISSILE-LINE)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p4-water)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL3-aa-destroyer-arm-p2-water)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-arm-p3-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 3)
+	(can-train BOAT-MISSILE-LINE)
+=>
+	(train BOAT-MISSILE-LINE)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p4-water)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL3-aa-destroyer-arm-p3-water)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-arm-p5-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(can-train BOAT-MISSILE-LINE)
+=>
+	(train BOAT-MISSILE-LINE)
+)
+
+; Train BOAT-MISSILE-LINE (TL3-aa-destroyer-arm p5-water..p6-water) - TL3 WATER
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p5-water)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL3-aa-destroyer-arm-p5-water)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-arm-p6-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(can-train BOAT-MISSILE-LINE)
+=>
+	(train BOAT-MISSILE-LINE)
+)
+
+
+; Train BOAT-MISSILE-LINE (< TL3-aa-destroyer-arm-p1-hybrid) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
@@ -686,6 +863,62 @@
 	(train BOAT-MISSILE-LINE)
 )
 
+; Extended package: TL3-aa-destroyer-arm-hybrid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p4-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL3-aa-destroyer-arm-p1-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-arm-p2-hybrid)
+	(can-train BOAT-MISSILE-LINE)
+=>
+	(train BOAT-MISSILE-LINE)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p4-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL3-aa-destroyer-arm-p2-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-arm-p3-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 3)
+	(can-train BOAT-MISSILE-LINE)
+=>
+	(train BOAT-MISSILE-LINE)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p4-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL3-aa-destroyer-arm-p3-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-arm-p5-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(can-train BOAT-MISSILE-LINE)
+=>
+	(train BOAT-MISSILE-LINE)
+)
+
+; Train BOAT-MISSILE-LINE (TL3-aa-destroyer-arm p5-hybrid..p6-hybrid) - TL3 HYBRID
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p5-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL3-aa-destroyer-arm-p5-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-arm-p6-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(can-train BOAT-MISSILE-LINE)
+=>
+	(train BOAT-MISSILE-LINE)
+)
+
+
+; Train BOAT-CUTLASER-LINE (< TL3-destroyer-arm-p1-water) - TL3 WATER
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
@@ -695,9 +928,68 @@
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Extended package: TL3-destroyer-arm-water P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p4-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p1-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL3-destroyer-arm-p2-water)
+	(research-completed ut-boat-cutlaser-2)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p4-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p2-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL3-destroyer-arm-p3-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 3)
+	(research-completed ut-boat-cutlaser-2)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p4-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p3-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL3-destroyer-arm-p5-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-cutlaser-2)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+; Train BOAT-CUTLASER-LINE (TL3-destroyer-arm p5-water..p6-water) - TL3 WATER
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p5-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p5-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL3-destroyer-arm-p6-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-cutlaser-2)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+
+; Train BOAT-CUTLASER-LINE (< TL3-destroyer-arm-p1-hybrid) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
@@ -708,21 +1000,85 @@
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Extended package: TL3-destroyer-arm-hybrid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p4-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL3-aa-destroyer-arm-p4-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p1-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL3-destroyer-arm-p2-hybrid)
+	(research-completed ut-boat-cutlaser-2)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p4-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL3-aa-destroyer-arm-p4-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p2-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL3-destroyer-arm-p3-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 3)
+	(research-completed ut-boat-cutlaser-2)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p4-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL3-aa-destroyer-arm-p4-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p3-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL3-destroyer-arm-p5-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-cutlaser-2)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+; Train BOAT-CUTLASER-LINE (TL3-destroyer-arm p5-hybrid..p6-hybrid) - TL3 HYBRID
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p5-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL3-aa-destroyer-arm-p5-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p5-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL3-destroyer-arm-p6-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-cutlaser-2)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+
+; Train BOAT-LASER-LINE (< TL3-frigate-arm-p2-water) - TL3 WATER
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-sea YES)
 	(not (goal passiveage YES))
 	(unit-type-count-total BOAT-LASER-LINE < TL3-frigate-arm-p2-water)
+	(research-completed ut-boat-laser-3)
 	(can-train BOAT-LASER-LINE)
 =>
 	(train BOAT-LASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-LASER-LINE (< TL3-frigate-arm-p2-hybrid) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
@@ -730,12 +1086,13 @@
 	(not (goal passiveage YES))
 	(unit-type-count-total BOAT-LASER-LINE < TL3-frigate-arm-p2-hybrid)
 	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p1-hybrid)
+	(research-completed ut-boat-laser-3)
 	(can-train BOAT-LASER-LINE)
 =>
 	(train BOAT-LASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-MISSILE-LINE (< TL3-aa-destroyer-arm-p2-water) - TL3 WATER
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
@@ -748,6 +1105,7 @@
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-MISSILE-LINE (< TL3-aa-destroyer-arm-p2-hybrid) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
@@ -760,6 +1118,7 @@
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-CUTLASER-LINE (< TL3-destroyer-arm-p2-water) - TL3 WATER
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
@@ -767,12 +1126,62 @@
 	(not (goal passiveage YES))
 	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p2-water)
 	(unit-type-count-total BOAT-CUTLASER-LINE < TL3-destroyer-arm-p2-water)
+	(research-completed ut-boat-cutlaser-2)
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Extended package: TL3-destroyer-arm-water P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(not (goal passiveage YES))
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p4-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p2-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL3-destroyer-arm-p3-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 3)
+	(research-completed ut-boat-cutlaser-2)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(not (goal passiveage YES))
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p4-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p3-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL3-destroyer-arm-p5-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-cutlaser-2)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+; Train BOAT-CUTLASER-LINE (TL3-destroyer-arm p5-water..p6-water) - TL3 WATER
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(not (goal passiveage YES))
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p5-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p5-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL3-destroyer-arm-p6-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-cutlaser-2)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+
+; Train BOAT-CUTLASER-LINE (< TL3-destroyer-arm-p2-hybrid) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
@@ -781,12 +1190,65 @@
 	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p2-hybrid)
 	(unit-type-count-total BOAT-MISSILE-LINE >= TL3-aa-destroyer-arm-p2-hybrid)
 	(unit-type-count-total BOAT-CUTLASER-LINE < TL3-destroyer-arm-p2-hybrid)
+	(research-completed ut-boat-cutlaser-2)
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Extended package: TL3-destroyer-arm-hybrid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(not (goal passiveage YES))
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p4-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL3-aa-destroyer-arm-p4-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p2-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL3-destroyer-arm-p3-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 3)
+	(research-completed ut-boat-cutlaser-2)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(not (goal passiveage YES))
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p4-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL3-aa-destroyer-arm-p4-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p3-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL3-destroyer-arm-p5-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-cutlaser-2)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+; Train BOAT-CUTLASER-LINE (TL3-destroyer-arm p5-hybrid..p6-hybrid) - TL3 HYBRID
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(not (goal passiveage YES))
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p5-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL3-aa-destroyer-arm-p5-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p5-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL3-destroyer-arm-p6-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-cutlaser-2)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+
+; Train BOAT-MONITOR-LINE (< TL3-monitor-detect-p1-water) - TL3 WATER
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
@@ -797,9 +1259,9 @@
 	(can-train BOAT-MONITOR-LINE)
 =>
 	(train BOAT-MONITOR-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-MONITOR-LINE (< TL3-monitor-detect-p1-hybrid) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
@@ -809,21 +1271,23 @@
 	(can-train BOAT-MONITOR-LINE)
 =>
 	(train BOAT-MONITOR-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-LASER-LINE (< TL3-frigate-arm-p3-water) - TL3 WATER
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-sea YES)
 	(not (goal passiveage YES))
 	(unit-type-count-total BOAT-LASER-LINE < TL3-frigate-arm-p3-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 3)
+	(research-completed ut-boat-laser-3)
 	(can-train BOAT-LASER-LINE)
 =>
 	(train BOAT-LASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-LASER-LINE (< TL3-frigate-arm-p3-hybrid) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
@@ -831,12 +1295,14 @@
 	(not (goal passiveage YES))
 	(unit-type-count-total BOAT-LASER-LINE < TL3-frigate-arm-p3-hybrid)
 	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p2-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 3)
+	(research-completed ut-boat-laser-3)
 	(can-train BOAT-LASER-LINE)
 =>
 	(train BOAT-LASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-MISSILE-LINE (< TL3-aa-destroyer-arm-p3-water) - TL3 WATER
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
@@ -844,11 +1310,13 @@
 	(not (goal passiveage YES))
 	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p3-water)
 	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-arm-p3-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 3)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-MISSILE-LINE (< TL3-aa-destroyer-arm-p3-hybrid) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
@@ -856,36 +1324,27 @@
 	(not (goal passiveage YES))
 	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p3-hybrid)
 	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-arm-p3-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 3)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
-
+; Train BOAT-LASER-LINE (< TL3-frigate-arm-p4-water) - TL3 WATER
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-sea YES)
 	(not (goal passiveage YES))
 	(unit-type-count-total BOAT-LASER-LINE < TL3-frigate-arm-p4-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-laser-3)
 	(can-train BOAT-LASER-LINE)
 =>
 	(train BOAT-LASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
-(defrule
-	(current-age == tech-level-3)
-	(goal special-map HYBRID)
-	(goal support-sea YES)
-	(not (goal passiveage YES))
-	(unit-type-count-total BOAT-LASER-LINE < TL3-frigate-arm-p4-hybrid)
-	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p2-hybrid)
-	(can-train BOAT-LASER-LINE)
-=>
-	(train BOAT-LASER-LINE)
-	(set-goal boattobuild FISHBOAT)
-)
+; Extended package: TL3-frigate-arm-water P5/P6 (125% / 150% of P4).
 
 (defrule
 	(current-age == tech-level-3)
@@ -893,12 +1352,126 @@
 	(goal support-sea YES)
 	(not (goal passiveage YES))
 	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p4-water)
+	(unit-type-count-total BOAT-LASER-LINE < TL3-frigate-arm-p5-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-laser-3)
+	(can-train BOAT-LASER-LINE)
+=>
+	(train BOAT-LASER-LINE)
+)
+
+; Train BOAT-LASER-LINE (TL3-frigate-arm p5-water..p6-water) - TL3 WATER
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(not (goal passiveage YES))
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p5-water)
+	(unit-type-count-total BOAT-LASER-LINE < TL3-frigate-arm-p6-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-laser-3)
+	(can-train BOAT-LASER-LINE)
+=>
+	(train BOAT-LASER-LINE)
+)
+
+
+; Train BOAT-LASER-LINE (< TL3-frigate-arm-p4-hybrid) - TL3 HYBRID
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(not (goal passiveage YES))
+	(unit-type-count-total BOAT-LASER-LINE < TL3-frigate-arm-p4-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p2-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-laser-3)
+	(can-train BOAT-LASER-LINE)
+=>
+	(train BOAT-LASER-LINE)
+)
+
+; Extended package: TL3-frigate-arm-hybrid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(not (goal passiveage YES))
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p4-hybrid)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p4-hybrid)
+	(unit-type-count-total BOAT-LASER-LINE < TL3-frigate-arm-p5-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-laser-3)
+	(can-train BOAT-LASER-LINE)
+=>
+	(train BOAT-LASER-LINE)
+)
+
+; Train BOAT-LASER-LINE (TL3-frigate-arm p5-hybrid..p6-hybrid) - TL3 HYBRID
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(not (goal passiveage YES))
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p5-hybrid)
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p5-hybrid)
+	(unit-type-count-total BOAT-LASER-LINE < TL3-frigate-arm-p6-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-laser-3)
+	(can-train BOAT-LASER-LINE)
+=>
+	(train BOAT-LASER-LINE)
+)
+
+
+; Train BOAT-MISSILE-LINE (< TL3-aa-destroyer-arm-p4-water) - TL3 WATER
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(not (goal passiveage YES))
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p4-water)
 	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-arm-p4-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
+; Extended package: TL3-aa-destroyer-arm-water P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(not (goal passiveage YES))
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p4-water)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL3-aa-destroyer-arm-p4-water)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-arm-p5-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(can-train BOAT-MISSILE-LINE)
+=>
+	(train BOAT-MISSILE-LINE)
+)
+
+; Train BOAT-MISSILE-LINE (TL3-aa-destroyer-arm p5-water..p6-water) - TL3 WATER
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(not (goal passiveage YES))
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p5-water)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL3-aa-destroyer-arm-p5-water)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-arm-p6-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(can-train BOAT-MISSILE-LINE)
+=>
+	(train BOAT-MISSILE-LINE)
+)
+
+
+; Train BOAT-MISSILE-LINE (< TL3-aa-destroyer-arm-p4-hybrid) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
@@ -906,6 +1479,38 @@
 	(not (goal passiveage YES))
 	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p4-hybrid)
 	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-arm-p4-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(can-train BOAT-MISSILE-LINE)
+=>
+	(train BOAT-MISSILE-LINE)
+)
+
+; Extended package: TL3-aa-destroyer-arm-hybrid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(not (goal passiveage YES))
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p4-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL3-aa-destroyer-arm-p4-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-arm-p5-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(can-train BOAT-MISSILE-LINE)
+=>
+	(train BOAT-MISSILE-LINE)
+)
+
+; Train BOAT-MISSILE-LINE (TL3-aa-destroyer-arm p5-hybrid..p6-hybrid) - TL3 HYBRID
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(not (goal passiveage YES))
+	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p5-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL3-aa-destroyer-arm-p5-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-arm-p6-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
@@ -917,62 +1522,67 @@
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
+	(goal enemyairsighted AIR-ALERT-LOW)
 	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-detect-air-alert-low-p1-water)
-	(goal enemyairsighted AIR-ALERT-LOW)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-MISSILE-LINE (< TL3-aa-destroyer-detect-air-alert-low-p1-hybrid) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
+	(goal enemyairsighted AIR-ALERT-LOW)
 	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-detect-air-alert-low-p1-hybrid)
-	(goal enemyairsighted AIR-ALERT-LOW)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-MISSILE-LINE (< TL3-aa-destroyer-detect-air-alert-guard-p2-water) - TL3 WATER
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(not (goal passiveage YES))
+	(goal enemyairsighted AIR-ALERT-GUARD)
 	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-detect-air-alert-guard-p2-water)
-	(goal enemyairsighted AIR-ALERT-GUARD)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-MISSILE-LINE (< TL3-aa-destroyer-detect-air-alert-guard-p2-hybrid) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(not (goal passiveage YES))
-	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-detect-air-alert-guard-p2-hybrid)
 	(goal enemyairsighted AIR-ALERT-GUARD)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-detect-air-alert-guard-p2-hybrid)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-MISSILE-LINE (< TL3-aa-destroyer-detect-air-alert-danger-p3-water) - TL3 WATER
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(not (goal passiveage YES))
-	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-detect-air-alert-danger-p3-water)
 	(goal enemyairsighted AIR-ALERT-DANGER)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-detect-air-alert-danger-p3-water)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-MISSILE-LINE (< TL3-aa-destroyer-detect-air-alert-danger-p3-hybrid) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(not (goal passiveage YES))
-	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-detect-air-alert-danger-p3-hybrid)
 	(goal enemyairsighted AIR-ALERT-DANGER)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL3-aa-destroyer-detect-air-alert-danger-p3-hybrid)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
@@ -988,9 +1598,35 @@
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Extended package: TL3-destroyer-arm-water P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal enemyboatsighted BOAT-ALERT-P1)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p2-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL3-destroyer-arm-p5-water)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+; Train BOAT-CUTLASER-LINE (TL3-destroyer-arm p5-water..p6-water) - TL3 WATER
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal enemyboatsighted BOAT-ALERT-P1)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p5-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL3-destroyer-arm-p6-water)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+
+; Train BOAT-CUTLASER-LINE (< TL3-destroyer-arm-p2-hybrid) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
@@ -999,9 +1635,35 @@
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Extended package: TL3-destroyer-arm-hybrid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal enemyboatsighted BOAT-ALERT-P1)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p2-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL3-destroyer-arm-p5-hybrid)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+; Train BOAT-CUTLASER-LINE (TL3-destroyer-arm p5-hybrid..p6-hybrid) - TL3 HYBRID
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal enemyboatsighted BOAT-ALERT-P1)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p5-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL3-destroyer-arm-p6-hybrid)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+
+; Train BOAT-CUTLASER-LINE (< TL3-destroyer-boat-alert-p2-water) - TL3 WATER
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
@@ -1010,9 +1672,9 @@
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-CUTLASER-LINE (< TL3-destroyer-boat-alert-p2-hybrid) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
@@ -1021,9 +1683,9 @@
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-CUTLASER-LINE (< TL3-destroyer-boat-alert-p3-water) - TL3 WATER
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
@@ -1032,9 +1694,9 @@
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-CUTLASER-LINE (< TL3-destroyer-boat-alert-p3-hybrid) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
@@ -1043,9 +1705,9 @@
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-CUTLASER-LINE (< TL3-destroyer-boat-alert-p4-water) - TL3 WATER
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
@@ -1054,9 +1716,9 @@
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-CUTLASER-LINE (< TL3-destroyer-boat-alert-p4-hybrid) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
@@ -1065,7 +1727,6 @@
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
 ; TL4 SEA package.
@@ -1078,9 +1739,9 @@
 	(can-train BOAT-LASER-LINE)
 =>
 	(train BOAT-LASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-LASER-LINE (< TL4-frigate-arm-p1-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
@@ -1089,9 +1750,64 @@
 	(can-train BOAT-LASER-LINE)
 =>
 	(train BOAT-LASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Extended package: TL4-frigate-arm-hybrid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p1-hybrid)
+	(unit-type-count-total BOAT-LASER-LINE < TL4-frigate-arm-p2-hybrid)
+	(research-completed ut-boat-laser-3)
+	(can-train BOAT-LASER-LINE)
+=>
+	(train BOAT-LASER-LINE)
+)
+
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p2-hybrid)
+	(unit-type-count-total BOAT-LASER-LINE < TL4-frigate-arm-p3-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 3)
+	(research-completed ut-boat-laser-3)
+	(can-train BOAT-LASER-LINE)
+=>
+	(train BOAT-LASER-LINE)
+)
+
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p3-hybrid)
+	(unit-type-count-total BOAT-LASER-LINE < TL4-frigate-arm-p5-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-laser-3)
+	(can-train BOAT-LASER-LINE)
+=>
+	(train BOAT-LASER-LINE)
+)
+
+; Train BOAT-LASER-LINE (TL4-frigate-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p5-hybrid)
+	(unit-type-count-total BOAT-LASER-LINE < TL4-frigate-arm-p6-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-laser-3)
+	(can-train BOAT-LASER-LINE)
+=>
+	(train BOAT-LASER-LINE)
+)
+
+
+; Train BOAT-MISSILE-LINE (< TL4-aa-destroyer-arm-p1-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
@@ -1103,6 +1819,7 @@
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-MISSILE-LINE (< TL4-aa-destroyer-arm-p1-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
@@ -1114,6 +1831,7 @@
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-CUTLASER-LINE (< TL4-destroyer-arm-p1-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
@@ -1123,9 +1841,9 @@
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-CUTLASER-LINE (< TL4-destroyer-arm-p1-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
@@ -1136,9 +1854,9 @@
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-ARTILLERY-LINE (< TL4-cruiser-arm-p1-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
@@ -1150,6 +1868,7 @@
 	(train BOAT-ARTILLERY-LINE)
 )
 
+; Train BOAT-ARTILLERY-LINE (< TL4-cruiser-arm-p1-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
@@ -1162,63 +1881,117 @@
 	(train BOAT-ARTILLERY-LINE)
 )
 
+; Train BOAT-LASER-LINE (< TL4-frigate-arm-p2-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
 	(unit-type-count-total BOAT-LASER-LINE < TL4-frigate-arm-p2-water)
+	(research-completed ut-boat-laser-3)
 	(can-train BOAT-LASER-LINE)
 =>
 	(train BOAT-LASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-LASER-LINE (< TL4-frigate-arm-p2-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
 	(unit-type-count-total BOAT-LASER-LINE < TL4-frigate-arm-p2-hybrid)
 	(unit-type-count-total BOAT-ARTILLERY-LINE >= TL4-cruiser-arm-p1-hybrid)
+	(research-completed ut-boat-laser-3)
 	(can-train BOAT-LASER-LINE)
 =>
 	(train BOAT-LASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-MISSILE-LINE (< TL4-aa-destroyer-arm-p2-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
 	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p2-water)
 	(unit-type-count-total BOAT-MISSILE-LINE < TL4-aa-destroyer-arm-p2-water)
+	(research-completed ut-boat-missile-2)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-MISSILE-LINE (< TL4-aa-destroyer-arm-p2-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
 	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p2-hybrid)
 	(unit-type-count-total BOAT-MISSILE-LINE < TL4-aa-destroyer-arm-p2-hybrid)
+	(research-completed ut-boat-missile-2)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-CUTLASER-LINE (< TL4-destroyer-arm-p2-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
 	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p2-water)
 	(unit-type-count-total BOAT-CUTLASER-LINE < TL4-destroyer-arm-p2-water)
+	(research-completed ut-boat-cutlaser-2)
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Extended package: TL4-destroyer-arm-water P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p4-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL4-destroyer-arm-p2-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL4-destroyer-arm-p3-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 3)
+	(research-completed ut-boat-cutlaser-2)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p4-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL4-destroyer-arm-p3-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL4-destroyer-arm-p5-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-cutlaser-2)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+; Train BOAT-CUTLASER-LINE (TL4-destroyer-arm p5-water..p6-water) - TL4 WATER
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p5-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL4-destroyer-arm-p5-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL4-destroyer-arm-p6-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-cutlaser-2)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+
+; Train BOAT-CUTLASER-LINE (< TL4-destroyer-arm-p2-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
@@ -1226,23 +1999,75 @@
 	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p2-hybrid)
 	(unit-type-count-total BOAT-MISSILE-LINE >= TL4-aa-destroyer-arm-p2-hybrid)
 	(unit-type-count-total BOAT-CUTLASER-LINE < TL4-destroyer-arm-p2-hybrid)
+	(research-completed ut-boat-cutlaser-2)
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Extended package: TL4-destroyer-arm-hybrid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p4-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL4-aa-destroyer-arm-p4-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL4-destroyer-arm-p2-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL4-destroyer-arm-p3-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 3)
+	(research-completed ut-boat-cutlaser-2)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p4-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL4-aa-destroyer-arm-p4-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL4-destroyer-arm-p3-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL4-destroyer-arm-p5-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-cutlaser-2)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+; Train BOAT-CUTLASER-LINE (TL4-destroyer-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p5-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL4-aa-destroyer-arm-p5-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL4-destroyer-arm-p5-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL4-destroyer-arm-p6-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-cutlaser-2)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+
+; Train BOAT-ARTILLERY-LINE (< TL4-cruiser-arm-p2-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
 	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p2-water)
 	(unit-type-count-total BOAT-ARTILLERY-LINE < TL4-cruiser-arm-p2-water)
+	(research-completed ut-boat-artillery-2)
 	(can-train BOAT-ARTILLERY-LINE)
 =>
 	(train BOAT-ARTILLERY-LINE)
 )
 
+; Train BOAT-ARTILLERY-LINE (< TL4-cruiser-arm-p2-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
@@ -1250,68 +2075,82 @@
 	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p2-hybrid)
 	(unit-type-count-total BOAT-CUTLASER-LINE >= TL4-destroyer-arm-p2-hybrid)
 	(unit-type-count-total BOAT-ARTILLERY-LINE < TL4-cruiser-arm-p2-hybrid)
+	(research-completed ut-boat-artillery-2)
 	(can-train BOAT-ARTILLERY-LINE)
 =>
 	(train BOAT-ARTILLERY-LINE)
 )
 
+; Train BOAT-LASER-LINE (< TL4-frigate-arm-p3-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
 	(unit-type-count-total BOAT-LASER-LINE < TL4-frigate-arm-p3-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 3)
+	(research-completed ut-boat-laser-3)
 	(can-train BOAT-LASER-LINE)
 =>
 	(train BOAT-LASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-LASER-LINE (< TL4-frigate-arm-p3-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
 	(unit-type-count-total BOAT-LASER-LINE < TL4-frigate-arm-p3-hybrid)
 	(unit-type-count-total BOAT-ARTILLERY-LINE >= TL4-cruiser-arm-p2-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 3)
+	(research-completed ut-boat-laser-3)
 	(can-train BOAT-LASER-LINE)
 =>
 	(train BOAT-LASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-MISSILE-LINE (< TL4-aa-destroyer-arm-p3-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
 	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p3-water)
 	(unit-type-count-total BOAT-MISSILE-LINE < TL4-aa-destroyer-arm-p3-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 3)
+	(research-completed ut-boat-missile-2)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-MISSILE-LINE (< TL4-aa-destroyer-arm-p3-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
 	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p3-hybrid)
 	(unit-type-count-total BOAT-MISSILE-LINE < TL4-aa-destroyer-arm-p3-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 3)
+	(research-completed ut-boat-missile-2)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
-
+; Train BOAT-ARTILLERY-LINE (< TL4-cruiser-arm-p3-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
 	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p3-water)
 	(unit-type-count-total BOAT-ARTILLERY-LINE < TL4-cruiser-arm-p3-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 3)
+	(research-completed ut-boat-artillery-2)
 	(can-train BOAT-ARTILLERY-LINE)
 =>
 	(train BOAT-ARTILLERY-LINE)
 )
 
+; Train BOAT-ARTILLERY-LINE (< TL4-cruiser-arm-p3-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
@@ -1319,68 +2158,241 @@
 	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p3-hybrid)
 	(unit-type-count-total BOAT-CUTLASER-LINE >= TL4-destroyer-arm-p2-hybrid)
 	(unit-type-count-total BOAT-ARTILLERY-LINE < TL4-cruiser-arm-p3-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 3)
+	(research-completed ut-boat-artillery-2)
 	(can-train BOAT-ARTILLERY-LINE)
 =>
 	(train BOAT-ARTILLERY-LINE)
 )
 
+; Train BOAT-LASER-LINE (< TL4-frigate-arm-p4-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
 	(unit-type-count-total BOAT-LASER-LINE < TL4-frigate-arm-p4-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-laser-3)
 	(can-train BOAT-LASER-LINE)
 =>
 	(train BOAT-LASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Extended package: TL4-frigate-arm-water P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p4-water)
+	(unit-type-count-total BOAT-LASER-LINE < TL4-frigate-arm-p5-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-laser-3)
+	(can-train BOAT-LASER-LINE)
+=>
+	(train BOAT-LASER-LINE)
+)
+
+; Train BOAT-LASER-LINE (TL4-frigate-arm p5-water..p6-water) - TL4 WATER
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p5-water)
+	(unit-type-count-total BOAT-LASER-LINE < TL4-frigate-arm-p6-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-laser-3)
+	(can-train BOAT-LASER-LINE)
+=>
+	(train BOAT-LASER-LINE)
+)
+
+
+; Train BOAT-LASER-LINE (< TL4-frigate-arm-p4-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
 	(unit-type-count-total BOAT-LASER-LINE < TL4-frigate-arm-p4-hybrid)
 	(unit-type-count-total BOAT-ARTILLERY-LINE >= TL4-cruiser-arm-p3-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-laser-3)
 	(can-train BOAT-LASER-LINE)
 =>
 	(train BOAT-LASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Extended package: TL4-frigate-arm-hybrid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-ARTILLERY-LINE >= TL4-cruiser-arm-p4-hybrid)
+	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p4-hybrid)
+	(unit-type-count-total BOAT-LASER-LINE < TL4-frigate-arm-p5-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-laser-3)
+	(can-train BOAT-LASER-LINE)
+=>
+	(train BOAT-LASER-LINE)
+)
+
+; Train BOAT-LASER-LINE (TL4-frigate-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-ARTILLERY-LINE >= TL4-cruiser-arm-p5-hybrid)
+	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p5-hybrid)
+	(unit-type-count-total BOAT-LASER-LINE < TL4-frigate-arm-p6-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-laser-3)
+	(can-train BOAT-LASER-LINE)
+=>
+	(train BOAT-LASER-LINE)
+)
+
+
+; Train BOAT-MISSILE-LINE (< TL4-aa-destroyer-arm-p4-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
 	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p4-water)
 	(unit-type-count-total BOAT-MISSILE-LINE < TL4-aa-destroyer-arm-p4-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-missile-2)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
-(defrule
-	(current-age == tech-level-4)
-	(goal special-map HYBRID)
-	(goal support-sea YES)
-	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p4-hybrid)
-	(unit-type-count-total BOAT-MISSILE-LINE < TL4-aa-destroyer-arm-p4-hybrid)
-	(can-train BOAT-MISSILE-LINE)
-=>
-	(train BOAT-MISSILE-LINE)
-)
-
+; Extended package: TL4-aa-destroyer-arm-water P5/P6 (125% / 150% of P4).
 
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
 	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p4-water)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL4-aa-destroyer-arm-p4-water)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL4-aa-destroyer-arm-p5-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-missile-2)
+	(can-train BOAT-MISSILE-LINE)
+=>
+	(train BOAT-MISSILE-LINE)
+)
+
+; Train BOAT-MISSILE-LINE (TL4-aa-destroyer-arm p5-water..p6-water) - TL4 WATER
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p5-water)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL4-aa-destroyer-arm-p5-water)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL4-aa-destroyer-arm-p6-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-missile-2)
+	(can-train BOAT-MISSILE-LINE)
+=>
+	(train BOAT-MISSILE-LINE)
+)
+
+
+; Train BOAT-MISSILE-LINE (< TL4-aa-destroyer-arm-p4-hybrid) - TL4 HYBRID
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p4-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL4-aa-destroyer-arm-p4-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-missile-2)
+	(can-train BOAT-MISSILE-LINE)
+=>
+	(train BOAT-MISSILE-LINE)
+)
+
+; Extended package: TL4-aa-destroyer-arm-hybrid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p4-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL4-aa-destroyer-arm-p4-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL4-aa-destroyer-arm-p5-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-missile-2)
+	(can-train BOAT-MISSILE-LINE)
+=>
+	(train BOAT-MISSILE-LINE)
+)
+
+; Train BOAT-MISSILE-LINE (TL4-aa-destroyer-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p5-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE >= TL4-aa-destroyer-arm-p5-hybrid)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL4-aa-destroyer-arm-p6-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-missile-2)
+	(can-train BOAT-MISSILE-LINE)
+=>
+	(train BOAT-MISSILE-LINE)
+)
+
+
+; Train BOAT-ARTILLERY-LINE (< TL4-cruiser-arm-p4-water) - TL4 WATER
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p4-water)
 	(unit-type-count-total BOAT-ARTILLERY-LINE < TL4-cruiser-arm-p4-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-artillery-2)
 	(can-train BOAT-ARTILLERY-LINE)
 =>
 	(train BOAT-ARTILLERY-LINE)
 )
 
+; Extended package: TL4-cruiser-arm-water P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p4-water)
+	(unit-type-count-total BOAT-ARTILLERY-LINE >= TL4-cruiser-arm-p4-water)
+	(unit-type-count-total BOAT-ARTILLERY-LINE < TL4-cruiser-arm-p5-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-artillery-2)
+	(can-train BOAT-ARTILLERY-LINE)
+=>
+	(train BOAT-ARTILLERY-LINE)
+)
+
+; Train BOAT-ARTILLERY-LINE (TL4-cruiser-arm p5-water..p6-water) - TL4 WATER
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map WATER)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p5-water)
+	(unit-type-count-total BOAT-ARTILLERY-LINE >= TL4-cruiser-arm-p5-water)
+	(unit-type-count-total BOAT-ARTILLERY-LINE < TL4-cruiser-arm-p6-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-artillery-2)
+	(can-train BOAT-ARTILLERY-LINE)
+=>
+	(train BOAT-ARTILLERY-LINE)
+)
+
+
+; Train BOAT-ARTILLERY-LINE (< TL4-cruiser-arm-p4-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
@@ -1388,11 +2400,48 @@
 	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p4-hybrid)
 	(unit-type-count-total BOAT-CUTLASER-LINE >= TL4-destroyer-arm-p2-hybrid)
 	(unit-type-count-total BOAT-ARTILLERY-LINE < TL4-cruiser-arm-p4-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-artillery-2)
 	(can-train BOAT-ARTILLERY-LINE)
 =>
 	(train BOAT-ARTILLERY-LINE)
 )
 
+; Extended package: TL4-cruiser-arm-hybrid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p4-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL4-destroyer-arm-p4-hybrid)
+	(unit-type-count-total BOAT-ARTILLERY-LINE >= TL4-cruiser-arm-p4-hybrid)
+	(unit-type-count-total BOAT-ARTILLERY-LINE < TL4-cruiser-arm-p5-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-artillery-2)
+	(can-train BOAT-ARTILLERY-LINE)
+=>
+	(train BOAT-ARTILLERY-LINE)
+)
+
+; Train BOAT-ARTILLERY-LINE (TL4-cruiser-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map HYBRID)
+	(goal support-sea YES)
+	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p5-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL4-destroyer-arm-p5-hybrid)
+	(unit-type-count-total BOAT-ARTILLERY-LINE >= TL4-cruiser-arm-p5-hybrid)
+	(unit-type-count-total BOAT-ARTILLERY-LINE < TL4-cruiser-arm-p6-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(research-completed ut-boat-artillery-2)
+	(can-train BOAT-ARTILLERY-LINE)
+=>
+	(train BOAT-ARTILLERY-LINE)
+)
+
+
+; Train BOAT-MONITOR-LINE (< TL4-monitor-detect-p1-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
@@ -1402,9 +2451,9 @@
 	(can-train BOAT-MONITOR-LINE)
 =>
 	(train BOAT-MONITOR-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-MONITOR-LINE (< TL4-monitor-detect-p1-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
@@ -1413,7 +2462,6 @@
 	(can-train BOAT-MONITOR-LINE)
 =>
 	(train BOAT-MONITOR-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
 ; TL4 extra AA response.
@@ -1421,58 +2469,63 @@
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
+	(goal enemyairsighted AIR-ALERT-LOW)
 	(unit-type-count-total BOAT-MISSILE-LINE < TL4-aa-destroyer-detect-air-alert-low-p1-water)
-	(goal enemyairsighted AIR-ALERT-LOW)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-MISSILE-LINE (< TL4-aa-destroyer-detect-air-alert-low-p1-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
+	(goal enemyairsighted AIR-ALERT-LOW)
 	(unit-type-count-total BOAT-MISSILE-LINE < TL4-aa-destroyer-detect-air-alert-low-p1-hybrid)
-	(goal enemyairsighted AIR-ALERT-LOW)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-MISSILE-LINE (< TL4-aa-destroyer-detect-air-alert-guard-p2-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
+	(goal enemyairsighted AIR-ALERT-GUARD)
 	(unit-type-count-total BOAT-MISSILE-LINE < TL4-aa-destroyer-detect-air-alert-guard-p2-water)
-	(goal enemyairsighted AIR-ALERT-GUARD)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-MISSILE-LINE (< TL4-aa-destroyer-detect-air-alert-guard-p2-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
-	(unit-type-count-total BOAT-MISSILE-LINE < TL4-aa-destroyer-detect-air-alert-guard-p2-hybrid)
 	(goal enemyairsighted AIR-ALERT-GUARD)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL4-aa-destroyer-detect-air-alert-guard-p2-hybrid)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-MISSILE-LINE (< TL4-aa-destroyer-detect-air-alert-danger-p3-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
-	(unit-type-count-total BOAT-MISSILE-LINE < TL4-aa-destroyer-detect-air-alert-danger-p3-water)
 	(goal enemyairsighted AIR-ALERT-DANGER)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL4-aa-destroyer-detect-air-alert-danger-p3-water)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
 )
 
+; Train BOAT-MISSILE-LINE (< TL4-aa-destroyer-detect-air-alert-danger-p3-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
-	(unit-type-count-total BOAT-MISSILE-LINE < TL4-aa-destroyer-detect-air-alert-danger-p3-hybrid)
 	(goal enemyairsighted AIR-ALERT-DANGER)
+	(unit-type-count-total BOAT-MISSILE-LINE < TL4-aa-destroyer-detect-air-alert-danger-p3-hybrid)
 	(can-train BOAT-MISSILE-LINE)
 =>
 	(train BOAT-MISSILE-LINE)
@@ -1488,9 +2541,35 @@
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Extended package: TL4-destroyer-arm-water P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map WATER)
+	(goal enemyboatsighted BOAT-ALERT-P1)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL4-destroyer-arm-p2-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL4-destroyer-arm-p5-water)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+; Train BOAT-CUTLASER-LINE (TL4-destroyer-arm p5-water..p6-water) - TL4 WATER
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map WATER)
+	(goal enemyboatsighted BOAT-ALERT-P1)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL4-destroyer-arm-p5-water)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL4-destroyer-arm-p6-water)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+
+; Train BOAT-CUTLASER-LINE (< TL4-destroyer-arm-p2-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
@@ -1499,9 +2578,35 @@
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Extended package: TL4-destroyer-arm-hybrid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map HYBRID)
+	(goal enemyboatsighted BOAT-ALERT-P1)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL4-destroyer-arm-p2-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL4-destroyer-arm-p5-hybrid)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+; Train BOAT-CUTLASER-LINE (TL4-destroyer-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map HYBRID)
+	(goal enemyboatsighted BOAT-ALERT-P1)
+	(unit-type-count-total BOAT-CUTLASER-LINE >= TL4-destroyer-arm-p5-hybrid)
+	(unit-type-count-total BOAT-CUTLASER-LINE < TL4-destroyer-arm-p6-hybrid)
+	(can-train BOAT-CUTLASER-LINE)
+=>
+	(train BOAT-CUTLASER-LINE)
+)
+
+
+; Train BOAT-CUTLASER-LINE (< TL4-destroyer-boat-alert-p2-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
@@ -1510,9 +2615,9 @@
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-CUTLASER-LINE (< TL4-destroyer-boat-alert-p2-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
@@ -1521,9 +2626,9 @@
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-CUTLASER-LINE (< TL4-destroyer-boat-alert-p3-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
@@ -1532,9 +2637,9 @@
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-CUTLASER-LINE (< TL4-destroyer-boat-alert-p3-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
@@ -1543,9 +2648,9 @@
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-CUTLASER-LINE (< TL4-destroyer-boat-alert-p4-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
@@ -1554,9 +2659,9 @@
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train BOAT-CUTLASER-LINE (< TL4-destroyer-boat-alert-p4-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
@@ -1565,9 +2670,9 @@
 	(can-train BOAT-CUTLASER-LINE)
 =>
 	(train BOAT-CUTLASER-LINE)
-	(set-goal boattobuild FISHBOAT)
 )
 
+; Train UU-ATATSWIMMER-LINE (< TL4-unique-unit-arm-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
@@ -1577,6 +2682,33 @@
 	(train UU-ATATSWIMMER-LINE)
 )
 
+; Extended package: TL4-unique-unit-arm-water P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map WATER)
+	(unit-type-count-total UU-ATATSWIMMER-LINE >= TL4-unique-unit-arm-water)
+	(unit-type-count-total UU-ATATSWIMMER-LINE < TL4-unique-unit-arm-p5-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(can-train UU-ATATSWIMMER-LINE)
+=>
+	(train UU-ATATSWIMMER-LINE)
+)
+
+; Train UU-ATATSWIMMER-LINE (TL4-unique-unit-arm p5-water..p6-water) - TL4 WATER
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map WATER)
+	(unit-type-count-total UU-ATATSWIMMER-LINE >= TL4-unique-unit-arm-p5-water)
+	(unit-type-count-total UU-ATATSWIMMER-LINE < TL4-unique-unit-arm-p6-water)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(can-train UU-ATATSWIMMER-LINE)
+=>
+	(train UU-ATATSWIMMER-LINE)
+)
+
+
+; Train UU-ATATSWIMMER-LINE (< TL4-unique-unit-arm-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
@@ -1586,61 +2718,90 @@
 	(train UU-ATATSWIMMER-LINE)
 )
 
+; Extended package: TL4-unique-unit-arm-hybrid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map HYBRID)
+	(unit-type-count-total UU-ATATSWIMMER-LINE >= TL4-unique-unit-arm-hybrid)
+	(unit-type-count-total UU-ATATSWIMMER-LINE < TL4-unique-unit-arm-p5-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(can-train UU-ATATSWIMMER-LINE)
+=>
+	(train UU-ATATSWIMMER-LINE)
+)
+
+; Train UU-ATATSWIMMER-LINE (TL4-unique-unit-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
+(defrule
+	(current-age == tech-level-4)
+	(goal special-map HYBRID)
+	(unit-type-count-total UU-ATATSWIMMER-LINE >= TL4-unique-unit-arm-p5-hybrid)
+	(unit-type-count-total UU-ATATSWIMMER-LINE < TL4-unique-unit-arm-p6-hybrid)
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
+	(can-train UU-ATATSWIMMER-LINE)
+=>
+	(train UU-ATATSWIMMER-LINE)
+)
+
+
 ; ============================================================================
-; TRANSPORTS
+; *** Chapter 3: TRANSPORTS ***
 ; ============================================================================
 
 (defrule
 	(current-age >= tech-level-2)
 	(goal support-sealift YES)
 	(unit-type-count-total BOAT-TRANSPORT < 2)
-	(can-train-with-escrow BOAT-TRANSPORT)
 	(military-population >= MIL_POP_A)
 	(soldier-count > 0)
+	(can-train-with-escrow BOAT-TRANSPORT)
 =>
 	(release-escrow carbon)
 	(release-escrow food)
 	(train BOAT-TRANSPORT)
 )
 
+; Release escrow - TL2+ WATER
 (defrule
 	(current-age >= tech-level-2)
 	(goal special-map WATER)
 	(building-type-count-total BLDG-TRAINBOAT > 0)
 	(unit-type-count-total BOAT-TRANSPORT < 2)
-	(not (can-train BOAT-TRANSPORT))
 	(military-population >= MIL_POP_A)
 	(soldier-count > 0)
+	(not (can-train BOAT-TRANSPORT))
 =>
 	(release-escrow carbon)
 	(release-escrow food)
 )
 
+; Train BOAT-TRANSPORT (< 2) - TL2+ WATER
 (defrule
 	(current-age >= tech-level-2)
 	(goal special-map WATER)
 	(unit-type-count-total BOAT-TRANSPORT < 2)
-	(can-train BOAT-TRANSPORT)
 	(military-population >= MIL_POP_A)
 	(soldier-count > 0)
+	(can-train BOAT-TRANSPORT)
 =>
 	(train BOAT-TRANSPORT)
 )
 
+; Train BOAT-TRANSPORT (< TL3-transport-ship-water) - TL3+ WATER
 (defrule
 	(current-age >= tech-level-3)
 	(goal special-map WATER)
 	(goal support-sealift YES)
 	(unit-type-count-total BOAT-TRANSPORT < TL3-transport-ship-water)
-	(can-train BOAT-TRANSPORT)
 	(military-population >= MIL_POP_A)
 	(soldier-count > 0)
+	(can-train BOAT-TRANSPORT)
 =>
 	(train BOAT-TRANSPORT)
 )
 
 ; ============================================================================
-; UPGRADES
+; *** Chapter 4: UPGRADES ***
 ; ============================================================================
 
 (defrule
@@ -1652,7 +2813,7 @@
 		)
 	)
 	(current-age >= tech-level-2)
-	(unit-type-count-total BOAT-LASER-LINE >= TL2-frigate-core-p1-water)
+	(unit-type-count BOAT-LASER-LINE >= 1)
 	(can-research-with-escrow ut-boat-laser-2)
 =>
 	(release-escrow carbon)
@@ -1660,6 +2821,7 @@
 	(research ut-boat-laser-2)
 )
 
+; Research ut-boat-laser-3 - TL3+
 (defrule
 	(or
 		(goal support-sea YES)
@@ -1669,19 +2831,19 @@
 		)
 	)
 	(current-age >= tech-level-3)
-	(unit-type-count-total BOAT-LASER-LINE >= TL3-frigate-arm-p1-water)
+	(unit-type-count BOAT-LASER-LINE >= 1)
 	(can-research-with-escrow ut-boat-laser-3)
 	(or
 		(research-completed ut-boat-laser-2)
 		(not (research-available ut-boat-laser-2))
 	)
-	(goal importantT4research DONE)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
 	(research ut-boat-laser-3)
 )
 
+; Research ut-boat-cutlaser-2 - TL3+
 (defrule
 	(or
 		(goal support-sea YES)
@@ -1691,19 +2853,15 @@
 		)
 	)
 	(current-age >= tech-level-3)
-	(unit-type-count-total BOAT-CUTLASER-LINE >= TL3-destroyer-arm-p1-water)
+	(unit-type-count BOAT-CUTLASER-LINE >= 1)
 	(can-research-with-escrow ut-boat-cutlaser-2)
-	(or
-		(research-completed ut-boat-laser-2)
-		(not (research-available ut-boat-laser-2))
-	)
-	(goal importantT4research DONE)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
 	(research ut-boat-cutlaser-2)
 )
 
+; Research ut-boat-missile-2 - TL4+
 (defrule
 	(or
 		(goal support-sea YES)
@@ -1713,15 +2871,9 @@
 		)
 	)
 	(current-age >= tech-level-4)
-	(unit-type-count-total BOAT-CUTLASER-LINE >= TL4-destroyer-arm-p1-water)
-	(unit-type-count-total BOAT-MISSILE-LINE >= TL4-aa-destroyer-arm-p1-water)
 	(not (goal special-map HYBRID))
+	(unit-type-count BOAT-MISSILE-LINE >= 1)
 	(can-research-with-escrow ut-boat-missile-2)
-	(or
-		(research-completed ut-boat-cutlaser-2)
-		(not (research-available ut-boat-cutlaser-2))
-	)
-	(goal importantT4research DONE)
 =>
 	(release-escrow food)
 	(release-escrow nova)
@@ -1740,6 +2892,7 @@
 	(research ut-boat-missile-2)
 )
 
+; Research ut-boat-artillery-2 - TL4+
 (defrule
 	(or
 		(goal support-sea YES)
@@ -1749,19 +2902,15 @@
 		)
 	)
 	(current-age >= tech-level-4)
-	(unit-type-count-total BOAT-ARTILLERY-LINE >= TL4-cruiser-arm-p1-water)
+	(unit-type-count BOAT-ARTILLERY-LINE >= 1)
 	(can-research-with-escrow ut-boat-artillery-2)
-	(or
-		(research-completed ut-boat-missile-2)
-		(not (research-available ut-boat-missile-2))
-	)
-	(goal importantT4research DONE)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
 	(research ut-boat-artillery-2)
 )
 
+; Research ut-boat-grenade-2 - TL4+
 (defrule
 	(or
 		(goal support-sea YES)
@@ -1777,7 +2926,6 @@
 		(research-completed ut-boat-artillery-2)
 		(not (research-available ut-boat-artillery-2))
 	)
-	(goal importantT4research DONE)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -1785,7 +2933,7 @@
 )
 
 ; ============================================================================
-; FISHING BOATS
+; *** Chapter 5: FISHING BOATS ***
 ; ============================================================================
 
 ; Combat boats get the first available Shipyard production opportunities above.
@@ -1796,121 +2944,127 @@
 	(current-age >= tech-level-2)
 	(current-age <= tech-level-3)
 	(goal special-map WATER)
-	(or (goal fish-present YES) (goal fish-present PLENTY))
+	(or
+		(goal fish-present YES)
+		(goal fish-present PLENTY)
+	)
 	(unit-type-count-total BOAT-WORKER < water-tl4-trawlers)
 	(can-train BOAT-WORKER)
 =>
 	(train BOAT-WORKER)
 )
 
+; Train BOAT-WORKER (< TL4-max-fishing-boats-water) - TL1 WATER
 (defrule
 	(current-age == tech-level-1)
 	(goal special-map WATER)
-	(unit-type-count-total BOAT-WORKER < TL4-max-fishing-boats-water)
 	(not (goal fish-present NO))
+	(unit-type-count-total BOAT-WORKER < TL4-max-fishing-boats-water)
 	(can-train BOAT-WORKER)
 =>
 	(train BOAT-WORKER)
 )
 
+; Train BOAT-WORKER (< TL1-trawler-hybrid) - TL1 HYBRID
 (defrule
 	(current-age == tech-level-1)
 	(goal special-map HYBRID)
-	(unit-type-count-total BOAT-WORKER < TL1-trawler-hybrid)
 	(not (goal fish-present NO))
+	(unit-type-count-total BOAT-WORKER < TL1-trawler-hybrid)
 	(can-train BOAT-WORKER)
 =>
 	(train BOAT-WORKER)
 )
 
+; Train BOAT-WORKER (< TL4-max-fishing-boats-water) - TL2 WATER
 (defrule
 	(current-age == tech-level-2)
 	(goal special-map WATER)
+	(not (goal fish-present NO))
 	(warboat-count >= 2)
 	(unit-type-count-total BOAT-WORKER < TL4-max-fishing-boats-water)
-	(not (goal fish-present NO))
 	(can-train BOAT-WORKER)
 =>
 	(train BOAT-WORKER)
-	(set-goal boattobuild ATTACKBOAT)
 )
 
+; Train BOAT-WORKER (< TL1-trawler-hybrid) - TL2 HYBRID
 (defrule
 	(current-age == tech-level-2)
 	(goal special-map HYBRID)
+	(not (goal fish-present NO))
 	(warboat-count >= 2)
 	(unit-type-count-total BOAT-WORKER < TL1-trawler-hybrid)
-	(not (goal fish-present NO))
 	(can-train BOAT-WORKER)
 =>
 	(train BOAT-WORKER)
-	(set-goal boattobuild ATTACKBOAT)
 )
 
+; Train BOAT-WORKER (< TL4-max-fishing-boats-water) - TL3 WATER
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
-	(warboat-count >= 3)
-	(unit-type-count-total BOAT-WORKER < TL4-max-fishing-boats-water)
 	(or
 		(goal lategamefish NO)
 		(goal fish-present VENTSIGHTED)
 	)
 	(not (goal fish-present NO))
+	(warboat-count >= 3)
+	(unit-type-count-total BOAT-WORKER < TL4-max-fishing-boats-water)
 	(can-train BOAT-WORKER)
 =>
 	(train BOAT-WORKER)
-	(set-goal boattobuild ATTACKBOAT)
 )
 
+; Train BOAT-WORKER (< TL1-trawler-hybrid) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
-	(warboat-count >= 3)
-	(unit-type-count-total BOAT-WORKER < TL1-trawler-hybrid)
 	(or
 		(goal lategamefish NO)
 		(goal fish-present VENTSIGHTED)
 	)
 	(not (goal fish-present NO))
+	(warboat-count >= 3)
+	(unit-type-count-total BOAT-WORKER < TL1-trawler-hybrid)
 	(can-train BOAT-WORKER)
 =>
 	(train BOAT-WORKER)
-	(set-goal boattobuild ATTACKBOAT)
 )
 
+; Train BOAT-WORKER (< TL4-max-fishing-boats-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
-	(warboat-count >= 4)
-	(unit-type-count-total BOAT-WORKER < TL4-max-fishing-boats-water)
 	(or
 		(goal lategamefish NO)
 		(goal fish-present VENTSIGHTED)
 	)
 	(not (goal fish-present NO))
+	(warboat-count >= 4)
+	(unit-type-count-total BOAT-WORKER < TL4-max-fishing-boats-water)
 	(can-train BOAT-WORKER)
 =>
 	(train BOAT-WORKER)
-	(set-goal boattobuild ATTACKBOAT)
 )
 
+; Train BOAT-WORKER (< TL1-trawler-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
-	(warboat-count >= 4)
-	(unit-type-count-total BOAT-WORKER < TL1-trawler-hybrid)
 	(or
 		(goal lategamefish NO)
 		(goal fish-present VENTSIGHTED)
 	)
 	(not (goal fish-present NO))
+	(warboat-count >= 4)
+	(unit-type-count-total BOAT-WORKER < TL1-trawler-hybrid)
 	(can-train BOAT-WORKER)
 =>
 	(train BOAT-WORKER)
-	(set-goal boattobuild ATTACKBOAT)
 )
 
+; Delete buildings/units
 (defrule
 	(goal lategamefish YES)
 	(not (goal fish-present VENTSIGHTED))
@@ -1919,14 +3073,16 @@
 	(delete-unit BOAT-WORKER)
 )
 
+; Set lategamefish=YES
 (defrule
-	(population >= popcap)
 	(not (goal fish-present VENTSIGHTED))
+	(population >= popcap)
 =>
 	(set-goal lategamefish YES)
 	(disable-self)
 )
 
+; Set lategamefish=YES
 (defrule
 	(goal lategameworker YES)
 	(not (goal fish-present VENTSIGHTED))
@@ -1934,4 +3090,3 @@
 	(set-goal lategamefish YES)
 	(disable-self)
 )
-

@@ -4,14 +4,18 @@
 ;   Controls soldier strategic numbers, scouting, stance, and combat micro settings.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 0: SETUP
-;	Chapter 1: SCOUTING
-;	Chapter 2: STANCE
-;	Chapter 3: MICRO
-;	Chapter 4: DIFFICULTY
+;	Chapter 1: DIFFICULTY
+;	Chapter 2: TL1 RULES
+;	Chapter 3: TL2 RULES
+;	Chapter 4: TL3 RULES AND ATTACK GROUPS
+;	Chapter 5: TL4 RULES
+;	Chapter 6: SCOUTING
+;	Chapter 7: BONUS SCOUT RULES
+;	Chapter 8: SCENARIO LOGIC
 ;
 ; =====================================================
 ; *** Chapter 0: SETUP ***
@@ -20,13 +24,6 @@
 ; This SN causes idle military to spread across the town and is unstable in MP.
 ; Keep it locked off except for true water/sealift, where the engine needs idle
 ; ground units available for transport assignment.
-(defrule
-	(not (strategic-number sn-task-ungrouped-soldiers == 0))
-	(not (goal special-map WATER))
-=>
-	; (chat-local-to-self "WAFFLE: sn-task-ungrouped-soldiers tried to enable. Forcing it back to 0")
-	(disable-self)
-)
 
 (defrule
 	(not (strategic-number sn-task-ungrouped-soldiers == 0))
@@ -35,6 +32,7 @@
 	(set-strategic-number sn-task-ungrouped-soldiers 0)
 )
 
+; SN sn-gather-defense-units=1
 (defrule
 	(strategic-number sn-gather-idle-soldiers-at-center == 0)
 	(not (strategic-number sn-gather-defense-units == 1))
@@ -44,10 +42,12 @@
 
 ; stuff about moving to center has been moved elsewhere
 
-
-;********************************
+; -----------------------------------------------------
+; *** Chapter 1: DIFFICULTY ***
+; -----------------------------------------------------
 #load-if-defined DIFFICULTY-EASIEST
 
+; SN sn-percent-enemy-sighted-response=10, sn-easiest-reaction-percentage=20
 (defrule
 	(true)
 =>
@@ -62,6 +62,7 @@
 ;********************************
 #load-if-defined DIFFICULTY-EASY
 
+; SN sn-desired-number-transport-escorts=0, sn-percent-enemy-sighted-response=25 ...
 (defrule
 	(true)
 =>
@@ -75,10 +76,10 @@
 )
 #end-if
 
-
 ;********************************
 #load-if-defined DIFFICULTY-MODERATE
 
+; SN sn-desired-number-transport-escorts=0, sn-percent-enemy-sighted-response=75 ...
 (defrule
 	(true)
 =>
@@ -91,10 +92,10 @@
 )
 #end-if
 
-
 ;********************************
 #load-if-defined DIFFICULTY-HARD
 
+; SN sn-desired-number-transport-escorts=0, sn-attack-winning-player=0 ...
 (defrule
 	(true)
 =>
@@ -110,10 +111,10 @@
 
 #end-if
 
-
 ;********************************
 #load-if-defined DIFFICULTY-HARDEST
 
+; SN sn-desired-number-transport-escorts=0, sn-attack-winning-player=0 ...
 (defrule
 	(true)
 =>
@@ -127,14 +128,15 @@
 	(disable-self)
 )
 
-
 #end-if
 
-;======================== TL1 RULES
+; -----------------------------------------------------
+; *** Chapter 2: TL1 RULES ***
+; -----------------------------------------------------
 (defrule
 	(true)
 =>
-	(set-strategic-number sn-coop-share-information 1) ; TRYING THIS 
+	(set-strategic-number sn-coop-share-information 1) ; TRYING THIS
 	(set-strategic-number sn-coop-share-attacking 0) ; apparently this is a thing; documentation suggests to set to 0
 	(set-strategic-number sn-task-ungrouped-soldiers 0)
 	(set-strategic-number sn-gather-defense-units 1)
@@ -150,7 +152,9 @@
 	(disable-self)
 )
 
-;======================= TL2 RULES
+; -----------------------------------------------------
+; *** Chapter 3: TL2 RULES ***
+; -----------------------------------------------------
 (defrule
 	(current-age >= tech-level-2)
 =>
@@ -162,8 +166,9 @@
 	(disable-self)
 )
 
-
-;======================== TL3 RULES
+; -----------------------------------------------------
+; *** Chapter 4: TL3 RULES AND ATTACK GROUPS ***
+; -----------------------------------------------------
 
 (defrule
 	(current-age >= tech-level-3)
@@ -178,26 +183,120 @@
 ; Match engine-created ground groups to the intended committed wave, not the
 ; larger at-home reserve required by Aggressive/Defensive allocation. This also
 ; applies to new TSA groups. Boats, aircraft, and WATER sealift stay separate.
-; The maximum must scale too, so large-cap minimums never exceed the group cap.
+; Groups leave as soon as they reach the MINIMUM (the maximum is ignored without
+; sn-attack-group-size-randomness), so the minimum is the wave: land-rebuild-rush
+; (16 at 250 pop). It was land-wave-rush (8), an 8-unit trickle that re-formed as
+; soon as it died (2026-12-04, AI Scripters archive: Finaldeath, Bari tests).
 (defrule
 	(current-age >= tech-level-3)
-	(or (goal special-map LAND) (goal special-map HYBRID))
+	(goal attack-overwhelm NO) ; attack.per raises the size while clearly stronger
+	(or
+		(goal special-map LAND)
+		(goal special-map HYBRID)
+	)
 	(not (goal combat-arm AIR))
 	(not (goal combat-arm SEA))
-	(or (not (strategic-number sn-minimum-attack-group-size == land-wave-rush))
-		(not (strategic-number sn-maximum-attack-group-size == land-rebuild-rush)))
+	(or
+		(not (strategic-number sn-minimum-attack-group-size == land-rebuild-rush))
+		(not (strategic-number sn-maximum-attack-group-size == land-rebuild-rush))
+	)
 =>
 	(set-strategic-number sn-maximum-attack-group-size land-rebuild-rush)
-	(set-strategic-number sn-minimum-attack-group-size land-wave-rush)
+	(set-strategic-number sn-minimum-attack-group-size land-rebuild-rush)
+)
+
+; Air groups: the SWGB-only min/max air group SNs were never set, so up to 40
+; tiny engine air groups streamed into AA one at a time. Form one air group no
+; smaller than the TL3 Fighter core (land-wave-rush, the readiness count) and
+; capped like ground groups. attack.per raises the size while clearly stronger.
+; Groups leave at the MINIMUM. TL3 stays at land-wave-rush (8 at 250 pop): TL3 air
+; caps total at most 14 at 250 pop, so a bigger group would never form.
+; AIR opening raid (user 2026-12-05: "air openings ... attack quickly with fighters
+; targeting workers"). TL3 targeting already prefers workers (attack.per); the first air
+; group now leaves at the readiness core, land-core-spare-0 (4 Fighters at 250 pop),
+; instead of waiting for land-wave-rush (8). Later TL3 air groups use the full wave.
+; WATER clears the worker target every pass, so it keeps the normal size.
+(defrule
+	(current-age == tech-level-3)
+	(goal combat-arm AIR)
+	(not (goal special-map WATER))
+	(goal fighter-opening NO)
+=>
+	(set-goal fighter-opening YES)
+	(disable-self)
+)
+
+; The raid is out (or TL3 is over): back to the full wave.
+(defrule
+	(goal fighter-opening YES)
+	(or
+		(attack-air-count > 0)
+		(not (current-age == tech-level-3))
+	)
+=>
+	(set-goal fighter-opening FIGHTER-OPENING-SENT)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal fighter-opening YES)
+	(goal attack-overwhelm NO)
+	(or
+		(not (strategic-number sn-minimum-air-attack-group-size == land-core-spare-0))
+		(not (strategic-number sn-maximum-air-attack-group-size == land-wave-rush))
+	)
+=>
+	(set-strategic-number sn-maximum-air-attack-group-size land-wave-rush)
+	(set-strategic-number sn-minimum-air-attack-group-size land-core-spare-0)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(not (goal fighter-opening YES))
+	(goal attack-overwhelm NO)
+	(or
+		(not (strategic-number sn-minimum-air-attack-group-size == land-wave-rush))
+		(not (strategic-number sn-maximum-air-attack-group-size == land-rebuild-rush))
+	)
+=>
+	(set-strategic-number sn-maximum-air-attack-group-size land-rebuild-rush)
+	(set-strategic-number sn-minimum-air-attack-group-size land-wave-rush)
+)
+
+; TL4: the full wave, land-rebuild-rush (16 at 250 pop), not an 8-aircraft trickle into
+; AA (2026-12-04). Smaller TL4 air packages that cannot reach it still fly with the
+; ordinary attack-now waves.
+(defrule
+	(current-age == tech-level-4)
+	(goal attack-overwhelm NO)
+	(or
+		(not (strategic-number sn-minimum-air-attack-group-size == land-rebuild-rush))
+		(not (strategic-number sn-maximum-air-attack-group-size == land-rebuild-rush))
+	)
+=>
+	(set-strategic-number sn-maximum-air-attack-group-size land-rebuild-rush)
+	(set-strategic-number sn-minimum-air-attack-group-size land-rebuild-rush)
+)
+
+; One air group whenever the TL3 core hold (attack.per) is not holding air at 0.
+(defrule
+	(current-age >= tech-level-3)
+	(goal tl3-air-groups-held NO)
+	(not (strategic-number sn-number-air-attack-groups == 1))
+=>
+	(set-strategic-number sn-number-air-attack-groups 1)
 )
 
 ; WATER needs a ground-group floor independently of its fleet and air lineup.
 ; Leave transport assignment enabled; this only sizes newly tasked ground groups.
 (defrule
 	(current-age >= tech-level-3)
+	(goal attack-overwhelm NO) ; attack.per lifts the cap while clearly stronger
 	(goal special-map WATER)
-	(or (not (strategic-number sn-minimum-attack-group-size == land-wave-rush))
-		(not (strategic-number sn-maximum-attack-group-size == land-rebuild-rush)))
+	(or
+		(not (strategic-number sn-minimum-attack-group-size == land-wave-rush))
+		(not (strategic-number sn-maximum-attack-group-size == land-rebuild-rush))
+	)
 =>
 	(set-strategic-number sn-maximum-attack-group-size land-rebuild-rush)
 	(set-strategic-number sn-minimum-attack-group-size land-wave-rush)
@@ -214,8 +313,9 @@
 ; and the high value of 50 can pull them together which may or may not be unhelpful
 ; but I think we could definitely get away with reducing it
 
-
-;============================= TL4 RULES
+; -----------------------------------------------------
+; *** Chapter 5: TL4 RULES ***
+; -----------------------------------------------------
 
 (defrule
 	(current-age == tech-level-4)
@@ -227,7 +327,6 @@
 	(disable-self)
 )
 
-
 ; increase and decrease the maintain distance sn accordingly
 ; remember: value of 100 means no maintaining distance will be done
 (defrule
@@ -237,6 +336,7 @@
 	(disable-self)
 )
 
+; set-difficulty-parameter - TL3+
 (defrule
 	(current-age >= tech-level-3)
 =>
@@ -245,9 +345,8 @@
 	(disable-self)
 )
 
-
 ; -------------------------------
-; ---------- SCOUTING -----------
+; *** Chapter 6: SCOUTING ***
 ; -------------------------------
 
 ; notes about AI scout logic:
@@ -264,14 +363,14 @@
 
 ; furthermore, turning scouting OFF midscout doesn't do anything
 ; that unit does not Stop scouting, it continues scouting as usual
-; but it will mean a new scout is not assigned till scouting goes back on 
-; this logic is the basis behind the pulse command 
+; but it will mean a new scout is not assigned till scouting goes back on
+; this logic is the basis behind the pulse command
 
 ; scout logic:
 ; T1: 1 scout (BEGIN)
 ; T2: first mounted unit can serve as the scout while enemy CC is unseen
 ; T2+: if CC is seen, return to normal scouting
-; T3: scout until you have an airbase going up AND have seen opposing CC 
+; T3: scout until you have an airbase going up AND have seen opposing CC
 ; T4: turn on again by existing logic with pulses
 
 ; scn should override all of this and only ever scout if a scout is given in all cases, it will need its own separate logic
@@ -282,13 +381,14 @@
 =>
 	(set-goal scouting scoutCCnotseen) ; INITIAL VAL
 	(set-strategic-number sn-number-explore-groups 0) ; turn off as default behaviour at game start - should be re-enabled very quickly by rules below
-    (set-strategic-number sn-minimum-explore-group-size 0)
+	(set-strategic-number sn-minimum-explore-group-size 0)
 	(set-strategic-number sn-maximum-explore-group-size 0)
 	(set-strategic-number sn-blot-exploration-map 1) ; allow rescouting of revealed areas by CC LOS tech
 	(set-strategic-number sn-blot-size 10)
 	(disable-self)
 )
 
+; SN sn-blot-exploration-map=0, sn-blot-size=15
 (defrule
 	(game-time > 180)
 =>
@@ -297,7 +397,7 @@
 	(disable-self)
 )
 
-
+; Set scouting=NO
 (defrule
 	(game-time < 10)
 	(unit-type-count UNIT-FASTBIKE-LINE == 0)
@@ -308,6 +408,7 @@
 	(disable-self)
 )
 
+; Set scouting=YES
 (defrule
 	(goal scouting scoutCCnotseen)
 	(game-time > 1)
@@ -317,181 +418,221 @@
 	(disable-self)
 )
 
+; SN sn-number-explore-groups=1, sn-minimum-explore-group-size=1 ...
 (defrule
 	(goal scouting scoutCCnotseen) ; initial
 	(goal scn-detected NO)
 	(goal raid-scout-open YES)
-	(not (and (current-age == tech-level-2) (goal openingstyle STYLE-DEFENSIVE)))
+	(not
+		(and
+			(current-age == tech-level-2)
+			(goal openingstyle STYLE-DEFENSIVE)
+		)
+	)
 =>
 	(set-strategic-number sn-number-explore-groups 1) ; initial scout  (after scenario detection goes off)
-    (set-strategic-number sn-minimum-explore-group-size 1)
+	(set-strategic-number sn-minimum-explore-group-size 1)
 	(set-strategic-number sn-maximum-explore-group-size 1)
 	(disable-self)
 )
 
+; SN sn-number-explore-groups=1, sn-minimum-explore-group-size=1 ... - <TL3
 (defrule
 	; Let the first mounted unit scout while the enemy CC is unseen.
 	(goal scouting scoutCCnotseen)
-	(unit-type-count UNIT-MOUNTED-LINE > 0)
 	(current-age < tech-level-3)
 	(goal scn-detected NO)
 	(goal raid-scout-open YES)
-	(not (and (current-age == tech-level-2) (goal openingstyle STYLE-DEFENSIVE)))
+	(not
+		(and
+			(current-age == tech-level-2)
+			(goal openingstyle STYLE-DEFENSIVE)
+		)
+	)
+	(unit-type-count UNIT-MOUNTED-LINE > 0)
 =>
 	(set-strategic-number sn-number-explore-groups 1)
-    (set-strategic-number sn-minimum-explore-group-size 1)
+	(set-strategic-number sn-minimum-explore-group-size 1)
 	(set-strategic-number sn-maximum-explore-group-size 1)
 	(disable-self)
 )
 
-
-
-; RAID: split oversized prerequisite list
+; rule-gate block: SN sn-number-explore-groups=1, sn-minimum-explore-group-size=1 ...
 (defrule
 	(true)
 =>
-	(set-goal raid-rule-check YES)
+	(set-goal rule-gate YES)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (goal scn-detected NO))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
-	(not (or (or (goal scouting YES) (false)) (or (goal scouting PULSEYES) (goal scouting PULSEYESA))))
+	(goal rule-gate YES)
+	(not
+		(or
+			(or
+				(goal scouting YES)
+				(false)
+			)
+			(or
+				(goal scouting PULSEYES)
+				(goal scouting PULSEYESA)
+			)
+		)
+	)
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (not (strategic-number sn-number-explore-groups == 1)))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (player-in-game any-ally))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (goal raid-scout-open YES))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
-	(not (not (and (current-age == tech-level-2) (goal openingstyle STYLE-DEFENSIVE))))
+	(goal rule-gate YES)
+	(not
+		(not
+			(and
+				(current-age == tech-level-2)
+				(goal openingstyle STYLE-DEFENSIVE)
+			)
+		)
+	)
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 =>
 	(set-strategic-number sn-number-explore-groups 1)
 	(set-strategic-number sn-minimum-explore-group-size 1)
 	(set-strategic-number sn-maximum-explore-group-size 1)
 )
 
-
-
-
-; RAID: split oversized prerequisite list
+; rule-gate block: SN sn-number-explore-groups=2, sn-minimum-explore-group-size=1 ... - TL3+
 (defrule
 	(true)
 =>
-	(set-goal raid-rule-check YES)
+	(set-goal rule-gate YES)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (goal scn-detected NO))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
-	(not (or (or (goal scouting YES) (false)) (or (goal scouting PULSEYES) (goal scouting PULSEYESA))))
+	(goal rule-gate YES)
+	(not
+		(or
+			(or
+				(goal scouting YES)
+				(false)
+			)
+			(or
+				(goal scouting PULSEYES)
+				(goal scouting PULSEYESA)
+			)
+		)
+	)
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (not (strategic-number sn-number-explore-groups == 2)))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (not (player-in-game any-ally)))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (current-age >= tech-level-3))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (goal raid-scout-open YES))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
-	(not (not (and (current-age == tech-level-2) (goal openingstyle STYLE-DEFENSIVE))))
+	(goal rule-gate YES)
+	(not
+		(not
+			(and
+				(current-age == tech-level-2)
+				(goal openingstyle STYLE-DEFENSIVE)
+			)
+		)
+	)
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 =>
 	(set-strategic-number sn-number-explore-groups 2)
 	(set-strategic-number sn-minimum-explore-group-size 1)
 	(set-strategic-number sn-maximum-explore-group-size 1)
 )
 
-
-
+; SN sn-number-explore-groups=0, sn-minimum-explore-group-size=0 ...
 (defrule
 	(goal scouting NO) ; basically only ever fires T3 onwards
 	(not (strategic-number sn-number-explore-groups == 0))
 =>
-    (set-strategic-number sn-number-explore-groups 0)
-    (set-strategic-number sn-minimum-explore-group-size 0)
+	(set-strategic-number sn-number-explore-groups 0)
+	(set-strategic-number sn-minimum-explore-group-size 0)
 	(set-strategic-number sn-maximum-explore-group-size 0)
 )
-
-
 
 ; turn off scouting when air is ready
 (defrule
 	(current-age == tech-level-3)
-	(building-type-count-total BLDG-TRAINAIR > 0) ; and air is probably going to be on the way soon
 	(or
 		(goal scouting YES) ; if we have found the CC
 		(goal scouting scoutCCnotseen) ; or if the CC was never found
 	)
 	(goal scn-detected NO)
+	(building-type-count-total BLDG-TRAINAIR > 0) ; and air is probably going to be on the way soon
 =>
 	(set-goal scouting NO)
 	(disable-self)
@@ -501,7 +642,7 @@
 ; the misc lategame timer as part of Warboat sets scouting to ALLOW
 ; this should allow to train a scout
 ; is what we wanted to do but there's no guarantee scout actually goes scouting
-; so instead we pulse scout to be on and then immediately turn it off again 
+; so instead we pulse scout to be on and then immediately turn it off again
 ; this ensures One scout unit goes off every 10min, and if it gets shot, the AI does not send a secound scout
 
 (defrule
@@ -514,73 +655,88 @@
 	(disable-self)
 )
 
+; Set scouting=PULSEYES
 (defrule
 	(goal scouting ALLOW)
 =>
 	(set-goal scouting PULSEYES)
 )
 
+; Set scouting=NO
 (defrule
 	(goal scouting PULSEYESA)
 =>
 	(set-goal scouting NO)
 )
 
+; Set scouting=PULSEYESA
 (defrule
 	(goal scouting PULSEYES)
 =>
 	(set-goal scouting PULSEYESA)
 )
 
-
-
-; BONUS SCOUT RULES
+; -----------------------------------------------------
+; *** Chapter 7: BONUS SCOUT RULES ***
+; -----------------------------------------------------
 ; ACTIVATED DURING LATEGAME TSA
 
-; RAID: split oversized prerequisite list
+; rule-gate block: Set scouting=6 (+5 SN)
 (defrule
 	(true)
 =>
-	(set-goal raid-rule-check YES)
+	(set-goal rule-gate YES)
 )
 
 (defrule
-	(goal raid-rule-check YES)
-	(not (or (goal attackTSAhold HOLDING-HIGH) (goal attackTSAhold HOLDING-LOW)))
+	(goal rule-gate YES)
+	(not
+		(or
+			(goal attackTSAhold HOLDING-HIGH)
+			(goal attackTSAhold HOLDING-LOW)
+		)
+	)
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (goal attackTSAlevel 11))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (not (strategic-number sn-number-explore-groups == 5)))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (goal raid-scout-open YES))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
-	(not (not (and (current-age == tech-level-2) (goal openingstyle STYLE-DEFENSIVE))))
+	(goal rule-gate YES)
+	(not
+		(not
+			(and
+				(current-age == tech-level-2)
+				(goal openingstyle STYLE-DEFENSIVE)
+			)
+		)
+	)
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 =>
 	(set-strategic-number sn-number-explore-groups 5)
 	(set-strategic-number sn-minimum-explore-group-size 2)
@@ -590,32 +746,39 @@
 	(set-goal scouting 6)
 )
 
-
-
-; SCENARIO LOGIC
+; -----------------------------------------------------
+; *** Chapter 8: SCENARIO LOGIC ***
+; -----------------------------------------------------
 
 (defrule
 	(goal scn-detected YES)
 =>
 	(set-goal scouting NO)
 	(set-strategic-number sn-number-explore-groups 0)
-    (set-strategic-number sn-minimum-explore-group-size 0)
+	(set-strategic-number sn-minimum-explore-group-size 0)
 	(set-strategic-number sn-maximum-explore-group-size 0)
 	(disable-self) ; deliberately may be overriden by rule below
 )
 
+; SN sn-number-explore-groups=1, sn-minimum-explore-group-size=1 ...
 (defrule
 	;(goal scn-detected YES) ; if under ANY circumstances the AI has a scout, it will scout
-	(unit-type-count UNIT-FASTBIKE-LINE > 0) 
 	(goal raid-scout-open YES)
-	(not (and (current-age == tech-level-2) (goal openingstyle STYLE-DEFENSIVE)))
+	(not
+		(and
+			(current-age == tech-level-2)
+			(goal openingstyle STYLE-DEFENSIVE)
+		)
+	)
+	(unit-type-count UNIT-FASTBIKE-LINE > 0)
 =>
 	;(set-goal scouting YES)  ; actually, this can interfere with ccseen above
 	(set-strategic-number sn-number-explore-groups 1)
-    (set-strategic-number sn-minimum-explore-group-size 1)
+	(set-strategic-number sn-minimum-explore-group-size 1)
 	(set-strategic-number sn-maximum-explore-group-size 1)
 	(disable-self)
 )
+; SN sn-number-explore-groups=0, sn-minimum-explore-group-size=0 ...
 (defrule
 	(not (goal raid-scout-open YES))
 =>
@@ -624,6 +787,7 @@
 	(set-strategic-number sn-maximum-explore-group-size 0)
 )
 
+; SN sn-number-explore-groups=0, sn-minimum-explore-group-size=0 ... - TL2 Defensive
 (defrule
 	(current-age == tech-level-2)
 	(goal openingstyle STYLE-DEFENSIVE)
@@ -632,4 +796,3 @@
 	(set-strategic-number sn-minimum-explore-group-size 0)
 	(set-strategic-number sn-maximum-explore-group-size 0)
 )
-

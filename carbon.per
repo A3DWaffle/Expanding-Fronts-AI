@@ -4,7 +4,7 @@
 ;   Builds Carbon Processing Centers and researches carbon-side economy techs.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 1: CARBON PROCESSING CENTERS
@@ -20,20 +20,25 @@
 	(game-time > 45)
 	(current-age == tech-level-1)
 	(goal hunt-present YES)
+	(not (goal buildpause YES))
 	(building-type-count BLDG-MAIN > 0)
 	(building-type-count-total BLDG-DROPCARBON == 0)
 	(not (dropsite-min-distance carbon == -1))
 	(not (dropsite-min-distance carbon == 255))
 	(dropsite-min-distance carbon > 1)
 	(can-build-with-escrow BLDG-DROPCARBON)
-	(not (goal buildpause YES))
 =>
 	(release-escrow carbon)
 	(set-goal resourcerefund ccarbonproc)
+	(set-goal carbon-proc-wanted YES)
 	(build BLDG-DROPCARBON)
 )
 
+; Build BLDG-DROPCARBON
 (defrule
+	(not (goal savetheanimals YES)) ; wanna get those nerfs housed ASAP
+	(game-time > 60) ; do not do immediately
+	(not (goal buildpause YES))
 	(building-type-count BLDG-MAIN > 0)
 	(building-type-count-total BLDG-DROPCHOW > 0)
 	(building-type-count-total BLDG-DROPCARBON == 0)
@@ -41,37 +46,54 @@
 	(not (dropsite-min-distance carbon == 255))
 	(dropsite-min-distance carbon > 1)
 	(can-build BLDG-DROPCARBON)
-	(not (goal savetheanimals YES)) ; wanna get those nerfs housed ASAP
-	(game-time > 60) ; do not do immediately
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund ccarbonproc)
+	(set-goal carbon-proc-wanted YES)
 	(build BLDG-DROPCARBON)
 )
 
 ; timeout
 (defrule
 	(game-time > 180)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCARBON == 0)
 	(can-build BLDG-DROPCARBON)
-	(not (goal buildpause YES))
-	=>
+=>
 	(set-goal resourcerefund ccarbonproc)
+	(set-goal carbon-proc-wanted YES)
 	(build BLDG-DROPCARBON)
 )
 
 ; build as needed
 ; Zel: we have to escrow carbon procs
 ; as the AI is Just That Incompetent
+; Count foundations too (-total): completed-only counts let it order a new one every
+; pass while the last was still being built. TL2 is capped lower and waits for carbon
+; to be genuinely far; TL3+ keeps the old reach (tester 2026-11-25).
 (defrule
-	(current-age >= tech-level-2)
+	(current-age == tech-level-2)
+	(game-time > 180) ; 3min
+	(not (goal buildpause YES))
+	(building-type-count-total BLDG-DROPCARBON < 4)
+	(dropsite-min-distance carbon > 5)
+	(not (dropsite-min-distance carbon == 255)) ; not on island
+	(not (dropsite-min-distance carbon == -1)) ; none found
+	(can-build-with-escrow BLDG-DROPCARBON)
+=>
+	(release-escrow carbon)
+	(set-goal resourcerefund ccarbonproc)
+	(build BLDG-DROPCARBON)
+)
+
+(defrule
+	(current-age >= tech-level-3)
+	(game-time > 180) ; 3min
+	(not (goal buildpause YES))
+	(building-type-count-total BLDG-DROPCARBON < 12) ; cap of 12, but these can and should be deleted
 	(dropsite-min-distance carbon > 3)
 	(not (dropsite-min-distance carbon == 255)) ; not on island
 	(not (dropsite-min-distance carbon == -1)) ; none found
-	(building-type-count BLDG-DROPCARBON < 12) ; cap of 12, but these can and should be deleted
-	(game-time > 180) ; 3min
 	(can-build-with-escrow BLDG-DROPCARBON)
-	(not (goal buildpause YES))
 =>
 	(release-escrow carbon)
 	(set-goal resourcerefund ccarbonproc)
@@ -103,6 +125,7 @@
 	(research rt-fusion-cutter)
 )
 
+; Research rt-enh-fusion-cutter - TL3+
 (defrule
 	; Enhanced CarbonExtractor
 	(current-age >= tech-level-3)
@@ -114,6 +137,7 @@
 	(research rt-enh-fusion-cutter)
 )
 
+; Research rt-heavy-fusion-cutter - TL3+
 (defrule
 	; Hvy Duty CarbonExtractor
 	(current-age >= tech-level-3)
@@ -125,12 +149,12 @@
 	(research rt-heavy-fusion-cutter)
 )
 
+; Research ut-peopleoftrees - TL4+
 (defrule
 	; WK People of the Trees
 	(current-age >= tech-level-4)
 	(unit-type-count-total UNIT-WORKER >= 15)
 	(can-research-with-escrow ut-peopleoftrees)
-	(goal importantT4research DONE)
 =>
 	(release-escrow food)
 	(release-escrow carbon)

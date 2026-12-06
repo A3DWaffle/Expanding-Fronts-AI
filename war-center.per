@@ -4,28 +4,26 @@
 ;   Builds War Centers and researches War Center-owned combat techs.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
-;	Chapter 0: SETUP
-;	Chapter 1: BUILDINGS
-;	Chapter 2: CORE TECHS
-;	Chapter 3: CIV TECHS
+;	Chapter 0: BUILDINGS
+;	Chapter 1: RANGE
+;	Chapter 2: DAMAGE
+;	Chapter 3: TROOPER ARMOR
+;	Chapter 4: MECH PLATING
+;	Chapter 5: SUPPORT / UNIQUE TECHS
 ;
 ; =====================================================
-; *** Chapter 0: SETUP ***
+; *** Chapter 0: BUILDINGS ***
 ; =====================================================
 
-; Every WATER personality uses Spaceport + War Center for TL3. Do not let
-; optional Temples/Mech Factories, reduced civ prerequisites, or Defensive's
-; turret-first build hold replace or delay this shore infrastructure pair.
 (defrule
-	(goal special-map WATER)
 	(current-age == tech-level-2)
-	(building-type-count BLDG-SPACEPORT > 0)
-	(building-type-count-total BLDG-WARCTR == 0)
-	(can-build-with-escrow BLDG-WARCTR)
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-WARCTR == 0)
+	(building-type-count BLDG-POWERCORE > 0)
+	(can-build-with-escrow BLDG-WARCTR)
 =>
 	(release-escrow carbon)
 	(build BLDG-WARCTR)
@@ -33,6 +31,7 @@
 
 (defrule
 	(current-age >= tech-level-3)
+	(not (goal buildpause YES))
 	(or
 		(building-type-count-total BLDG-TRAINHEAVY >= 1)
 		(or
@@ -41,11 +40,16 @@
 		)
 	)
 	(building-type-count-total BLDG-WARCTR < 1)
+	(or
+		(current-age == tech-level-4)
+		(or
+			(building-type-count-total BLDG-MAIN >= 3)
+			(goal special-map WATER)
+		)
+	) ; TL3: after 3 CCs (2026-12-05)
 	(building-type-count-total BLDG-SPACEPORT > 0)
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(can-build-with-escrow BLDG-WARCTR)
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
 =>
 	(release-escrow carbon)
 	(build BLDG-WARCTR)
@@ -53,11 +57,12 @@
 
 (defrule
 	(current-age >= tech-level-4)
+	(not (goal buildpause YES))
+	(current-age-time > 120)
 	(building-type-count-total BLDG-WARCTR < 2)
+	(building-type-count-total BLDG-SPACEPORT > 0)
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(can-build-with-escrow BLDG-WARCTR)
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
 =>
 	(release-escrow carbon)
 	(build BLDG-WARCTR)
@@ -68,20 +73,20 @@
 ; -----------------------------------------------------
 
 (defrule
-    ; Elevation Tracking, Mech Range TL2
-	(can-research-with-escrow rt-elevation-tracking)
+	; Elevation Tracking, Mech Range TL2
 	(current-age >= tech-level-3)
 	(research-completed rt-primary-focus-coils)
+	(can-research-with-escrow rt-elevation-tracking)
 =>
 	(release-escrow food)
 	(research rt-elevation-tracking)
 )
 
 (defrule
-    ; External Sensor Pod, Mech Range TL3
-	(can-research-with-escrow rt-external-sensor-pod)
+	; External Sensor Pod, Mech Range TL3
 	(current-age >= tech-level-3)
 	(research-completed rt-cooling-sleeves)
+	(can-research-with-escrow rt-external-sensor-pod)
 =>
 	(release-escrow food)
 	(release-escrow nova)
@@ -89,9 +94,9 @@
 )
 
 (defrule
-    ; Targeting Sensor, Mech Range TL4
-	(can-research-with-escrow rt-targetting-sensors)
+	; Targeting Sensor, Mech Range TL4
 	(current-age >= tech-level-4)
+	(can-research-with-escrow rt-targetting-sensors)
 	(or
 		(research-completed rt-adv-power-pack)
 		(not (research-available rt-adv-power-pack))
@@ -107,7 +112,7 @@
 ; -----------------------------------------------------
 
 (defrule
-    ; Primary Focusing Coils, Damage TL2
+	; Primary Focusing Coils, Damage TL2
 	(current-age >= tech-level-3)
 	(can-research-with-escrow rt-primary-focus-coils)
 =>
@@ -116,8 +121,9 @@
 	(research rt-primary-focus-coils)
 )
 
+; Research rt-cooling-sleeves - TL3+
 (defrule
-    ; Cooling Sleeves, Damage TL3
+	; Cooling Sleeves, Damage TL3
 	(current-age >= tech-level-3)
 	(can-research-with-escrow rt-cooling-sleeves)
 =>
@@ -126,8 +132,9 @@
 	(research rt-cooling-sleeves)
 )
 
+; Research rt-adv-power-pack - TL4+
 (defrule
-    ; Advanced Power Pack, Damage TL4
+	; Advanced Power Pack, Damage TL4
 	(current-age >= tech-level-4)
 	(can-research-with-escrow rt-adv-power-pack)
 =>
@@ -142,7 +149,6 @@
 
 (defrule
 	; Basic Armor, TL2
-	(can-research-with-escrow rt-basic-armor)
 	(current-age >= tech-level-3)
 	(or
 		(goal support-repeater YES)
@@ -154,15 +160,17 @@
 			)
 		)
 	)
+	(can-research-with-escrow rt-basic-armor)
 =>
 	(release-escrow food)
 	(research rt-basic-armor)
 )
 
+; Research rt-light-armor - TL3+
 (defrule
 	; Light Armor, TL3
-	(can-research-with-escrow rt-light-armor)
 	(current-age >= tech-level-3)
+	(building-type-count-total BLDG-TRAINTROOPER > 2)
 	(or
 		(goal support-repeater YES)
 		(or
@@ -173,16 +181,18 @@
 			)
 		)
 	)
+	(can-research-with-escrow rt-light-armor)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-light-armor)
 )
 
+; Research rt-heavy-armor - TL3+
 (defrule
 	; Heavy Armor, TL4
-	(can-research-with-escrow rt-heavy-armor)
 	(current-age >= tech-level-3)
+	(building-type-count-total BLDG-TRAINTROOPER > 2)
 	(or
 		(goal support-repeater YES)
 		(or
@@ -193,6 +203,7 @@
 			)
 		)
 	)
+	(can-research-with-escrow rt-heavy-armor)
 =>
 	(release-escrow food)
 	(release-escrow nova)
@@ -200,12 +211,11 @@
 )
 
 ; -----------------------------------------------------
-; *** Chapter 4: MECH PLATING *** 
+; *** Chapter 4: MECH PLATING ***
 ; -----------------------------------------------------
 
 (defrule
 	; Light Plating, TL2
-	(can-research-with-escrow rt-light-plating)
 	(current-age >= tech-level-3)
 	(or
 		(goal support-strike YES)
@@ -221,14 +231,15 @@
 		)
 	)
 	(research-completed rt-elevation-tracking)
+	(can-research-with-escrow rt-light-plating)
 =>
 	(release-escrow food)
 	(research rt-light-plating)
 )
 
+; Research rt-medium-plating - TL3+
 (defrule
-	; Medium Plating, TL3 
-	(can-research-with-escrow rt-medium-plating)
+	; Medium Plating, TL3
 	(current-age >= tech-level-3)
 	(or
 		(goal support-strike YES)
@@ -244,15 +255,16 @@
 		)
 	)
 	(research-completed rt-external-sensor-pod)
+	(can-research-with-escrow rt-medium-plating)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-medium-plating)
 )
 
+; Research rt-heavy-plating - TL3+
 (defrule
 	; Heavy Plating, TL4
-	(can-research-with-escrow rt-heavy-plating)
 	(current-age >= tech-level-3)
 	(or
 		(goal support-strike YES)
@@ -268,6 +280,7 @@
 		)
 	)
 	(research-completed rt-targetting-sensors)
+	(can-research-with-escrow rt-heavy-plating)
 =>
 	(release-escrow food)
 	(release-escrow nova)
@@ -275,13 +288,13 @@
 )
 
 ; -----------------------------------------------------
-; *** Chapter 5: SUPPORT / UNIQUE TECHS *** 
+; *** Chapter 5: SUPPORT / UNIQUE TECHS ***
 ; -----------------------------------------------------
 
 (defrule
-    ; Stimpacks
+	; Stimpacks
 	(current-age >= tech-level-3)
-	(can-research-with-escrow rt-stimpacks)
+	(building-type-count-total BLDG-TRAINTROOPER > 2)
 	(or
 		(goal support-repeater YES)
 		(or
@@ -292,26 +305,29 @@
 			)
 		)
 	)
+	(can-research-with-escrow rt-stimpacks)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-stimpacks)
 )
 
+; Research rt-gren-reload - TL3+
 (defrule
-    ; Grenadier Training
+	; Grenadier Training
 	(current-age >= tech-level-3)
+	(goal support-grenadiers YES)
 	(unit-type-count-total UNIT-GRENADE-LINE >= TL3-grenade-core-p1)
 	(can-research-with-escrow rt-gren-reload)
-	(goal support-grenadiers YES)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-gren-reload)
 )
 
+; Research rt-black-market-components - TL4+
 (defrule
-    ; ZC Black Market Components
+	; ZC Black Market Components
 	(current-age >= tech-level-4)
 	(can-research-with-escrow rt-black-market-components)
 =>
@@ -320,8 +336,9 @@
 	(research rt-black-market-components)
 )
 
+; Research rt-potent-plasma - TL4+
 (defrule
-    ; GN Potent Plasma
+	; GN Potent Plasma
 	(current-age >= tech-level-4)
 	(can-research-with-escrow rt-potent-plasma)
 =>
@@ -330,52 +347,57 @@
 	(research rt-potent-plasma)
 )
 
+; Research rt-tougher-armor - TL4+
 (defrule
-    ; RA Tougher Armor
+	; RA Tougher Armor
 	(current-age >= tech-level-4)
-    (can-research-with-escrow rt-tougher-armor)
+	(can-research-with-escrow rt-tougher-armor)
 =>
 	(release-escrow food)
 	(release-escrow nova)
-    (research rt-tougher-armor)
+	(research rt-tougher-armor)
 )
 
+; Research rt-kamclonr - TL4+
 (defrule
-    ; RP Kaminoan Cloners
-    (current-age >= tech-level-4)
-    (can-research-with-escrow rt-kamclonr)
+	; RP Kaminoan Cloners
+	(current-age >= tech-level-4)
+	(can-research-with-escrow rt-kamclonr)
 =>
 	(release-escrow food)
 	(release-escrow nova)
-    (research rt-kamclonr)
+	(research rt-kamclonr)
 )
 
+; Research rt-battlefield-scanners - TL4+
 (defrule
-    ; CF Battlefield Scanners
-    (current-age >= tech-level-4)
+	; CF Battlefield Scanners
+	(current-age >= tech-level-4)
 	(military-population >= MIL_POP_B)
-    (can-research-with-escrow rt-battlefield-scanners)
+	(can-research-with-escrow rt-battlefield-scanners)
 =>
 	(release-escrow carbon)
 	(release-escrow food)
-    (research rt-battlefield-scanners)
+	(research rt-battlefield-scanners)
 )
 
+; Research rt-sensorcloak - TL3+
 (defrule
-    ; RS Sensor Cloak
+	; RS Sensor Cloak
 	(current-age >= tech-level-3)
-	(can-research-with-escrow rt-sensorcloak)
 	(goal support-airlift YES)
+	(can-research-with-escrow rt-sensorcloak)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
 	(research rt-sensorcloak)
 )
 
+; Research rt-fast-growth-chambers - TL4+
 (defrule
-    ; GN Faster Growth Chambers
+	; GN Faster Growth Chambers
 	(current-age >= tech-level-4)
-	(can-research-with-escrow rt-fast-growth-chambers)
+	(current-age-time > 90)
 	(or
 		(goal support-sea YES)
 		(or
@@ -383,6 +405,7 @@
 			(goal special-map HYBRID)
 		)
 	)
+	(can-research-with-escrow rt-fast-growth-chambers)
 =>
 	(release-escrow food)
 	(release-escrow carbon)

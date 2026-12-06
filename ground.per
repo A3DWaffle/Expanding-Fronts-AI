@@ -1,3 +1,10 @@
+; =====================================================
+; FILE: ground
+; PURPOSE:
+;   Shared ground readiness (ground-release-state) for LAND/HYBRID launches.
+;   Loaded by attack.per; requests no attacks and owns no timer.
+; =====================================================
+
 ; Shared ground readiness, loaded after current core/recovery facts and before
 ; direct Jedi pulses. It requests no attacks, changes no groups, and owns no timer.
 ; Direct pulses consume READY as COMMITTED so ordinary execution cannot reuse it.
@@ -10,9 +17,13 @@
 )
 
 #load-if-not-defined MONUMENT-RACE
+; Set ground-release-state=GROUND-GATHERING - TL3+
 (defrule
 	(current-age >= tech-level-3)
-	(or (goal special-map LAND) (goal special-map HYBRID))
+	(or
+		(goal special-map LAND)
+		(goal special-map HYBRID)
+	)
 	(not (goal combat-arm AIR))
 	(not (goal combat-arm SEA))
 =>
@@ -20,11 +31,21 @@
 )
 #end-if
 
+; Set ground-release-state=GROUND-GATHERING - TL3+ WATER
 (defrule
 	(current-age >= tech-level-3)
 	(goal special-map WATER)
 =>
 	(set-goal ground-release-state GROUND-GATHERING)
+)
+
+; Set ground-release-state=GROUND-BYPASS - TL3
+(defrule
+	(current-age == tech-level-3)
+	(goal support-aircraft YES)
+	(not (goal special-map WATER))
+=>
+	(set-goal ground-release-state GROUND-BYPASS)
 )
 
 ; WATER commits a full wave; other ground lineups retain personality reserves.
@@ -36,6 +57,7 @@
 	(set-goal ground-release-state GROUND-READY)
 )
 
+; Set ground-release-state=GROUND-READY - Rush
 (defrule
 	(goal ground-release-state GROUND-GATHERING)
 	(not (goal special-map WATER))
@@ -45,6 +67,7 @@
 	(set-goal ground-release-state GROUND-READY)
 )
 
+; Set ground-release-state=GROUND-READY - Aggressive
 (defrule
 	(goal ground-release-state GROUND-GATHERING)
 	(not (goal special-map WATER))
@@ -54,6 +77,7 @@
 	(set-goal ground-release-state GROUND-READY)
 )
 
+; Set ground-release-state=GROUND-READY - Defensive
 (defrule
 	(goal ground-release-state GROUND-GATHERING)
 	(not (goal special-map WATER))
@@ -63,6 +87,7 @@
 	(set-goal ground-release-state GROUND-READY)
 )
 
+; Set ground-release-state=GROUND-CORE-LOW
 (defrule
 	(goal land-attack-policy YES)
 	(goal land-core-ready NO)
@@ -70,22 +95,39 @@
 	(set-goal ground-release-state GROUND-CORE-LOW)
 )
 
+; Set ground-release-state=GROUND-HELD
 (defrule
 	(not (goal ground-release-state GROUND-BYPASS))
-	(or (goal fortress-siege-hold YES) (goal attack-strength-hold YES))
+	(or
+		(goal fortress-siege-hold YES)
+		(goal attack-strength-hold YES)
+	)
 =>
 	(set-goal ground-release-state GROUND-HELD)
 )
 
+; Set ground-release-state=GROUND-REBUILDING
 (defrule
 	(goal land-regroup-phase 2)
 =>
 	(set-goal ground-release-state GROUND-REBUILDING)
 )
 
+; Set ground-release-state=GROUND-CORE-LOW - TL3
+(defrule
+	(current-age == tech-level-3)
+	(goal tl3-mobile-core-ready NO)
+=>
+	(set-goal ground-release-state GROUND-CORE-LOW)
+)
+
+; Set ground-pulse-open=YES
 (defrule
 	(goal raid-launch-open YES)
-	(or (goal ground-release-state GROUND-READY) (goal ground-release-state GROUND-BYPASS))
+	(or
+		(goal ground-release-state GROUND-READY)
+		(goal ground-release-state GROUND-BYPASS)
+	)
 =>
 	(set-goal ground-pulse-open YES)
 )

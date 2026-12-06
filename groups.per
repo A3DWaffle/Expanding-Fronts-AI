@@ -12,30 +12,47 @@
 	(goal aready YES)
 	(goal attacktype NORM)
 	(goal openingstyle STYLE-RUSH)
+	(goal tl3-mobile-core-ready YES)
 =>
 	(set-strategic-number sn-percent-attack-soldiers 100)
 	(set-strategic-number sn-percent-attack-air 100)
 	(set-strategic-number sn-percent-attack-boats 100)
 )
 
+; SN sn-percent-attack-soldiers=75, sn-percent-attack-air=75 ... - Aggressive
 (defrule
 	(goal aready YES)
 	(goal attacktype NORM)
 	(goal openingstyle STYLE-AGGRESSIVE)
+	(goal tl3-mobile-core-ready YES)
 =>
 	(set-strategic-number sn-percent-attack-soldiers 75)
 	(set-strategic-number sn-percent-attack-air 75)
 	(set-strategic-number sn-percent-attack-boats 75)
 )
 
+; SN sn-percent-attack-soldiers=50, sn-percent-attack-air=50 ... - Defensive
 (defrule
 	(goal aready YES)
 	(goal attacktype NORM)
 	(goal openingstyle STYLE-DEFENSIVE)
+	(goal tl3-mobile-core-ready YES)
 =>
 	(set-strategic-number sn-percent-attack-soldiers 50)
 	(set-strategic-number sn-percent-attack-air 50)
 	(set-strategic-number sn-percent-attack-boats 50)
+)
+
+; Clearly stronger than every enemy: commit everything, whatever the personality.
+(defrule
+	(goal aready YES)
+	(goal attacktype NORM)
+	(goal attack-overwhelm YES)
+	(goal tl3-mobile-core-ready YES)
+=>
+	(set-strategic-number sn-percent-attack-soldiers 100)
+	(set-strategic-number sn-percent-attack-air 100)
+	(set-strategic-number sn-percent-attack-boats 100)
 )
 
 ; WATER's small shore army must not veto a fleet/air attack or donate a few
@@ -47,15 +64,18 @@
 	(goal special-map WATER)
 	(goal aready YES)
 	(not (goal ground-release-state GROUND-READY))
+	(goal tl3-mobile-core-ready YES)
 =>
 	(set-strategic-number sn-percent-attack-soldiers 0)
 )
 
+; SN sn-percent-attack-soldiers=100 - TL3+ WATER
 (defrule
 	(current-age >= tech-level-3)
 	(goal special-map WATER)
 	(goal aready YES)
 	(goal ground-release-state GROUND-READY)
+	(goal tl3-mobile-core-ready YES)
 =>
 	(set-strategic-number sn-percent-attack-soldiers 100)
 )
@@ -65,7 +85,23 @@
 	(current-age >= tech-level-3)
 	(goal aready YES)
 	(goal attacktype NORM)
-	(or (goal special-map HYBRID) (goal special-map WATER))
+	(or
+		(goal special-map HYBRID)
+		(goal special-map WATER)
+	)
 =>
 	(set-strategic-number sn-percent-attack-boats 100)
+)
+
+; A WATER fleet can still launch while the TL3 mobile reserve rebuilds.
+(defrule
+	(current-age == tech-level-3)
+	(goal tl3-mobile-core-ready NO)
+	(or
+		(not (strategic-number sn-percent-attack-soldiers == 0))
+		(not (strategic-number sn-percent-attack-air == 0))
+	)
+=>
+	(set-strategic-number sn-percent-attack-soldiers 0)
+	(set-strategic-number sn-percent-attack-air 0)
 )

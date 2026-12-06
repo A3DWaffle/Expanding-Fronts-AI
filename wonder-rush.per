@@ -4,14 +4,19 @@
 ;   Main Monument Race special-mode file.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 0: SETUP
-;	Chapter 1: ECONOMY
-;	Chapter 2: BUILDINGS
-;	Chapter 3: MILITARY
-;	Chapter 4: MONUMENT RACE
+;	Chapter 1: MONUMENT
+;	Chapter 2: AGE ADVANCEMENT
+;	Chapter 3: SHIPYARD
+;	Chapter 4: RESEARCH
+;	Chapter 5: BUILDINGS
+;	Chapter 6: RESOURCE FOUND
+;	Chapter 7: TECH LEVELS
+;	Chapter 8: CHEATS
+;	Chapter 9: DOOMSDAY
 ;
 ; =====================================================
 ; *** Chapter 0: SETUP ***
@@ -30,65 +35,73 @@
 	(disable-self)
 )
 
+; Set escrow - TL2+
 (defrule ;Escrow
-        (current-age >= tech-level-2)
+	(current-age >= tech-level-2)
 =>
-        (set-escrow-percentage carbon 50)
-        (set-escrow-percentage food 50)
-        (set-escrow-percentage nova 50)
-        (set-escrow-percentage metal 50)
+	(set-escrow-percentage carbon 50)
+	(set-escrow-percentage food 50)
+	(set-escrow-percentage nova 50)
+	(set-escrow-percentage metal 50)
 )
 
 ; Had to just rewrite these rules from sn-gather
 (defrule
 	(current-age == tech-level-1)
+	(not
+		(or
+			(goal savetheanimals YES)
+			(goal savetheanimals WAITING)
+		)
+	)
+	(carbon-amount > 300)
 	(building-type-count-total BLDG-MAIN > 0)
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(building-type-count-total BLDG-DROPCHOW > 0)		; All relevant T1 buildings done
 	(building-type-count-total BLDG-DROPCARBON > 0)
-	(not (or
-		(goal savetheanimals YES)
-		(goal savetheanimals WAITING)
-	))
-	(carbon-amount > 300)
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 30) ; need to afford farms and prefabs
 	(set-strategic-number sn-food-gatherer-percentage 60)  ; it's actually quite a lot of carb
 	(disable-self)
 )
 
+; SN sn-carbon-gatherer-percentage=10, sn-food-gatherer-percentage=70 - TL1
 (defrule
 	(current-age == tech-level-1)
+	(not
+		(or
+			(goal savetheanimals YES)
+			(goal savetheanimals WAITING)
+		)
+	)
+	(carbon-amount > 500) ; lotsa carbon
 	(building-type-count-total BLDG-MAIN > 0)
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(building-type-count-total BLDG-DROPCHOW > 0)
 	(building-type-count-total BLDG-DROPCARBON > 0)
-	(not (or
-		(goal savetheanimals YES)
-		(goal savetheanimals WAITING)
-	))
-	(carbon-amount > 500) ; lotsa carbon
 =>
-	(set-strategic-number sn-carbon-gatherer-percentage 10) 
-	(set-strategic-number sn-food-gatherer-percentage 70)  
+	(set-strategic-number sn-carbon-gatherer-percentage 10)
+	(set-strategic-number sn-food-gatherer-percentage 70)
 	(disable-self)
 )
 
+; SN sn-carbon-gatherer-percentage=30, sn-food-gatherer-percentage=40 ... - TL2
 (defrule
 	(current-age == tech-level-2)
 	(game-time > latestart-nerf-timeout)
+	(carbon-amount > 250) ; So all buildings done and some carbon to spare
 	(building-type-count-total BLDG-MAIN > 0)
 	(building-type-count-total BLDG-SPACEPORT > 0)
 	(building-type-count-total BLDG-WARCTR > 0)
-	(carbon-amount > 250) ; So all buildings done and some carbon to spare
 =>
-	(set-strategic-number sn-carbon-gatherer-percentage 30) 
+	(set-strategic-number sn-carbon-gatherer-percentage 30)
 	(set-strategic-number sn-food-gatherer-percentage 40)
 	;(set-strategic-number sn-nova-gatherer-percentage 15)
 	(set-strategic-number sn-metal-gatherer-percentage 10)
 	(disable-self)
 )
 
+; SN sn-metal-gatherer-percentage=10 - TL3
 (defrule
 	(current-age == tech-level-3)
 	(game-time > latestart-nerf-timeout)
@@ -98,10 +111,11 @@
 	(disable-self)
 )
 
+; SN sn-carbon-gatherer-percentage=40, sn-food-gatherer-percentage=30 ... - TL3
 (defrule
 	(current-age == tech-level-3)
 	(game-time > latestart-nerf-timeout)
-	=>
+=>
 	(set-strategic-number sn-carbon-gatherer-percentage 40)
 	(set-strategic-number sn-food-gatherer-percentage 30)
 	(set-strategic-number sn-nova-gatherer-percentage 20)
@@ -113,44 +127,48 @@
 ;  CC LOS cheat tech - needs to be loaded before workers
 #load-if-defined DIFFICULTY-EASIEST
 (defrule
-	(can-research aic-cc-los)
 	(false)
+	(can-research aic-cc-los)
 =>
 	(research aic-cc-los)
 	(disable-self)
 )
 #end-if
 #load-if-defined DIFFICULTY-EASY
+; Research aic-cc-los
 (defrule
-	(can-research aic-cc-los)
 	(game-time > 300)
+	(can-research aic-cc-los)
 =>
 	(research aic-cc-los)
 	(disable-self)
 )
 #end-if
 #load-if-defined DIFFICULTY-MODERATE
+; Research aic-cc-los
 (defrule
-	(can-research aic-cc-los)
 	(game-time > 120)
+	(can-research aic-cc-los)
 =>
 	(research aic-cc-los)
 	(disable-self)
 )
 #end-if
 #load-if-defined DIFFICULTY-HARD
+; Research aic-cc-los
 (defrule
-	(can-research aic-cc-los)
 	(game-time > 120)
+	(can-research aic-cc-los)
 =>
 	(research aic-cc-los)
 	(disable-self)
 )
 #end-if
 #load-if-defined DIFFICULTY-HARDEST
+; Research aic-cc-los
 (defrule
-	(can-research aic-cc-los)
 	(game-time > 60)
+	(can-research aic-cc-los)
 =>
 	(research aic-cc-los)
 	(disable-self)
@@ -160,21 +178,21 @@
 
 
 ; -----------------------------------------------------
-; *** Chapter 2: MONUMENT *** 
+; *** Chapter 1: MONUMENT ***
 ; -----------------------------------------------------
 
 (defrule
-        (can-build-with-escrow BLDG-MONUMENT)
 	(not (goal buildpause YES))
+	(can-build-with-escrow BLDG-MONUMENT)
 =>
-        (release-escrow carbon)
-        (release-escrow nova)
-        (release-escrow metal)
-        (set-strategic-number sn-percent-civilian-builders 90)
-        (set-strategic-number sn-cap-civilian-builders 50)
-        (set-strategic-number sn-percent-civilian-gatherers 10)
-        (build BLDG-MONUMENT)
-        (disable-self)
+	(release-escrow carbon)
+	(release-escrow nova)
+	(release-escrow metal)
+	(set-strategic-number sn-percent-civilian-builders 90)
+	(set-strategic-number sn-cap-civilian-builders 50)
+	(set-strategic-number sn-percent-civilian-gatherers 10)
+	(build BLDG-MONUMENT)
+	(disable-self)
 )
 
 ; sell excess
@@ -188,6 +206,7 @@
 	(sell-commodity carbon)
 )
 
+; Trade at market - TL3+
 (defrule
 	(current-age >= tech-level-3)
 	(food-amount >= 1500)
@@ -197,6 +216,7 @@
 	(sell-commodity food)
 )
 
+; Trade at market - TL3+
 (defrule
 	(current-age >= tech-level-3)
 	(metal-amount >= 3300)
@@ -218,18 +238,6 @@
 	(buy-commodity metal)
 )
 
-; food not needed to build a monument, silly me! 
-; (defrule
-;         (current-age == tech-level-4)
-;         (nova-amount >= 3000)
-; 		(metal-amount >= 3000)
-; 		(food-amount <= 3000)
-; 		(not (can-research rt-galactic-trade-comm))
-; 		(can-buy-commodity food)
-; =>
-; 		(buy-commodity food)
-; )
-
 (defrule
 	(current-age >= tech-level-3)
 	(nova-amount >= 3000)
@@ -245,17 +253,19 @@
 
 
 ; -----------------------------------------------------
-; *** Chapter 3: AGE ADVANCEMENT *** 
+; *** Chapter 2: AGE ADVANCEMENT ***
+; -----------------------------------------------------
 ; --- 3a: NORM AGEUP ---
 ; --- 3b: SHARED AGEUP ---
 ; --- 3c: TURN OFF AGINGUP ---
 ; -----------------------------------------------------
 
-; on Easy and Easiest, wait for humans to tech up 
+; on Easy and Easiest, wait for humans to tech up
 #load-if-not-defined DIFFICULTY-MODERATE
-#load-if-not-defined DIFFICULTY-HARD 
+#load-if-not-defined DIFFICULTY-HARD
 #load-if-not-defined DIFFICULTY-HARDEST
 
+; Set age-match-human=YES
 (defrule
 	(true)
 =>
@@ -265,7 +275,7 @@
 
 #end-if
 #end-if
-#end-if 
+#end-if
 
 ; --- 3a: NORM AGEUP ---
 
@@ -276,18 +286,20 @@
 	(disable-self)
 )
 
+; Research tech-level-2
 (defrule
-	(can-research-with-escrow tech-level-2)
 	(shared-goal age-match-human NO) ; default config settings
+	(can-research-with-escrow tech-level-2)
 =>
 	(release-escrow food)
 	(set-goal agingup YES)
 	(research tech-level-2)
 )
 
+; Research tech-level-3
 (defrule
-	(can-research-with-escrow tech-level-3)
 	(shared-goal age-match-human NO)
+	(can-research-with-escrow tech-level-3)
 =>
 	(release-escrow food)
 	(release-escrow nova)
@@ -295,9 +307,10 @@
 	(research tech-level-3)
 )
 
+; Research tech-level-4
 (defrule
-	(can-research-with-escrow tech-level-4)
 	(shared-goal age-match-human NO)
+	(can-research-with-escrow tech-level-4)
 =>
 	(release-escrow food)
 	(release-escrow nova)
@@ -308,17 +321,18 @@
 ; --- 3b: SHARED AGEUP ---
 
 (defrule
-	(can-research-with-escrow tech-level-2)
 	(shared-goal age-match-human YES)
+	(can-research-with-escrow tech-level-2)
 	(players-current-age any-human >= tech-level-2)
 =>
 	(release-escrow food)
 	(set-goal agingup YES)
 	(research tech-level-2)
 )
+; Research tech-level-3
 (defrule
-	(can-research-with-escrow tech-level-3)
 	(shared-goal age-match-human YES)
+	(can-research-with-escrow tech-level-3)
 	(players-current-age any-human >= tech-level-3)
 =>
 	(release-escrow food)
@@ -327,9 +341,10 @@
 	(set-goal agingup YES)
 )
 
+; Research tech-level-4
 (defrule
-	(can-research-with-escrow tech-level-4)
 	(shared-goal age-match-human YES)
+	(can-research-with-escrow tech-level-4)
 	(players-current-age any-human >= tech-level-4)
 =>
 	(release-escrow food)
@@ -346,18 +361,21 @@
 	(set-goal agingup NO) ; convenient initial reset
 	(disable-self)
 )
+; Set agingup=NO - TL2
 (defrule
 	(current-age == tech-level-2)
 =>
 	(set-goal agingup NO)
 	(disable-self)
 )
+; Set agingup=NO - TL3
 (defrule
 	(current-age == tech-level-3)
 =>
 	(set-goal agingup NO)
 	(disable-self)
 )
+; Set agingup=NO - TL4
 (defrule
 	(current-age == tech-level-4)
 =>
@@ -366,7 +384,8 @@
 )
 
 ; -----------------------------------------------------
-; *** Chapter 4: SHIPYARD *** 
+; *** Chapter 3: SHIPYARD ***
+; -----------------------------------------------------
 ; --- 4a: SHIPYARD ---
 ; --- 4b: FRIGATE ---
 ; --- 4c: TRAWLER ---
@@ -376,59 +395,63 @@
 
 (defrule
 	(goal special-map WATER)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCARBON > 0)
 	(building-type-count-total BLDG-DROPCHOW > 0)
 	(building-type-count-total BLDG-TRAINBOAT == 0)
 	(can-build-with-escrow BLDG-TRAINBOAT)
-	(not (goal buildpause YES))
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINBOAT)
 	(set-goal resourcerefund cshipyard)
 )
 
+; Build BLDG-TRAINBOAT (< 2) - TL1 WATER
 (defrule
 	(current-age == tech-level-1)
 	(goal special-map WATER)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCARBON > 0)
 	(building-type-count-total BLDG-DROPCHOW > 0)
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(building-type-count-total BLDG-TRAINBOAT < 2)
 	(can-build BLDG-TRAINBOAT)
-	(not (goal buildpause YES))
 =>
 	(build BLDG-TRAINBOAT)
 	(set-goal resourcerefund cshipyard)
 )
 
+; Build BLDG-TRAINBOAT (< 2) - TL2 WATER
 (defrule
 	(current-age == tech-level-2)
 	(goal special-map WATER)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCARBON > 0)
 	(building-type-count-total BLDG-TRAINBOAT < 2)
 	(can-build-with-escrow BLDG-TRAINBOAT)
-	(not (goal buildpause YES))
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINBOAT)
 	(set-goal resourcerefund cshipyard)
 )
 
+; Build BLDG-TRAINBOAT (< 4) - WATER
 (defrule
 	(or
 		(current-age == tech-level-3)
 		(current-age == tech-level-4)
 	)
 	(goal special-map WATER)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-TRAINBOAT < 4)
 	(can-build-with-escrow BLDG-TRAINBOAT)
-	(not (goal buildpause YES))
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINBOAT)
 	(set-goal resourcerefund cshipyard)
 )
 
+; Build BLDG-TRAINBOAT (< 5) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(or
@@ -442,9 +465,9 @@
 		)
 	)
 	(goal special-map WATER)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-TRAINBOAT < 5)
 	(can-build-with-escrow BLDG-TRAINBOAT)
-	(not (goal buildpause YES))
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINBOAT)
@@ -456,7 +479,7 @@
 (defrule
 	(unit-type-count-total BOAT-LASER-LINE < 2)
 	(can-train BOAT-LASER-LINE)
-	=>
+=>
 	(train BOAT-LASER-LINE)
 )
 
@@ -464,54 +487,58 @@
 
 (defrule
 	(current-age == tech-level-1)
-	(unit-type-count-total BOAT-WORKER < TL4-max-fishing-boats)
 	(not (goal fish-present NO)) ; fish or vent
-	(not (population > stop-junk-threshold))
-	(can-train BOAT-WORKER)
-	=>
-	(train BOAT-WORKER)
-)
-
-(defrule
-	(current-age == tech-level-2)
 	(unit-type-count-total BOAT-WORKER < TL4-max-fishing-boats)
 	(not (population > stop-junk-threshold))
-	(not (goal fish-present NO))
 	(can-train BOAT-WORKER)
 =>
 	(train BOAT-WORKER)
 )
 
+; Train BOAT-WORKER (< TL4-max-fishing-boats) - TL2
 (defrule
-	(current-age == tech-level-3) 
+	(current-age == tech-level-2)
+	(not (goal fish-present NO))
 	(unit-type-count-total BOAT-WORKER < TL4-max-fishing-boats)
 	(not (population > stop-junk-threshold))
-	(or
-		(goal lategamefish NO)
-		(goal fish-present VENTSIGHTED) ; allow still training if vent exists
-	)
-	(not (goal fish-present NO))
 	(can-train BOAT-WORKER)
-	=>
+=>
 	(train BOAT-WORKER)
 )
 
+; Train BOAT-WORKER (< TL4-max-fishing-boats) - TL3
 (defrule
-	(current-age == tech-level-4) 
-	(unit-type-count-total BOAT-WORKER < TL4-max-fishing-boats)
-	(not (population > stop-junk-threshold))
+	(current-age == tech-level-3)
 	(or
 		(goal lategamefish NO)
 		(goal fish-present VENTSIGHTED) ; allow still training if vent exists
 	)
 	(not (goal fish-present NO))
+	(unit-type-count-total BOAT-WORKER < TL4-max-fishing-boats)
+	(not (population > stop-junk-threshold))
 	(can-train BOAT-WORKER)
-	=>
+=>
+	(train BOAT-WORKER)
+)
+
+; Train BOAT-WORKER (< TL4-max-fishing-boats) - TL4
+(defrule
+	(current-age == tech-level-4)
+	(or
+		(goal lategamefish NO)
+		(goal fish-present VENTSIGHTED) ; allow still training if vent exists
+	)
+	(not (goal fish-present NO))
+	(unit-type-count-total BOAT-WORKER < TL4-max-fishing-boats)
+	(not (population > stop-junk-threshold))
+	(can-train BOAT-WORKER)
+=>
 	(train BOAT-WORKER)
 )
 
 ; -----------------------------------------------------
-; *** Chapter 5: RESEARCH *** 
+; *** Chapter 4: RESEARCH ***
+; -----------------------------------------------------
 ; --- 5a: COMMAND CENTER ---
 ; --- 5b: ANIMAL NURSERY ---
 ; --- 5c: NOVA RESEARCH ---
@@ -528,37 +555,40 @@
 (defrule
 	; Basic Training
 	(current-age >= tech-level-1)
-	(can-research rt-basic-training)
 	(unit-type-count 224 > 0) ; dead worker
+	(can-research rt-basic-training)
 =>
 	(research rt-basic-training)
 )
 
+; Research rt-upgraded-motivator - TL3+
 (defrule
-        (current-age >= tech-level-3)
-        (can-research-with-escrow rt-upgraded-motivator)
+	(current-age >= tech-level-3)
+	(can-research-with-escrow rt-upgraded-motivator)
 =>
-        (release-escrow carbon)
-        (release-escrow food)
-        (research rt-upgraded-motivator)
+	(release-escrow carbon)
+	(release-escrow food)
+	(research rt-upgraded-motivator)
 )
 
+; Research rt-optimized-motivator - TL3+
 (defrule
-        (current-age >= tech-level-3)
-        (can-research-with-escrow rt-optimized-motivator)
+	(current-age >= tech-level-3)
+	(can-research-with-escrow rt-optimized-motivator)
 =>
-        (release-escrow carbon)
-        (release-escrow food)
-        (research rt-optimized-motivator)
+	(release-escrow carbon)
+	(release-escrow food)
+	(research rt-optimized-motivator)
 )
 
-(defrule        
-		; GO Geonosian Diligence
-		(can-research-with-escrow rt-diligence)
+; Research rt-diligence
+(defrule
+	; GO Geonosian Diligence
+	(can-research-with-escrow rt-diligence)
 =>
-		(release-escrow food)
-		(release-escrow nova)
-		(research rt-diligence)
+	(release-escrow food)
+	(release-escrow nova)
+	(research rt-diligence)
 )
 
 ; --- 5b: ANIMAL NURSERY ---
@@ -573,6 +603,7 @@
 	(research rt-stimulants)
 )
 
+; Research rt-genetics - TL3+
 (defrule
 	; Genetics
 	(current-age >= tech-level-3)
@@ -583,6 +614,7 @@
 	(research rt-genetics)
 )
 
+; Research rt-cloning - TL3+
 (defrule
 	; Cloning
 	(current-age >= tech-level-3)
@@ -593,6 +625,7 @@
 	(research rt-cloning)
 )
 
+; Research rt-kamino-refit - TL3+
 (defrule
 	; RP Kaminoan Refit
 	(current-age >= tech-level-3)
@@ -606,48 +639,52 @@
 
 (defrule
 	(current-age >= tech-level-3)
-    (can-research rt-beamdrill-nova-mining)
+	(can-research rt-beamdrill-nova-mining)
 =>
-    (research rt-beamdrill-nova-mining)
+	(research rt-beamdrill-nova-mining)
 )
 
+; Research rt-hvy-beamdrill-nova - TL3+
 (defrule
 	(current-age >= tech-level-3)
-    (can-research rt-hvy-beamdrill-nova)
+	(can-research rt-hvy-beamdrill-nova)
 =>
-    (research rt-hvy-beamdrill-nova)
+	(research rt-hvy-beamdrill-nova)
 )
 
+; Research rt-nova-fusion-extractor - TL3+
 (defrule
-    ; CF Fusion Extractor Nova, TL4
+	; CF Fusion Extractor Nova, TL4
 	(current-age >= tech-level-3)
-    (can-research rt-nova-fusion-extractor)
+	(can-research rt-nova-fusion-extractor)
 =>
-   	(research rt-nova-fusion-extractor)
+	(research rt-nova-fusion-extractor)
 )
 
 ; --- 5d: ORE ---
 
-(defrule        
+(defrule
 	(current-age >= tech-level-3) ; Not needed asap
-    (can-research rt-beamdrill-metal)
+	(can-research rt-beamdrill-metal)
 =>
-    (research rt-beamdrill-metal)
+	(research rt-beamdrill-metal)
 )
 
+; Research rt-heavy-beamdrill-metal - TL3+
 (defrule
-    (current-age >= tech-level-3)
+	(current-age >= tech-level-3)
 	(can-research rt-heavy-beamdrill-metal)
 =>
-    (research rt-heavy-beamdrill-metal)
+	(research rt-heavy-beamdrill-metal)
 )
 
-(defrule        
-    ; TF Fusion Extractor Ore, TL4
-    (current-age >= tech-level-3)
-    (can-research rt-fusion-extractor)
+; Research rt-fusion-extractor - TL3+
+(defrule
+	; TF Fusion Extractor Ore, TL4
+	(current-age >= tech-level-3)
+	(can-research rt-fusion-extractor)
 =>
-    (research rt-fusion-extractor)
+	(research rt-fusion-extractor)
 )
 
 ; ------------------
@@ -656,31 +693,34 @@
 
 (defrule
 	(current-age >= tech-level-3)
-    (can-research-with-escrow rt-fusion-cutter)
-=>      
+	(can-research-with-escrow rt-fusion-cutter)
+=>
 	(release-escrow carbon)
 	(release-escrow food)
 	(research rt-fusion-cutter)
 )
 
-(defrule  
-	(current-age >= tech-level-3)
-    (can-research-with-escrow rt-enh-fusion-cutter)
-=>
-    (release-escrow carbon)
-    (release-escrow food)
-    (research rt-enh-fusion-cutter)
-)
-
+; Research rt-enh-fusion-cutter - TL3+
 (defrule
 	(current-age >= tech-level-3)
-    (can-research-with-escrow rt-heavy-fusion-cutter)
+	(can-research-with-escrow rt-enh-fusion-cutter)
 =>
-    (release-escrow carbon)
-    (release-escrow food)
-    (research rt-heavy-fusion-cutter)
+	(release-escrow carbon)
+	(release-escrow food)
+	(research rt-enh-fusion-cutter)
 )
 
+; Research rt-heavy-fusion-cutter - TL3+
+(defrule
+	(current-age >= tech-level-3)
+	(can-research-with-escrow rt-heavy-fusion-cutter)
+=>
+	(release-escrow carbon)
+	(release-escrow food)
+	(research rt-heavy-fusion-cutter)
+)
+
+; Research ut-peopleoftrees - TL4+
 (defrule
 	(current-age >= tech-level-4) ; Not needed asap
 	(can-research-with-escrow ut-peopleoftrees) ; technically a carbon proc center tech now
@@ -693,55 +733,59 @@
 ; --- 5f: FOOD PROC CENTER ---
 
 (defrule
-    (current-age >= tech-level-3)
-    (can-research-with-escrow rt-irrigation)
+	(current-age >= tech-level-3)
+	(can-research-with-escrow rt-irrigation)
 =>
 	(release-escrow food)
 	(release-escrow carbon)
-    (research rt-irrigation)
+	(research rt-irrigation)
 )
 
+; Research rt-harvesting - TL3+
 (defrule
-    (current-age >= tech-level-3)
-    (can-research-with-escrow rt-harvesting)
+	(current-age >= tech-level-3)
+	(can-research-with-escrow rt-harvesting)
 =>
 	(release-escrow food)
 	(release-escrow carbon)
-    (research rt-harvesting)
+	(research rt-harvesting)
 )
 
+; Research rt-adv-harvesting - TL3+
 (defrule
-    (current-age >= tech-level-3)
-    (can-research-with-escrow rt-adv-harvesting)
+	(current-age >= tech-level-3)
+	(can-research-with-escrow rt-adv-harvesting)
 =>
 	(release-escrow food)
 	(release-escrow carbon)
-    (research rt-adv-harvesting)
+	(research rt-adv-harvesting)
 )
 
 ; --- 5g: SPACEPORT ---
 
 (defrule
 	; Holonet Transceiver
-	(player-in-game any-ally)
-	(research-completed rt-upgraded-motivator)
 	(current-age >= tech-level-2)
+	(research-completed rt-upgraded-motivator)
 	(can-research-with-escrow rt-holonet)
+	(player-in-game any-ally)
 =>
 	(release-escrow nova)
 	(research rt-holonet)
 )
 
+; Research rt-galactic-trade-comm - TL3+
 (defrule
 	; Galactic Trade Commission
 	(current-age >= tech-level-3)
 	(can-research-with-escrow rt-galactic-trade-comm)
-=>      
+=>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-galactic-trade-comm)
 )
 
+; Research rt-neimoidian-endorse - TL3+
 (defrule
 	; TF Neimoidian Endorsement
 	(current-age >= tech-level-3)
@@ -752,6 +796,7 @@
 	(research rt-neimoidian-endorse)
 )
 
+; Research rt-piracy - TL3+
 (defrule
 	; ZC Piracy
 	(current-age >= tech-level-3)
@@ -762,6 +807,7 @@
 	(research rt-piracy)
 )
 
+; Research rt-insider-trading - TL3+
 (defrule
 	; TF Insider Trading
 	(current-age >= tech-level-3)
@@ -772,6 +818,7 @@
 	(research rt-insider-trading)
 )
 
+; Research rt-market-control - TL3+
 (defrule
 	; TF Market Control
 	(current-age >= tech-level-3)
@@ -782,6 +829,7 @@
 	(research rt-market-control)
 )
 
+; Research rt-altered-bargains - TL3+
 (defrule
 	; GE Altered Bargains
 	(current-age >= tech-level-3)
@@ -792,6 +840,7 @@
 	(research rt-altered-bargains)
 )
 
+; Research rt-confalli - TL4+
 (defrule
 	; CF Confederacy Alliance
 	(current-age >= tech-level-4)
@@ -805,26 +854,18 @@
 ; --- 5h: RESEARCH CENTER ---
 
 (defrule
-        (can-research-with-escrow rt-power-calibrator)
+	(can-research-with-escrow rt-power-calibrator)
 =>
-        (release-escrow carbon)
-        (release-escrow metal)
-        (research rt-power-calibrator)
+	(release-escrow carbon)
+	(release-escrow metal)
+	(research rt-power-calibrator)
 )
 
 ; --- 5i: POWER CORE ---
 
-; (defrule ; no longer researched as it doesn't usually make sense to
-; 	; Efficient Buildings
-; (current-age >= tech-level-3)
-; 	(can-research-with-escrow rt-effbldgs)
-; =>
-; 	(release-escrow nova)
-; 	(research rt-effbldgs)
-; )
-
 ; -----------------------------------------------------
-; *** Chapter 6: BUILDINGS *** 
+; *** Chapter 5: BUILDINGS ***
+; -----------------------------------------------------
 ; --- 6a: Command Ctr ---
 ; --- 6b: Prefab Shelter ---
 ; --- 6c: Farm ---
@@ -840,42 +881,44 @@
 ; always build one
 (defrule
 	(game-time > raiders-timeout) ; raiders starts are very odd and this does not often work properly
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-MAIN == 0)
 	(can-build-with-escrow BLDG-MAIN)
-	(not (goal buildpause YES))
-=>
-	(release-escrow carbon)
-	(release-escrow metal)
-	(build BLDG-MAIN) 
-)
-
-#load-if-defined DIFFICULTY-MODERATE
-
-(defrule
-	(current-age == tech-level-3)
-	(building-type-count-total BLDG-MAIN < 2)
-	(or
-		(cc-players-building-type-count any-enemy BLDG-MAIN  >= 2) ; only build 2 CCs if an enemy has them
-		(cc-players-building-type-count any-ally BLDG-MAIN  >= 2)
-	)
-	
-	(can-build-with-escrow BLDG-MAIN)
-	(not (goal buildpause YES))
 =>
 	(release-escrow carbon)
 	(release-escrow metal)
 	(build BLDG-MAIN)
 )
 
+#load-if-defined DIFFICULTY-MODERATE
+
+; Build BLDG-MAIN (< 2) - TL3
 (defrule
 	(current-age == tech-level-3)
-	(building-type-count-total BLDG-MAIN < 3)
-	(or
-		(cc-players-building-type-count any-enemy BLDG-MAIN  >= 3) ; only build 3 CCs if an enemy has them
-		(cc-players-building-type-count any-ally BLDG-MAIN  >= 3)
-	)
-	(can-build-with-escrow BLDG-MAIN)
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-MAIN < 2)
+
+	(can-build-with-escrow BLDG-MAIN)
+	(or
+		(cc-players-building-type-count any-enemy BLDG-MAIN >= 2) ; only build 2 CCs if an enemy has them
+		(cc-players-building-type-count any-ally BLDG-MAIN >= 2)
+	)
+=>
+	(release-escrow carbon)
+	(release-escrow metal)
+	(build BLDG-MAIN)
+)
+
+; Build BLDG-MAIN (< 3) - TL3
+(defrule
+	(current-age == tech-level-3)
+	(not (goal buildpause YES))
+	(building-type-count-total BLDG-MAIN < 3)
+	(can-build-with-escrow BLDG-MAIN)
+	(or
+		(cc-players-building-type-count any-enemy BLDG-MAIN >= 3) ; only build 3 CCs if an enemy has them
+		(cc-players-building-type-count any-ally BLDG-MAIN >= 3)
+	)
 =>
 	(release-escrow carbon)
 	(release-escrow metal)
@@ -888,9 +931,9 @@
 ; easy, easiest this value is 1 anyway so no rules needed
 (defrule
 	(current-age == tech-level-3)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-MAIN < TL3-CCs)
 	(can-build-with-escrow BLDG-MAIN)
-	(not (goal buildpause YES))
 =>
 	(release-escrow carbon)
 	(release-escrow metal)
@@ -898,12 +941,13 @@
 )
 #end-if
 
+; Build BLDG-MAIN (< TL4-CCs) - TL4
 (defrule
 	(current-age == tech-level-4)
-	(building-type-count-total BLDG-MAIN < TL4-CCs)
-	(can-build-with-escrow BLDG-MAIN)
 	(metal-amount > 110) ; try to not release escrow in T4
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-MAIN < TL4-CCs)
+	(can-build-with-escrow BLDG-MAIN)
 =>
 	(release-escrow carbon)
 	(build BLDG-MAIN)
@@ -913,38 +957,40 @@
 
 ; as-needed
 (defrule
+	(not (goal buildpause YES))
 	(building-type-count BLDG-MAIN > 0)
 	(housing-headroom < 5)			; "do we need a house" check
 	(population-headroom > 0)		; check for if you still have headroom against the pop limit
 	(building-type-count-total BLDG-PREFAB < prefab-shelter-limit)
 	(can-build-with-escrow BLDG-PREFAB)
-	(not (goal buildpause YES))
 =>
 	(release-escrow carbon)
 	(build BLDG-PREFAB)
 )
 
+; Build BLDG-PREFAB (< prefab-shelter-limit) - TL2
 (defrule
-	(building-type-count BLDG-MAIN > 0)
 	(current-age == tech-level-2)
-	(housing-headroom < 10)	
+	(not (goal buildpause YES))
+	(building-type-count BLDG-MAIN > 0)
+	(housing-headroom < 10)
 	(population-headroom > 0)
 	(building-type-count-total BLDG-PREFAB < prefab-shelter-limit)
 	(can-build-with-escrow BLDG-PREFAB)
-	(not (goal buildpause YES))
 =>
 	(release-escrow carbon)
 	(build BLDG-PREFAB)
 )
 
+; Build BLDG-PREFAB (< prefab-shelter-limit) - TL3+
 (defrule
-	(building-type-count BLDG-MAIN > 0)
 	(current-age >= tech-level-3)
+	(not (goal buildpause YES))
+	(building-type-count BLDG-MAIN > 0)
 	(housing-headroom < 15) ; build lots of extra prefabs to prevent production from being capped
 	(population-headroom > 0)
 	(building-type-count-total BLDG-PREFAB < prefab-shelter-limit)
 	(can-build-with-escrow BLDG-PREFAB)
-	(not (goal buildpause YES))
 =>
 	(release-escrow carbon)
 	(build BLDG-PREFAB)
@@ -971,95 +1017,103 @@
 	(disable-self)
 )
 
+; Build BLDG-FARM - TL1
 (defrule
 	(current-age == tech-level-1)
-	(building-type-count-total BLDG-DROPCARBON > 0)
-	(building-type-count-total BLDG-POWERCORE > 0)
-	(building-type-count-total BLDG-TRAINTROOPER > 0)
 	(not (goal savetheanimals YES)) ; do not waste carbon on farms when nursery is needed
-	(idle-farm-count < 1)
-	(can-build BLDG-FARM)
 	(not (goal berries-present YES))
 	(not (goal berries-present PLENTY))
 	(goal allowfarm YES)
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-DROPCARBON > 0)
+	(building-type-count-total BLDG-POWERCORE > 0)
+	(building-type-count-total BLDG-TRAINTROOPER > 0)
+	(idle-farm-count < 1)
+	(can-build BLDG-FARM)
 =>
 	(build BLDG-FARM)
 )
 
+; Build BLDG-FARM - TL1
 (defrule
 	(current-age == tech-level-1)
-	(building-type-count-total BLDG-DROPCARBON > 0)
-	(building-type-count-total BLDG-POWERCORE > 0)
-	(building-type-count-total BLDG-TRAINTROOPER > 0)
 	(not (goal savetheanimals YES)) ; do not waste carbon on farms when nursery is needed
-	(idle-farm-count < 1)
-	(can-build BLDG-FARM)
 	(or
 		(goal berries-present YES)
 		(goal berries-present PLENTY)
 	)
-	(sheep-and-forage-too-far)
 	(goal allowfarm YES)
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-DROPCARBON > 0)
+	(building-type-count-total BLDG-POWERCORE > 0)
+	(building-type-count-total BLDG-TRAINTROOPER > 0)
+	(idle-farm-count < 1)
+	(can-build BLDG-FARM)
+	(sheep-and-forage-too-far)
 =>
 	(build BLDG-FARM)
 )
 
+; Build BLDG-FARM - TL1
 (defrule
 	(current-age == tech-level-1)
+	(current-age-time > 420) ; 7min mark
+	(goal allowfarm YES)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCARBON > 0)
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(building-type-count-total BLDG-TRAINTROOPER > 0)
 	(idle-farm-count < 3)    ; build 3 spare farms by the
-	(current-age-time > 420) ; 7min mark
 	(can-build BLDG-FARM)    ; was a savetheanimals check here too but honestly at the 8min mark I'd rather they get farms up
-	(goal allowfarm YES)
-	(not (goal buildpause YES))
 =>
 	(build BLDG-FARM)
 )
 
+; Build BLDG-FARM - TL2
 (defrule
 	(current-age == tech-level-2)
+	(goal allowfarm YES)
+	(not (goal buildpause YES))
 	(idle-farm-count < 5) ; maintain 4 spare farms
 	(can-build BLDG-FARM)
-	(goal allowfarm YES)
-	(not (goal buildpause YES))
 =>
 	(build BLDG-FARM)
 )
 
+; Build BLDG-FARM - TL3
 (defrule
 	(current-age == tech-level-3)
+	(goal allowfarm YES)
+	(not (goal buildpause YES))
 	(idle-farm-count < 10) ; maintain 9
 	(can-build BLDG-FARM)
-	(goal allowfarm YES)
-	(not (goal buildpause YES))
 =>
 	(build BLDG-FARM)
 )
 
+; Build BLDG-FARM - TL4
 (defrule
 	(current-age == tech-level-4)
+	(goal allowfarm YES)
+	(not (goal buildpause YES))
 	(idle-farm-count < 15) ; maintain LOTS
 	(can-build BLDG-FARM)
-	(goal allowfarm YES)
-	(not (goal buildpause YES))
 =>
 	(build BLDG-FARM)
 )
 
+; Build BLDG-FARM (< 15) - TL4
 (defrule
 	(current-age == tech-level-4)
-	(building-type-count-total BLDG-FARM < 15) ; always have 15 on hand regardless of idle count
-	(can-build BLDG-FARM)
 	(goal allowfarm YES)
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-FARM < 15) ; always have 15 on hand regardless of idle count
+	(can-build BLDG-FARM)
 =>
 	(build BLDG-FARM)
 )
 
+; Set allowfarm=NO - TL2+
 (defrule
 	(current-age >= tech-level-2)
 	(game-time > 600)
@@ -1070,15 +1124,17 @@
 	(set-goal allowfarm NO)
 )
 
+; Set allowfarm=NO - TL2+
 (defrule
 	(current-age >= tech-level-2)
 	(game-time > 600)
-	(dropsite-min-distance food > 8)
 	(building-type-count BLDG-FARM > 0)
+	(dropsite-min-distance food > 8)
 =>
 	(set-goal allowfarm NO)
 )
 
+; delete-complete-building
 (defrule
 	(goal allowfarm NO)
 	(building-type-count BLDG-FARM > 0)
@@ -1086,6 +1142,7 @@
 	(delete-complete-building BLDG-FARM)
 )
 
+; Set allowfarm=YES
 (defrule
 	(goal allowfarm NO)
 	(building-type-count-total BLDG-FARM == 0)
@@ -1097,42 +1154,45 @@
 ; --- 6d: Power Core ---
 
 (defrule
-	(building-type-count-total BLDG-TRAINBOAT <= 1)
 	(not (strategic-number sn-max-unpowered-buildings == 1))
+	(building-type-count-total BLDG-TRAINBOAT <= 1)
 =>
 	(set-strategic-number sn-max-unpowered-buildings 1) ; This variable had ranges between 0 and 2, but it triggers on 1 higher (so a value of 1 means it fires if 2 buildings are unpowered)
 )
 
+; SN sn-max-unpowered-buildings=2
 (defrule
-	(building-type-count-total BLDG-TRAINBOAT > 1) 
-	(building-type-count-total BLDG-TRAINBOAT <= 3) ; 2 or 3 shipyards
 	(not (strategic-number sn-max-unpowered-buildings == 2))
+	(building-type-count-total BLDG-TRAINBOAT > 1)
+	(building-type-count-total BLDG-TRAINBOAT <= 3) ; 2 or 3 shipyards
 =>
 	(set-strategic-number sn-max-unpowered-buildings 2) ; so two buildings being unpowered is fine - one random building and one shipyard (hopefully), any more means power core
 )
 
+; SN sn-max-unpowered-buildings=3
 (defrule
-	(building-type-count-total BLDG-TRAINBOAT >= 4)
 	(not (strategic-number sn-max-unpowered-buildings == 3))
+	(building-type-count-total BLDG-TRAINBOAT >= 4)
 =>
 	(set-strategic-number sn-max-unpowered-buildings 3) ; three buildings being unpowered is fine, two shipyards and one other random building
 )
 
+; Build BLDG-POWERCORE
 (defrule
+	(not (goal buildpause YES))
 	(building-type-count BLDG-POWERCORE == 0)
 	(building-type-count-total BLDG-DROPCARBON > 0)
 	(building-type-count BLDG-MAIN > 0)
 	(can-build BLDG-POWERCORE)
-	(not (goal buildpause YES))
-	=>
+=>
 	(build BLDG-POWERCORE)
 	(set-goal resourcerefund cpowercore) ; carbon cheat that refunds based on difficulty
 )
 
+; Build BLDG-POWERCORE
 (defrule
-	(too-many-unpowered-buildings)
+	(not (goal buildpause YES))
 	(building-type-count BLDG-MAIN > 0)
-	(can-build-with-escrow BLDG-POWERCORE)
 	(or
 		(and
 			(current-age == tech-level-2)
@@ -1149,10 +1209,11 @@
 			)
 		)
 	)
-	(not (goal buildpause YES))
-	=>
+	(too-many-unpowered-buildings)
+	(can-build-with-escrow BLDG-POWERCORE)
+=>
 	(release-escrow carbon)
-	(set-goal resourcerefund cpowercore) 
+	(set-goal resourcerefund cpowercore)
 	(build BLDG-POWERCORE)
 )
 
@@ -1160,7 +1221,6 @@
 (defrule
 	(goal resourcerefund cpowercore)
 =>
-	; (chat-local-to-self "WAFFLE: Releasing escrow for power core") ; see cheats file for, well, the cheat
 	(disable-self)
 )
 
@@ -1172,11 +1232,11 @@
 		(goal berries-present YES) ; this trigger uses cc so essentially fires before the AI finds its berries
 		(goal berries-present PLENTY)
 	)
-	(not (dropsite-min-distance food == -1)) ; try and find them
-	(building-type-count-total BLDG-DROPCHOW == 0)
 	(not (goal savetheanimals YES))
-	(can-build BLDG-DROPCHOW)
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-DROPCHOW == 0)
+	(not (dropsite-min-distance food == -1)) ; try and find them
+	(can-build BLDG-DROPCHOW)
 =>
 	(build BLDG-DROPCHOW)
 )
@@ -1184,87 +1244,92 @@
 ; rule for building if we don't have berries
 (defrule
 	(game-time > 90) ; timeout
-	(building-type-count-total BLDG-DROPCHOW == 0)
-	(can-build BLDG-DROPCHOW)
 	(or
 		(not (goal savetheanimals YES))
 		(game-time > 240) ; abort timeout for animals
 	)
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-DROPCHOW == 0)
+	(can-build BLDG-DROPCHOW)
 =>
 	(build BLDG-DROPCHOW)
 )
 
+; Build BLDG-DROPCHOW (< 2)
 (defrule
 	(or
 		(current-age == tech-level-1)
 		(current-age == tech-level-2)
 	)
 	(current-age-time > 300)
-	(building-type-count-total BLDG-DROPCHOW < 2) ; Build a second in T1, but only after all other buildings are done
-	(building-type-count-total BLDG-POWERCORE > 0)
 	(or
 		(goal berries-present YES)
 		(goal berries-present PLENTY) ; only build a second one if berries
 	)
-	(not (town-under-attack))
-	(can-build BLDG-DROPCHOW)
-	(building-type-count BLDG-MAIN > 0)
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-DROPCHOW < 2) ; Build a second in T1, but only after all other buildings are done
+	(building-type-count-total BLDG-POWERCORE > 0)
+	(not (town-under-attack))
+	(building-type-count BLDG-MAIN > 0)
+	(can-build BLDG-DROPCHOW)
 =>
 	(build BLDG-DROPCHOW)
 )
 
+; Build BLDG-DROPCHOW (< 3) - TL3
 (defrule
 	(current-age == tech-level-3)
 	(current-age-time > 300)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCHOW < 3)
-	(can-build BLDG-DROPCHOW)
 	(not (town-under-attack))
 	(building-type-count BLDG-MAIN > 0)
-	(not (goal buildpause YES))
+	(can-build BLDG-DROPCHOW)
 =>
 	(build BLDG-DROPCHOW)
 )
 
+; Build BLDG-DROPCHOW (< 4) - TL4
 (defrule
 	(current-age == tech-level-4)
 	(current-age-time > 600)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCHOW < 4)
-	(can-build BLDG-DROPCHOW)
 	(not (town-under-attack))
 	(building-type-count BLDG-MAIN > 0)
-	(not (goal buildpause YES))
+	(can-build BLDG-DROPCHOW)
 =>
 	(build BLDG-DROPCHOW)
 )
 
+; Build BLDG-DROPCHOW (< 3) - TL1
 (defrule
 	(current-age == tech-level-1)
-	(building-type-count-total BLDG-POWERCORE > 0)
 	(current-age-time > 300)
+	(goal berries-present PLENTY)
+	(not (goal buildpause YES))
+	(building-type-count-total BLDG-POWERCORE > 0)
 	(building-type-count-total BLDG-DROPCHOW < 3)
 	(not (town-under-attack))
-	(goal berries-present PLENTY)
-	(can-build BLDG-DROPCHOW)
 	(building-type-count BLDG-MAIN > 0)
-	(not (goal buildpause YES))
+	(can-build BLDG-DROPCHOW)
 =>
 	(build BLDG-DROPCHOW)
 )
 
+; Build BLDG-DROPCHOW (< 4) - TL2
 (defrule
 	(current-age == tech-level-2)
+	(goal berries-present PLENTY)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCHOW < 4)
 	(or
-		(building-type-count-total BLDG-POWERCORE > 0 )
+		(building-type-count-total BLDG-POWERCORE > 0)
 		(carbon-amount > 400) ; override
 	)
 	(not (town-under-attack))
-	(goal berries-present PLENTY)
-	(can-build BLDG-DROPCHOW)
 	(building-type-count BLDG-MAIN > 0)
-	(not (goal buildpause YES))
+	(can-build BLDG-DROPCHOW)
 =>
 	(build BLDG-DROPCHOW)
 )
@@ -1278,6 +1343,7 @@
 	(disable-self)
 )
 
+; SN sn-mill-max-distance=16
 (defrule
 	(building-type-count-total BLDG-DROPCHOW > 0) ; one is being built
 =>
@@ -1285,24 +1351,27 @@
 	(disable-self)
 )
 
+; SN sn-mill-max-distance=18
 (defrule
-	(building-type-count-total BLDG-DROPCHOW >= 2) 
+	(building-type-count-total BLDG-DROPCHOW >= 2)
 =>
 	(set-strategic-number sn-mill-max-distance 18)
 	(disable-self)
 )
 
+; SN sn-mill-max-distance=20
 (defrule
-	(building-type-count-total BLDG-DROPCHOW > 0) ; one is being built
 	(goal berries-present PLENTY) ; allow further
+	(building-type-count-total BLDG-DROPCHOW > 0) ; one is being built
 =>
 	(set-strategic-number sn-mill-max-distance 20)
 	(disable-self)
 )
 
+; SN sn-mill-max-distance=30
 (defrule
-	(building-type-count-total BLDG-DROPCHOW >= 2) 
 	(goal berries-present PLENTY) ; allow further
+	(building-type-count-total BLDG-DROPCHOW >= 2)
 =>
 	(set-strategic-number sn-mill-max-distance 30)
 	(disable-self)
@@ -1311,13 +1380,13 @@
 ; --- 6f: Carbon Ctr ---
 
 (defrule
+	(not (goal savetheanimals YES)) ; wanna get those nerfs housed ASAP
+	(game-time > 60) ; do not do immediately
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCHOW > 0)
 	(building-type-count-total BLDG-DROPCARBON == 0)
 	(dropsite-min-distance carbon > 3)
 	(can-build BLDG-DROPCARBON)
-	(not (goal savetheanimals YES)) ; wanna get those nerfs housed ASAP
-	(game-time > 60) ; do not do immediately
-	(not (goal buildpause YES))
 =>
 	(build BLDG-DROPCARBON)
 )
@@ -1325,26 +1394,28 @@
 ; timeout
 (defrule
 	(game-time > 180)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCARBON == 0)
 	(can-build BLDG-DROPCARBON)
-	(not (goal buildpause YES))
-	=>
+=>
 	(build BLDG-DROPCARBON)
 )
 
+; Build BLDG-DROPCARBON (< 12)
 (defrule
-        (dropsite-min-distance carbon > 3)
+	(game-time > 180) ; 3min
+	(not (goal buildpause YES))
+	(building-type-count BLDG-DROPCARBON < 12) ; cap of 12, but these can and should be deleted
+	(dropsite-min-distance carbon > 3)
 	(not (dropsite-min-distance carbon == 255)) ; not on island
 	(not (dropsite-min-distance carbon == -1)) ; none found
-	(building-type-count BLDG-DROPCARBON < 12) ; cap of 12, but these can and should be deleted
-	(game-time > 180) ; 3min
 	(can-build-with-escrow BLDG-DROPCARBON)
-	(not (goal buildpause YES))
 =>
 	(release-escrow carbon)
-        (build BLDG-DROPCARBON)
+	(build BLDG-DROPCARBON)
 )
 
+; delete-complete-building
 (defrule
 	(building-type-count-total BLDG-DROPCARBON > 10)
 =>
@@ -1358,15 +1429,15 @@
 	(or
 		(and
 			(current-age == tech-level-1)
-			(strategic-number sn-nova-gatherer-percentage > 1) 
+			(strategic-number sn-nova-gatherer-percentage > 1)
 		)
 		(current-age == tech-level-2)
 	)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCARBON > 0)
-	(building-type-count-total BLDG-DROPNOVA < 1) 
+	(building-type-count-total BLDG-DROPNOVA < 1)
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(can-build-with-escrow BLDG-DROPNOVA)
-	(not (goal buildpause YES))
 =>
 	(release-escrow carbon)
 	(build BLDG-DROPNOVA)
@@ -1375,14 +1446,14 @@
 ; T2 rule: Always build two for near and far nova, to avoid these spaces being used up
 (defrule
 	(current-age == tech-level-2)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCARBON > 0)
 	(or
-		(building-type-count-total BLDG-POWERCORE > 0 )
+		(building-type-count-total BLDG-POWERCORE > 0)
 		(carbon-amount > 400) ; override
 	)
 	(building-type-count-total BLDG-DROPNOVA < 2) ; Forcibly build 2 nova procs in T2 for near and far nova
 	(can-build BLDG-DROPNOVA)
-	(not (goal buildpause YES))
 =>
 	(build BLDG-DROPNOVA)
 )
@@ -1392,20 +1463,21 @@
 ; 0: Game start (ignore)
 ; 1: TL2 after 1 of each dropoff built (ignore)
 ; 2: TL3
-; 3: TL4 
+; 3: TL4
 ; 4: In TL4 for 30min
 ; 5: In TL4 for 1hr (or T3 for 1hr)
 ; 6: In TL4 for 1h30m
 (defrule
+	(goal nova-found YES) ; checks several things
 	(or
 		(or
 			(and
 				(goal camplevel 2)
-				(building-type-count-total BLDG-DROPNOVA < 4)  
+				(building-type-count-total BLDG-DROPNOVA < 4)
 			)
 			(and
 				(goal camplevel 3)
-				(building-type-count-total BLDG-DROPNOVA < 5) 
+				(building-type-count-total BLDG-DROPNOVA < 5)
 			)
 		)
 		(or
@@ -1419,7 +1491,6 @@
 			)
 		)
 	)
-	(goal nova-found YES) ; checks several things
 	(building-type-count-total BLDG-MAIN > 0)
 	(dropsite-min-distance nova > 7)
 	(can-build BLDG-DROPNOVA)
@@ -1427,41 +1498,43 @@
 	(build BLDG-DROPNOVA)
 )
 
+; Build BLDG-DROPNOVA
 (defrule
+	(goal nova-found YES)
+	(not (goal buildpause YES))
 	(and
 		(goal camplevel 6)
-		(building-type-count-total BLDG-DROPNOVA < 10)  
+		(building-type-count-total BLDG-DROPNOVA < 10)
 	)
-	(goal nova-found YES)
 	(building-type-count-total BLDG-MAIN > 0)
 	(dropsite-min-distance nova > 7)
 	(can-build BLDG-DROPNOVA)
-	(not (goal buildpause YES))
 =>
 	(build BLDG-DROPNOVA)
 )
 
 ; --- 6h: Ore Ctr ---
 
-; T2 rule: build two 
+; T2 rule: build two
 (defrule
 	(current-age == tech-level-2)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCHOW > 0)
 	(building-type-count-total BLDG-DROPCARBON > 0)
 	(building-type-count-total BLDG-DROPMETAL < 2) ; Forcibly build 2 ore procs in TL2 for near and far ore
 	(or
-		(building-type-count-total BLDG-POWERCORE > 0 )
+		(building-type-count-total BLDG-POWERCORE > 0)
 		(carbon-amount > 400) ; override
 	)
 	;(dropsite-min-distance metal > 4)
 	(can-build BLDG-DROPMETAL)
-	(not (goal buildpause YES))
 =>
 	(build BLDG-DROPMETAL)
 )
 
 ; T3+ rule
 (defrule
+	(goal ore-found YES) ; checks several things
 	(or
 		(or
 			(and
@@ -1484,7 +1557,6 @@
 			)
 		)
 	)
-	(goal ore-found YES) ; checks several things
 	(building-type-count-total BLDG-MAIN > 0)
 	(dropsite-min-distance metal > 7)
 	(can-build BLDG-DROPMETAL)
@@ -1492,22 +1564,24 @@
 	(build BLDG-DROPMETAL)
 )
 
+; Build BLDG-DROPMETAL
 (defrule
+	(goal ore-found YES)
+	(not (goal buildpause YES))
 	(and
 		(goal camplevel 6)
-		(building-type-count-total BLDG-DROPMETAL < 10)  
+		(building-type-count-total BLDG-DROPMETAL < 10)
 	)
-	(goal ore-found YES)
 	(building-type-count-total BLDG-MAIN > 0)
 	(dropsite-min-distance metal > 7)
 	(can-build BLDG-DROPMETAL)
-	(not (goal buildpause YES))
 =>
 	(build BLDG-DROPMETAL)
 )
 
 ; -----------------------------------------------------
-; *** Chapter 7: RESOURCE FOUND *** 
+; *** Chapter 6: RESOURCE FOUND ***
+; -----------------------------------------------------
 ; --- 7a: Nothing Found ---
 ; --- 7b: Nova Miners ---
 ; --- 7c: Ore Miners ---
@@ -1524,6 +1598,7 @@
 =>
 	(set-goal nova-found NO)
 )
+; Set ore-found=NO
 (defrule
 	(not (goal ore-found NO))
 	(dropsite-min-distance metal >= 70) ; too far
@@ -1532,21 +1607,24 @@
 )
 
 
+; Set nova-found=NO
 (defrule
 	(not (goal nova-found NO))
+	(game-time > 1800) ; 30min
 	(dropsite-min-distance nova == -1) ; not found
-	(game-time > 1800) ; 30min 
 =>
 	(set-goal nova-found NO)
 )
+; Set ore-found=NO
 (defrule
 	(not (goal ore-found NO))
+	(game-time > 1800) ; 30min
 	(dropsite-min-distance metal == -1) ; not found
-	(game-time > 1800) ; 30min 
 =>
 	(set-goal ore-found NO)
 )
 
+; Delete buildings/units
 (defrule
 	(goal nova-found NO)
 	(building-type-count BLDG-DROPNOVA > 1)
@@ -1554,6 +1632,7 @@
 	(delete-building BLDG-DROPNOVA)
 )
 
+; Delete buildings/units
 (defrule
 	(goal ore-found NO)
 	(building-type-count BLDG-DROPMETAL > 1)
@@ -1565,7 +1644,7 @@
 
 ; COMPLICATED RULES TO CHECK FOR NOVA AND ORE BY MINERS
 
-; ordering is a little awkward, but bear with me here: 
+; ordering is a little awkward, but bear with me here:
 
 ; rule 1: check for nova on game start. if so, we find nova. already done above
 
@@ -1583,87 +1662,84 @@
 ; rule 4: if timer triggered and still no nova miners, there's no nova left on the map
 (defrule
 	(goal nova-found MAYBENOT)
+	(game-time > 3000) ; 50min
+	(goal resource-search SEARCH) ; essentially the timer going off
 	(and
 		(unit-type-count 579 == 0)
 		(unit-type-count 581 == 0)
 	)
-	(game-time > 3000) ; 50min
-	(goal resource-search SEARCH) ; essentially the timer going off
 =>
 	(set-goal nova-found NO)
-	; (chat-local-to-self "WAFFLE: No nova.")
 )
 
 ; rule 2: if timer triggered and we have no nova miners, maybe there's no nova left on the map.
 (defrule
 	(goal nova-found YES)
+	(game-time > 3000) ; 50min
+	(goal resource-search SEARCH) ; essentially the timer going off
 	(and
 		(unit-type-count 579 == 0)
 		(unit-type-count 581 == 0)
 	)
-	(game-time > 3000) ; 50min
-	(goal resource-search SEARCH) ; essentially the timer going off
 =>
 	(set-goal nova-found MAYBENOT)
-	; (chat-local-to-self "WAFFLE: maybe no nova?")
 )
 
 ; --- 7c: Ore Miners ---
 
-; ordering is a little awkward, but bear with me here: 
-; also yes I did copypaste the nova rules 
+; ordering is a little awkward, but bear with me here:
+; also yes I did copypaste the nova rules
 
 ; rule 1: check for ore on game start. if so, we find ore. already done above
 
 ; rule 3: if we have nova miners, there must be nova on the map. This resets cooldown if needed
 (defrule
-    (not (goal ore-found YES))
-    (or
-	    (unit-type-count 124 > 0)
-	    (unit-type-count 220 > 0)
-    )
+	(not (goal ore-found YES))
+	(or
+		(unit-type-count 124 > 0)
+		(unit-type-count 220 > 0)
+	)
 =>
-    (set-goal ore-found YES)
+	(set-goal ore-found YES)
 )
 
 ; rule 4: if timer triggered and still no nova miners, there's no nova left on the map
 (defrule
-    (goal ore-found MAYBENOT)
-    (and
-	    (unit-type-count 124 == 0)
-	    (unit-type-count 220 == 0)
-    )
-    (game-time > 3000) ; 50min
-    (goal resource-search SEARCH) ; essentially the timer going off
+	(goal ore-found MAYBENOT)
+	(game-time > 3000) ; 50min
+	(goal resource-search SEARCH) ; essentially the timer going off
+	(and
+		(unit-type-count 124 == 0)
+		(unit-type-count 220 == 0)
+	)
 =>
-    (set-goal ore-found NO)
-    ; (chat-local-to-self "WAFFLE: No ore.")
+	(set-goal ore-found NO)
 )
 
 ; rule 2: if timer triggered and we have no nova miners, maybe there's no nova left on the map.
 (defrule
-    (goal ore-found YES)
-    (and
-	    (unit-type-count 579 == 0)
-	    (unit-type-count 581 == 0)
-    )
-    (game-time > 3000) ; 50min
-    (goal resource-search SEARCH) ; essentially the timer going off
+	(goal ore-found YES)
+	(game-time > 3000) ; 50min
+	(goal resource-search SEARCH) ; essentially the timer going off
+	(and
+		(unit-type-count 579 == 0)
+		(unit-type-count 581 == 0)
+	)
 =>
-    (set-goal ore-found MAYBENOT)
-    ; (chat-local-to-self "WAFFLE: maybe no ore?")
+	(set-goal ore-found MAYBENOT)
 )
 
 ; --- 7d: Tidy Up ---
 
 (defrule
-    (goal resource-search SEARCH)
+	(goal resource-search SEARCH)
 =>
-    (set-goal resource-search DONE)
+	(set-goal resource-search DONE)
 )
 
 ; -----------------------------------------------------
-; *** Chapter 8: TECH LEVELS *** 
+; *** Chapter 7: TECH LEVELS ***
+; -----------------------------------------------------
 ; --- 8a: TL1 ---
 ; --- 8b: TL2 ---
 ; --- 8c: TL3 ---
@@ -1673,6 +1749,7 @@
 
 #load-if-defined DIFFICULTY-EASIEST
 
+; Train UNIT-WORKER (< worker-easiest)
 (defrule
 	(unit-type-count-total UNIT-WORKER <= worker-easiest)
 	(can-train UNIT-WORKER)
@@ -1684,6 +1761,7 @@
 
 #load-if-defined DIFFICULTY-EASY
 
+; Train UNIT-WORKER (< worker-easy)
 (defrule
 	(unit-type-count-total UNIT-WORKER <= worker-easy)
 	(can-train UNIT-WORKER)
@@ -1697,6 +1775,7 @@
 #load-if-not-defined DIFFICULTY-EASIEST
 #load-if-not-defined DIFFICULTY-EASY
 
+; Train UNIT-WORKER - TL1
 (defrule
 	(current-age == tech-level-1)
 	(civilian-population < civ-dark-hard) ; this value can be very high, like 50, so not an issue (it's per pop)
@@ -1709,6 +1788,7 @@
 ; update: I poked it
 (defrule
 	(current-age == tech-level-2)
+	(can-train UNIT-WORKER)
 	(or
 		(and
 			(unit-type-count-total UNIT-WORKER < TL4-max-workers-ally)
@@ -1719,74 +1799,73 @@
 			(not (cc-players-building-type-count any-ally BLDG-SPACEPORT > 0)) ; budget check for no ally
 		)
 	)
-	(can-train UNIT-WORKER)
 =>
 	(train UNIT-WORKER)
 )
 
 ; case 1: no fish, yes ally
 (defrule
-		(or
-			(current-age == tech-level-3)
-			(current-age == tech-level-4)
-		)
-		(goal fish-present NO)
-        (unit-type-count-total UNIT-WORKER < TL4-max-workers-ally)
-		(cc-players-building-type-count any-ally BLDG-SPACEPORT > 0) ; budget check for ally
-		(not (population > stop-junk-threshold)) ; stop training these once the 10% headroom threshold is reached
-		(goal lategameworker NO)
-        (can-train UNIT-WORKER)
-        =>
-        (train UNIT-WORKER)
+	(or
+		(current-age == tech-level-3)
+		(current-age == tech-level-4)
+	)
+	(goal fish-present NO)
+	(goal lategameworker NO)
+	(unit-type-count-total UNIT-WORKER < TL4-max-workers-ally)
+	(not (population > stop-junk-threshold)) ; stop training these once the 10% headroom threshold is reached
+	(can-train UNIT-WORKER)
+	(cc-players-building-type-count any-ally BLDG-SPACEPORT > 0) ; budget check for ally
+=>
+	(train UNIT-WORKER)
 )
 
 ; case 2: no fish, no ally
 (defrule
-        (or
-			(current-age == tech-level-3)
-			(current-age == tech-level-4)
-		)
-		(goal fish-present NO)
-        (unit-type-count-total UNIT-WORKER < TL4-max-workers-noally)
-		(not (cc-players-building-type-count any-ally BLDG-SPACEPORT > 0)) ; budget check for no ally
-		(not (population > stop-junk-threshold)) ; stop training these once the 10% headroom threshold is reached
-		(goal lategameworker NO)
-        (can-train UNIT-WORKER)
-        =>
-        (train UNIT-WORKER)
+	(or
+		(current-age == tech-level-3)
+		(current-age == tech-level-4)
+	)
+	(goal fish-present NO)
+	(goal lategameworker NO)
+	(unit-type-count-total UNIT-WORKER < TL4-max-workers-noally)
+	(not (population > stop-junk-threshold)) ; stop training these once the 10% headroom threshold is reached
+	(can-train UNIT-WORKER)
+	(not (cc-players-building-type-count any-ally BLDG-SPACEPORT > 0)) ; budget check for no ally
+=>
+	(train UNIT-WORKER)
 )
 
 
 ; if the map DOES have fish (includes carbon gas vent)
 ; case 3: yes fish, yes ally
 (defrule
-        (or
-			(current-age == tech-level-3)
-			(current-age == tech-level-4)
-		)
-		(not (goal fish-present NO))
-		(unit-type-count-total UNIT-WORKER < TL4-max-workers-ally-water)
-		(cc-players-building-type-count any-ally BLDG-SPACEPORT > 0) ; budget check for ally
-		(not (population > stop-junk-threshold))
-		(goal lategameworker NO)
-        (can-train UNIT-WORKER)
-        =>
-        (train UNIT-WORKER)
+	(or
+		(current-age == tech-level-3)
+		(current-age == tech-level-4)
+	)
+	(not (goal fish-present NO))
+	(goal lategameworker NO)
+	(unit-type-count-total UNIT-WORKER < TL4-max-workers-ally-water)
+	(not (population > stop-junk-threshold))
+	(can-train UNIT-WORKER)
+	(cc-players-building-type-count any-ally BLDG-SPACEPORT > 0) ; budget check for ally
+=>
+	(train UNIT-WORKER)
 )
 ; case 4: yes fish, no ally
 (defrule
-        (or
-			(current-age == tech-level-3)
-			(current-age == tech-level-4)
-		)
-		(not (goal fish-present NO))
-        (unit-type-count-total UNIT-WORKER < TL4-max-workers-noally-water)
-		(not (cc-players-building-type-count any-ally BLDG-SPACEPORT > 0)) ; budget check for no ally
-		(not (population > stop-junk-threshold))
-		(goal lategameworker NO)
-        (can-train UNIT-WORKER)
-        =>
-        (train UNIT-WORKER)
+	(or
+		(current-age == tech-level-3)
+		(current-age == tech-level-4)
+	)
+	(not (goal fish-present NO))
+	(goal lategameworker NO)
+	(unit-type-count-total UNIT-WORKER < TL4-max-workers-noally-water)
+	(not (population > stop-junk-threshold))
+	(can-train UNIT-WORKER)
+	(not (cc-players-building-type-count any-ally BLDG-SPACEPORT > 0)) ; budget check for no ally
+=>
+	(train UNIT-WORKER)
 )
 
 ; if epic lategame
@@ -1806,143 +1885,150 @@
 ; ---------------
 
 (defrule
-        (true)  ; monument race rules
+	(true)  ; monument race rules
 =>
-        (set-strategic-number sn-coop-share-information 1)
-        (set-strategic-number sn-maximum-town-size 15)
-        (set-strategic-number sn-zero-priority-distance 250)
+	(set-strategic-number sn-coop-share-information 1)
+	(set-strategic-number sn-maximum-town-size 15)
+	(set-strategic-number sn-zero-priority-distance 250)
 
-        (set-strategic-number sn-maximum-gaia-attack-response 2)
-        (set-strategic-number sn-minimum-boar-hunt-group-size 3)
+	(set-strategic-number sn-maximum-gaia-attack-response 2)
+	(set-strategic-number sn-minimum-boar-hunt-group-size 3)
 
-        (set-strategic-number sn-metal-dropsite-distance 3)
-        (set-strategic-number sn-nova-dropsite-distance 3)
-        (set-strategic-number sn-retask-gather-amount 5)
+	(set-strategic-number sn-metal-dropsite-distance 3)
+	(set-strategic-number sn-nova-dropsite-distance 3)
+	(set-strategic-number sn-retask-gather-amount 5)
 
-        (set-strategic-number sn-camp-max-distance 20)
-        (set-strategic-number sn-mill-max-distance 20)
-        (set-strategic-number sn-group-form-distance 10)
-        (disable-self)
+	(set-strategic-number sn-camp-max-distance 20)
+	(set-strategic-number sn-mill-max-distance 20)
+	(set-strategic-number sn-group-form-distance 10)
+	(disable-self)
 )
 
+; SN sn-allow-civilian-defense=1, sn-town-defend-priority=1 ...
 (defrule
-        (true)
+	(true)
 =>
-        (set-strategic-number sn-allow-civilian-defense 1)
-        (set-strategic-number sn-town-defend-priority 1)
-        (set-strategic-number sn-nova-defend-priority 2)
+	(set-strategic-number sn-allow-civilian-defense 1)
+	(set-strategic-number sn-town-defend-priority 1)
+	(set-strategic-number sn-nova-defend-priority 2)
 
-        (set-strategic-number sn-metal-defend-priority 3)
-        (set-strategic-number sn-forage-defend-priority 0)
-        (set-strategic-number sn-holocron-defend-priority 0)
+	(set-strategic-number sn-metal-defend-priority 3)
+	(set-strategic-number sn-forage-defend-priority 0)
+	(set-strategic-number sn-holocron-defend-priority 0)
 
-        (set-strategic-number sn-cap-civilian-builders 250)
-        (set-strategic-number sn-percent-civilian-builders 15)
-        (set-strategic-number sn-percent-civilian-gatherers 85)
-        (set-strategic-number sn-minimum-civilian-explorers 0)
+	(set-strategic-number sn-cap-civilian-builders 250)
+	(set-strategic-number sn-percent-civilian-builders 15)
+	(set-strategic-number sn-percent-civilian-gatherers 85)
+	(set-strategic-number sn-minimum-civilian-explorers 0)
 
-        (set-strategic-number sn-cap-civilian-explorers 0)
-        (set-strategic-number sn-percent-civilian-explorers 0)
-        (disable-self)
+	(set-strategic-number sn-cap-civilian-explorers 0)
+	(set-strategic-number sn-percent-civilian-explorers 0)
+	(disable-self)
 )
 
+; SN sn-maximum-carbon-drop-distance=20, sn-maximum-food-drop-distance=20 ...
 (defrule
-        (true)
+	(true)
 =>
-        (set-strategic-number sn-maximum-carbon-drop-distance 20)
-        (set-strategic-number sn-maximum-food-drop-distance 20)
-        (set-strategic-number sn-maximum-hunt-drop-distance 30)
+	(set-strategic-number sn-maximum-carbon-drop-distance 20)
+	(set-strategic-number sn-maximum-food-drop-distance 20)
+	(set-strategic-number sn-maximum-hunt-drop-distance 30)
 
-        (set-strategic-number sn-maximum-fish-boat-drop-distance 30)
-        (set-strategic-number sn-maximum-nova-drop-distance 20)
-        (set-strategic-number sn-maximum-metal-drop-distance 20)
-        (disable-self)
+	(set-strategic-number sn-maximum-fish-boat-drop-distance 30)
+	(set-strategic-number sn-maximum-nova-drop-distance 20)
+	(set-strategic-number sn-maximum-metal-drop-distance 20)
+	(disable-self)
 )
 
 ;start exploring
 (defrule
-        (or
-                (game-time > 600)
-                (and
-                        (starting-resources < high-resources)
-                        (difficulty > 0)
-                )
-        )
+	(or
+		(game-time > 600)
+		(and
+			(starting-resources < high-resources)
+			(difficulty > 0)
+		)
+	)
 =>
-        (set-strategic-number sn-percent-civilian-builders 15)
-        (set-strategic-number sn-percent-civilian-gatherers 85)
-        (disable-self)
+	(set-strategic-number sn-percent-civilian-builders 15)
+	(set-strategic-number sn-percent-civilian-gatherers 85)
+	(disable-self)
 )
 
+; SN sn-percent-civilian-builders=85, sn-percent-civilian-gatherers=15
 (defrule
-        (or
-                (starting-resources == high-resources)
-                (difficulty == hardest)
-        )
+	(or
+		(starting-resources == high-resources)
+		(difficulty == hardest)
+	)
 =>
-        (set-strategic-number sn-percent-civilian-builders 85)
-        (set-strategic-number sn-percent-civilian-gatherers 15)
-        (disable-self)
+	(set-strategic-number sn-percent-civilian-builders 85)
+	(set-strategic-number sn-percent-civilian-gatherers 15)
+	(disable-self)
 )
 
 ; explore a bit at need
 (defrule
-        (game-time < 600)
-        (military-population == 0)
-        (civilian-population < 15)
-        (or
-                (dropsite-min-distance food == -1)
-                (civilian-population > 10)
-        )
+	(game-time < 600)
+	(military-population == 0)
+	(civilian-population < 15)
+	(or
+		(dropsite-min-distance food == -1)
+		(civilian-population > 10)
+	)
 =>
-        (set-strategic-number sn-minimum-civilian-explorers 1)
-        (set-strategic-number sn-cap-civilian-explorers 1)
-        (set-strategic-number sn-percent-civilian-explorers 5)
-        (set-strategic-number sn-percent-civilian-builders 15)
-        (set-strategic-number sn-percent-civilian-gatherers 80)
+	(set-strategic-number sn-minimum-civilian-explorers 1)
+	(set-strategic-number sn-cap-civilian-explorers 1)
+	(set-strategic-number sn-percent-civilian-explorers 5)
+	(set-strategic-number sn-percent-civilian-builders 15)
+	(set-strategic-number sn-percent-civilian-gatherers 80)
 )
 
 ; Shut the explorers off when we get enough food
 (defrule
-        (strategic-number sn-percent-civilian-explorers > 0)
-        (or
-                (or
-                        (game-time > 900)
-                        (dropsite-min-distance food > -1)
-                )
-                (military-population > 0)
-        )
+	(strategic-number sn-percent-civilian-explorers > 0)
+	(or
+		(or
+			(game-time > 900)
+			(dropsite-min-distance food > -1)
+		)
+		(military-population > 0)
+	)
 =>
-        (set-strategic-number sn-percent-civilian-explorers 0)
-        (set-strategic-number sn-minimum-civilian-explorers 0)
-        (set-strategic-number sn-cap-civilian-explorers 0)
-        (set-strategic-number sn-percent-civilian-builders 15)
-        (set-strategic-number sn-percent-civilian-gatherers 85)
+	(set-strategic-number sn-percent-civilian-explorers 0)
+	(set-strategic-number sn-minimum-civilian-explorers 0)
+	(set-strategic-number sn-cap-civilian-explorers 0)
+	(set-strategic-number sn-percent-civilian-builders 15)
+	(set-strategic-number sn-percent-civilian-gatherers 85)
 )
 
+; SN sn-number-explore-groups=1
 (defrule
-        (strategic-number sn-number-explore-groups != 1)
+	(strategic-number sn-number-explore-groups != 1)
 =>
-        (set-strategic-number sn-number-explore-groups 1)
+	(set-strategic-number sn-number-explore-groups 1)
 )
 
+; Build BLDG-TRAINTROOPER - TL2+
 (defrule
 	(current-age >= tech-level-2)
-    (building-type-count-total BLDG-TRAINTROOPER == 0)
-    (can-build-with-escrow BLDG-TRAINTROOPER)
 	(current-age-time > 120) ; give it a slight delay
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-TRAINTROOPER == 0)
+	(can-build-with-escrow BLDG-TRAINTROOPER)
 =>
-    (release-escrow carbon)
-    (build BLDG-TRAINTROOPER)
+	(release-escrow carbon)
+	(build BLDG-TRAINTROOPER)
 )
 
+; Train UNIT-MOUNTED-LINE (< 1) - TL2+
 (defrule
 	(current-age >= tech-level-2)
-    (building-type-count-total BLDG-TRAINTROOPER == 1)
+	(building-type-count-total BLDG-TRAINTROOPER == 1)
 	(unit-type-count-total UNIT-MOUNTED-LINE <= 1)
+	(can-train UNIT-MOUNTED-LINE)
 =>
-    (train UNIT-MOUNTED-LINE)
+	(train UNIT-MOUNTED-LINE)
 )
 
 ; ---------------
@@ -1950,106 +2036,117 @@
 ; ---------------
 
 (defrule
-        (current-age >= tech-level-2)
+	(current-age >= tech-level-2)
 =>
-        (set-strategic-number sn-maximum-town-size TL2-townsize)
-        (set-strategic-number sn-percent-civilian-builders 15)
-        (set-strategic-number sn-percent-civilian-gatherers 85)
-        (set-strategic-number sn-minimum-boar-hunt-group-size 2)
+	(set-strategic-number sn-maximum-town-size TL2-townsize)
+	(set-strategic-number sn-percent-civilian-builders 15)
+	(set-strategic-number sn-percent-civilian-gatherers 85)
+	(set-strategic-number sn-minimum-boar-hunt-group-size 2)
 
-        (set-strategic-number sn-camp-max-distance 35)
-        (set-strategic-number sn-mill-max-distance 35)
-        (set-strategic-number sn-group-form-distance 20)
-        (disable-self)
+	(set-strategic-number sn-camp-max-distance 35)
+	(set-strategic-number sn-mill-max-distance 35)
+	(set-strategic-number sn-group-form-distance 20)
+	(disable-self)
 )
 
+; SN sn-percent-civilian-builders=50, sn-percent-civilian-gatherers=50 - TL2
 (defrule
-        (current-age == tech-level-2)
-        (current-age-time < 600)
-        (carbon-amount > 500)
+	(current-age == tech-level-2)
+	(current-age-time < 600)
+	(carbon-amount > 500)
 =>
-        (set-strategic-number sn-percent-civilian-builders 50)
-        (set-strategic-number sn-percent-civilian-gatherers 50)
-        (disable-self)
+	(set-strategic-number sn-percent-civilian-builders 50)
+	(set-strategic-number sn-percent-civilian-gatherers 50)
+	(disable-self)
 )
 
+; SN sn-percent-civilian-builders=15, sn-percent-civilian-gatherers=85 - TL2
 (defrule
-        (current-age == tech-level-2)
-        (current-age-time >= 600)
+	(current-age == tech-level-2)
+	(current-age-time >= 600)
 =>
-        (set-strategic-number sn-percent-civilian-builders 15)
-        (set-strategic-number sn-percent-civilian-gatherers 85)
-        (disable-self)
+	(set-strategic-number sn-percent-civilian-builders 15)
+	(set-strategic-number sn-percent-civilian-gatherers 85)
+	(disable-self)
 )
 
+; Build BLDG-SPACEPORT
 (defrule
-        (building-type-count-total BLDG-SPACEPORT == 0)
-        (can-build-with-escrow BLDG-SPACEPORT)
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-SPACEPORT == 0)
+	(can-build-with-escrow BLDG-SPACEPORT)
 =>
-        (release-escrow carbon)
-        (build BLDG-SPACEPORT)
+	(release-escrow carbon)
+	(build BLDG-SPACEPORT)
 )
 
+; Build BLDG-TRAINJEDI
 (defrule
-        (building-type-count-total BLDG-SPACEPORT > 0)
-        (building-type-count-total BLDG-TRAINJEDI == 0)
-        (can-build-with-escrow BLDG-TRAINJEDI)
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-SPACEPORT > 0)
+	(building-type-count-total BLDG-TRAINJEDI == 0)
+	(can-build-with-escrow BLDG-TRAINJEDI)
 =>
-        (release-escrow carbon)
-        (build BLDG-TRAINJEDI)
+	(release-escrow carbon)
+	(build BLDG-TRAINJEDI)
 )
 
+; Train UNIT-JEDI-LINE
 (defrule
 	(not (civ-selected BLACKSUN))
 	(unit-type-count-total UNIT-JEDIHOLO-LINE == 0)
 	(unit-type-count-total UNIT-JEDI-LINE == 0)
 	(can-train UNIT-JEDI-LINE)
-	=>
+=>
 	(train UNIT-JEDI-LINE)
 )
 
+; Train UNIT-JEDI-LINE
 (defrule
-	(or	
+	(or
 		(civ-selected NABOO)
 		(civ-selected REPUBLIC)
 	)
 	(unit-type-count-total UNIT-JEDI-LINE == 0)
 	(can-train UNIT-JEDI-LINE)
-	=>
+=>
 	(train UNIT-JEDI-LINE)
 )
 
+; Train UU-JEDIALT-LINE - Blacksun
 (defrule
 	(civ-selected BLACKSUN)
-	(not (or
-		(unit-type-count-total UU-JEDIALT-LINE >= 2) ; 2 spare
-		(and
-			(unit-type-count-total UU-JEDIALT-LINE == 1) ; 1 holo, one idle
-			(unit-type-count-total UNIT-JEDIHOLO-LINE == 1)
+	(not
+		(or
+			(unit-type-count-total UU-JEDIALT-LINE >= 2) ; 2 spare
+			(and
+				(unit-type-count-total UU-JEDIALT-LINE == 1) ; 1 holo, one idle
+				(unit-type-count-total UNIT-JEDIHOLO-LINE == 1)
+			)
 		)
-	)) ; if NOT that, train
+	) ; if NOT that, train
 	(can-train-with-escrow UU-JEDIALT-LINE)
-	=>
+=>
 	(release-escrow food)
 	(release-escrow nova)
 	(train UU-JEDIALT-LINE)
 )
 
+; Train UNIT-JEDI-LINE
 (defrule
 	(not (civ-selected BLACKSUN))
 	(unit-type-count-total UNIT-JEDIHOLO-LINE == 0)
 	(unit-type-count-total UNIT-JEDI-LINE == 0)
 	(can-train-with-escrow UNIT-JEDI-LINE)
 	(not (can-train UNIT-JEDI-LINE))
-	=>
+=>
 	(release-escrow food)
 	(release-escrow nova)
 	(train UNIT-JEDI-LINE)
 	(disable-self)
 )
 
+; SN sn-maximum-jedi-support-group-size=0
 (defrule
 	(true)
 =>
@@ -2062,37 +2159,39 @@
 ; ---------------
 
 (defrule
-        (current-age >= tech-level-3)
+	(current-age >= tech-level-3)
 =>
-        (set-strategic-number sn-maximum-town-size TL3-townsize)
-        (set-strategic-number sn-percent-civilian-builders 15)
+	(set-strategic-number sn-maximum-town-size TL3-townsize)
+	(set-strategic-number sn-percent-civilian-builders 15)
 
-        (set-strategic-number sn-percent-civilian-gatherers 85)
-        (set-strategic-number sn-blot-exploration-map 0)
-        (set-strategic-number sn-camp-max-distance 50)
-        (set-strategic-number sn-minimum-boar-hunt-group-size 1)
+	(set-strategic-number sn-percent-civilian-gatherers 85)
+	(set-strategic-number sn-blot-exploration-map 0)
+	(set-strategic-number sn-camp-max-distance 50)
+	(set-strategic-number sn-minimum-boar-hunt-group-size 1)
 
-        (set-strategic-number sn-mill-max-distance 50)
+	(set-strategic-number sn-mill-max-distance 50)
 
-        (disable-self)
+	(disable-self)
 )
 
+; Build BLDG-RESCTR
 (defrule
-        (building-type-count-total BLDG-RESCTR == 0)
-        (can-build-with-escrow BLDG-RESCTR)
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-RESCTR == 0)
+	(can-build-with-escrow BLDG-RESCTR)
 =>
-        (release-escrow carbon)
-        (build BLDG-RESCTR)
+	(release-escrow carbon)
+	(build BLDG-RESCTR)
 )
 
+; Build BLDG-TRAINAIR
 (defrule
-        (building-type-count-total BLDG-TRAINAIR == 0)
-        (can-build-with-escrow BLDG-TRAINAIR)
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-TRAINAIR == 0)
+	(can-build-with-escrow BLDG-TRAINAIR)
 =>
-        (release-escrow carbon)
-        (build BLDG-TRAINAIR)
+	(release-escrow carbon)
+	(build BLDG-TRAINAIR)
 )
 
 ; ---------------
@@ -2100,29 +2199,31 @@
 ; ---------------
 
 (defrule
-        (current-age == tech-level-4)
+	(current-age == tech-level-4)
 =>
-        (set-strategic-number sn-maximum-town-size TL4-townsize)
-        (set-strategic-number sn-percent-civilian-builders 15)
-        (set-strategic-number sn-percent-civilian-gatherers 85)
-        (set-strategic-number sn-camp-max-distance 100)
-        (set-strategic-number sn-mill-max-distance 50)
-        (disable-self)
+	(set-strategic-number sn-maximum-town-size TL4-townsize)
+	(set-strategic-number sn-percent-civilian-builders 15)
+	(set-strategic-number sn-percent-civilian-gatherers 85)
+	(set-strategic-number sn-camp-max-distance 100)
+	(set-strategic-number sn-mill-max-distance 50)
+	(disable-self)
 )
 
+; SN sn-maximum-town-size=TL4-townsize-big - TL4
 (defrule
-        (current-age == tech-level-4)
-		(carbon-amount > 1000)
-		(food-amount > 1000)
-		(metal-amount > 1000)
-		(nova-amount > 1000)
+	(current-age == tech-level-4)
+	(carbon-amount > 1000)
+	(food-amount > 1000)
+	(metal-amount > 1000)
+	(nova-amount > 1000)
 =>
 	(set-strategic-number sn-maximum-town-size TL4-townsize-big)
-        (disable-self)
+	(disable-self)
 )
 
 ; -----------------------------------------------------
-; *** Chapter 9: CHEATS *** 
+; *** Chapter 8: CHEATS ***
+; -----------------------------------------------------
 ; --- 9a: Moderate ---
 ; --- 9b: Hard ---
 ; --- 9c: Hardest ---
@@ -2145,6 +2246,7 @@
 #load-if-not-defined DIFFICULTY-EASY
 #load-if-not-defined DIFFICULTY-EASIEST
 
+; cc-add-resource
 (defrule
 	(game-time < 10)
 	(food-amount > 100)
@@ -2154,6 +2256,7 @@
 )
 
 #load-if-defined DIFFICULTY-MODERATE
+; cc-add-resource - TL1
 (defrule
 	(current-age == tech-level-1)
 	(food-amount < 50)
@@ -2164,6 +2267,7 @@
 )
 #end-if
 #load-if-not-defined DIFFICULTY-MODERATE
+; cc-add-resource - TL1
 (defrule
 	(current-age == tech-level-1)
 	(food-amount < 50)
@@ -2185,47 +2289,49 @@
 (defrule
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
+	(food-amount != 0) ; don't get these in scenario with 0 res
+	(carbon-amount != 0)
 	(or
 		(players-current-age any-enemy >= tech-level-2)
 		(players-current-age any-ally >= tech-level-2)
 	)
-	(food-amount != 0) ; don't get these in scenario with 0 res
-	(carbon-amount != 0)
 =>
-	(cc-add-resource carbon 100) 
+	(cc-add-resource carbon 100)
 	(cc-add-resource food 100) ; this is quite a lot, but being stuck in T1 is kinda brutal
 )
 
 
+; cc-add-resource - TL2
 (defrule
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-2)
+	(food-amount != 0) ; don't get these in scenario with 0 res
+	(carbon-amount != 0)
 	(or
 		(players-current-age any-enemy >= tech-level-3)
 		(players-current-age any-ally >= tech-level-3)
 	)
-	(food-amount != 0) ; don't get these in scenario with 0 res
-	(carbon-amount != 0)
 =>
-	(cc-add-resource carbon 100) 
+	(cc-add-resource carbon 100)
 	(cc-add-resource food 100)
 	(cc-add-resource nova 0)
 )
 
+; cc-add-resource - TL3
 (defrule
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-3)
+	(food-amount != 0) ; don't get these in scenario with 0 res
+	(carbon-amount != 0)
 	(or
 		(players-current-age any-enemy >= tech-level-4)
 		(players-current-age any-ally >= tech-level-4)
 	)
-	(food-amount != 0) ; don't get these in scenario with 0 res
-	(carbon-amount != 0)
 =>
-	(cc-add-resource carbon 100) 
+	(cc-add-resource carbon 100)
 	(cc-add-resource food 150)
 	(cc-add-resource nova 100)
-) 
+)
 
 
 #end-if
@@ -2247,6 +2353,7 @@
 	(cc-add-resource food 0)
 )
 
+; Set cheatlure=YES - TL1
 (defrule
 	(current-age == tech-level-1)
 	(game-time > 300) ; 5min mark
@@ -2255,13 +2362,6 @@
 	(disable-self)
 )
 
-; (defrule
-; 	(current-age == tech-level-1)
-; 	(game-time > 360) ; 6min mark
-; =>
-; 	(set-goal cheatlure YES)
-; 	(disable-self)
-; )
 (defrule
 	(current-age == tech-level-1)
 	(game-time > 420) ; 7min mark
@@ -2269,20 +2369,14 @@
 	(set-goal cheatlure YES)
 	(disable-self)
 )
-; (defrule
-; 	(current-age == tech-level-1)
-; 	(game-time > 480) ; 8min mark
-; =>
-; 	(set-goal cheatlure YES)
-; 	(disable-self)
-; )
 (defrule
 	(current-age == tech-level-1)
-	(game-time > 540) ; 9min mark 
+	(game-time > 540) ; 9min mark
 =>
 	(set-goal cheatlure YES)
 	(disable-self)
 )
+; Set cheatlure=YES - TL1
 (defrule
 	(current-age == tech-level-1)
 	(game-time > 600) ; 10min mark
@@ -2290,6 +2384,7 @@
 	(set-goal cheatlure YES)
 	(disable-self)
 )
+; Set cheatlure=NO
 (defrule
 	(goal cheatlure YES)
 	(strategic-number snc-lure-amount == 0)
@@ -2307,28 +2402,29 @@
 	(generate-random-number 20) ; between 1 and X
 )
 
+; Set cheatlure=SUBTRACT
 (defrule
 	(goal cheatlure YES)
 	(random-number == 1)
 	(strategic-number snc-lure-amount > 0)
 	(goal allowgarbage LOWLUREFOOD)
 =>
-	; (chat-local-to-self "WAFFLE: T1 Lure Cheat activate. Low food")
 	(cc-add-resource food 100)
 	(set-goal cheatlure SUBTRACT)
 )
 
+; Set cheatlure=SUBTRACT
 (defrule
 	(goal cheatlure YES)
 	(random-number == 1)
 	(strategic-number snc-lure-amount > 0)
 	(not (goal allowgarbage LOWLUREFOOD))
 =>
-	; (chat-local-to-self "WAFFLE: T1 Lure Cheat activate. Normal food")
 	(cc-add-resource food 200)
 	(set-goal cheatlure SUBTRACT)
 )
 
+; Set cheatlure=NO (+1 SN)
 (defrule
 	(goal cheatlure SUBTRACT)
 	(strategic-number snc-lure-amount == 4)
@@ -2336,6 +2432,7 @@
 	(set-strategic-number snc-lure-amount 3)
 	(set-goal cheatlure NO)
 )
+; Set cheatlure=NO (+1 SN)
 (defrule
 	(goal cheatlure SUBTRACT)
 	(strategic-number snc-lure-amount == 3)
@@ -2343,6 +2440,7 @@
 	(set-strategic-number snc-lure-amount 2)
 	(set-goal cheatlure NO)
 )
+; Set cheatlure=NO (+1 SN)
 (defrule
 	(goal cheatlure SUBTRACT)
 	(strategic-number snc-lure-amount == 2)
@@ -2350,6 +2448,7 @@
 	(set-strategic-number snc-lure-amount 1)
 	(set-goal cheatlure NO)
 )
+; Set cheatlure=NO (+1 SN)
 (defrule
 	(goal cheatlure SUBTRACT)
 	(strategic-number snc-lure-amount == 1)
@@ -2365,6 +2464,8 @@
 ; this basically functions as a later game chek
 (defrule
 	(current-age == tech-level-1)
+	(goal agingup NO) ; and we're not teching up
+	(food-amount < 500)
 	(or
 		(game-time > 900) ; 15min
 		(or
@@ -2372,13 +2473,10 @@
 			(players-current-age any-ally >= tech-level-2)
 		)
 	)
-	(goal agingup NO) ; and we're not teching up
-	(food-amount < 500)
 =>
-	(cc-add-resource carbon 10) 
+	(cc-add-resource carbon 10)
 	(cc-add-resource food 50)
-	; (chat-local-to-self "WAFFLE: Enemy in T2 or timer, panic res")
-) 
+)
 
 
 ; tech level 2 cheats
@@ -2387,7 +2485,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-2)
 =>
-	(cc-add-resource carbon 150) 
+	(cc-add-resource carbon 150)
 	(cc-add-resource food 100)
 	(cc-add-resource nova 0)
 )
@@ -2396,16 +2494,16 @@
 (defrule
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-2)
+	(goal agingup NO) ; and we're not teching up
 	(or
 		(players-current-age any-enemy >= tech-level-3)
 		(players-current-age any-ally >= tech-level-3)
 	)
-	(goal agingup NO) ; and we're not teching up
 =>
-	(cc-add-resource carbon 50) 
+	(cc-add-resource carbon 50)
 	(cc-add-resource food 100)
 	(cc-add-resource nova 50)
-) 
+)
 
 
 ; tech level 3 cheats
@@ -2414,28 +2512,28 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-3)
 =>
-	(cc-add-resource carbon 200) 
+	(cc-add-resource carbon 200)
 	(cc-add-resource food 100)
 	(cc-add-resource nova 100)
 	(cc-add-resource metal 0)
-) 
+)
 
 
 ; if someone is in the next tech level
 (defrule
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-3)
+	(goal agingup NO) ; and we're not teching up
 	(or
 		(players-current-age any-enemy >= tech-level-4)
 		(players-current-age any-ally >= tech-level-4)
 	)
-	(goal agingup NO) ; and we're not teching up
 =>
-	(cc-add-resource carbon 100) 
+	(cc-add-resource carbon 100)
 	(cc-add-resource food 100)
 	(cc-add-resource nova 100)
 	(cc-add-resource metal 0)
-) 
+)
 
 
 ; tech level 4 cheats
@@ -2459,46 +2557,49 @@
 
 #load-if-defined DIFFICULTY-HARDEST
 
-; Like Hard, but more! 
+; Like Hard, but more!
 
 ; first, cancel the hardcoded cheats
 
-	(defrule
-			(current-age == tech-level-1)
-	=>
-			(cc-add-resource carbon -500)
-			(cc-add-resource food -500)
-			(cc-add-resource nova -500)
-			(cc-add-resource metal -500)
-			(disable-self)
-	)
-	(defrule
-			(current-age == tech-level-2)
-	=>
-			(cc-add-resource carbon -500)
-			(cc-add-resource food -500)
-			(cc-add-resource nova -500)
-			(cc-add-resource metal -500)
-			(disable-self)
-	) 
-	(defrule
-			(current-age == tech-level-3)
-	=>
-			(cc-add-resource carbon -500)
-			(cc-add-resource food -500)
-			(cc-add-resource nova -500)
-			(cc-add-resource metal -500)
-			(disable-self)
-	) 
-	(defrule
-			(current-age == tech-level-4)
-	=>
-			(cc-add-resource carbon -500)
-			(cc-add-resource food -500)
-			(cc-add-resource nova -500)
-			(cc-add-resource metal -500)
-			(disable-self)
-	)  
+(defrule
+	(current-age == tech-level-1)
+=>
+	(cc-add-resource carbon -500)
+	(cc-add-resource food -500)
+	(cc-add-resource nova -500)
+	(cc-add-resource metal -500)
+	(disable-self)
+)
+	; cc-add-resource - TL2
+(defrule
+	(current-age == tech-level-2)
+=>
+	(cc-add-resource carbon -500)
+	(cc-add-resource food -500)
+	(cc-add-resource nova -500)
+	(cc-add-resource metal -500)
+	(disable-self)
+)
+	; cc-add-resource - TL3
+(defrule
+	(current-age == tech-level-3)
+=>
+	(cc-add-resource carbon -500)
+	(cc-add-resource food -500)
+	(cc-add-resource nova -500)
+	(cc-add-resource metal -500)
+	(disable-self)
+)
+	; cc-add-resource - TL4
+(defrule
+	(current-age == tech-level-4)
+=>
+	(cc-add-resource carbon -500)
+	(cc-add-resource food -500)
+	(cc-add-resource nova -500)
+	(cc-add-resource metal -500)
+	(disable-self)
+)
 ; Resources on timer
 
 (defrule
@@ -2509,6 +2610,7 @@
 	(cc-add-resource food 0)
 )
 
+; Set cheatlure=YES - TL1
 (defrule
 	(current-age == tech-level-1)
 	(game-time > 300) ; 5min mark
@@ -2517,13 +2619,6 @@
 	(disable-self)
 )
 
-; (defrule
-; 	(current-age == tech-level-1)
-; 	(game-time > 360) ; 6min mark
-; =>
-; 	(set-goal cheatlure YES)
-; 	(disable-self)
-; )
 (defrule
 	(current-age == tech-level-1)
 	(game-time > 420) ; 7min mark
@@ -2531,20 +2626,14 @@
 	(set-goal cheatlure YES)
 	(disable-self)
 )
-; (defrule
-; 	(current-age == tech-level-1)
-; 	(game-time > 480) ; 8min mark
-; =>
-; 	(set-goal cheatlure YES)
-; 	(disable-self)
-; )
 (defrule
 	(current-age == tech-level-1)
-	(game-time > 540) ; 9min mark 
+	(game-time > 540) ; 9min mark
 =>
 	(set-goal cheatlure YES)
 	(disable-self)
 )
+; Set cheatlure=YES - TL1
 (defrule
 	(current-age == tech-level-1)
 	(game-time > 600) ; 10min mark
@@ -2552,6 +2641,7 @@
 	(set-goal cheatlure YES)
 	(disable-self)
 )
+; Set cheatlure=NO
 (defrule
 	(goal cheatlure YES)
 	(strategic-number snc-lure-amount == 0)
@@ -2559,34 +2649,36 @@
 	(set-goal cheatlure NO)
 )
 
+; Roll random 1-20
 (defrule
 	(goal cheatlure YES)
 =>
 	(generate-random-number 20) ; between 1 and X
 )
 
+; Set cheatlure=SUBTRACT
 (defrule
 	(goal cheatlure YES)
 	(random-number == 1)
 	(strategic-number snc-lure-amount > 0)
 	(goal allowgarbage LOWLUREFOOD)
 =>
-	; (chat-local-to-self "WAFFLE: T1 Lure Cheat activate. Low food")
 	(cc-add-resource food 200)
 	(set-goal cheatlure SUBTRACT)
 )
 
+; Set cheatlure=SUBTRACT
 (defrule
 	(goal cheatlure YES)
 	(random-number == 1)
 	(strategic-number snc-lure-amount > 0)
 	(not (goal allowgarbage LOWLUREFOOD))
 =>
-	; (chat-local-to-self "WAFFLE: T1 Lure Cheat activate. Normal food")
 	(cc-add-resource food 300)
 	(set-goal cheatlure SUBTRACT)
 )
 
+; Set cheatlure=NO (+1 SN)
 (defrule
 	(goal cheatlure SUBTRACT)
 	(strategic-number snc-lure-amount == 4)
@@ -2594,6 +2686,7 @@
 	(set-strategic-number snc-lure-amount 3)
 	(set-goal cheatlure NO)
 )
+; Set cheatlure=NO (+1 SN)
 (defrule
 	(goal cheatlure SUBTRACT)
 	(strategic-number snc-lure-amount == 3)
@@ -2601,6 +2694,7 @@
 	(set-strategic-number snc-lure-amount 2)
 	(set-goal cheatlure NO)
 )
+; Set cheatlure=NO (+1 SN)
 (defrule
 	(goal cheatlure SUBTRACT)
 	(strategic-number snc-lure-amount == 2)
@@ -2608,6 +2702,7 @@
 	(set-strategic-number snc-lure-amount 1)
 	(set-goal cheatlure NO)
 )
+; Set cheatlure=NO (+1 SN)
 (defrule
 	(goal cheatlure SUBTRACT)
 	(strategic-number snc-lure-amount == 1)
@@ -2623,6 +2718,8 @@
 ; this basically functions as a later game chek
 (defrule
 	(current-age == tech-level-1)
+	(goal agingup NO) ; and we're not teching up
+	(food-amount < 500)
 	(or
 		(game-time > 900) ; 15min
 		(or
@@ -2630,13 +2727,10 @@
 			(players-current-age any-ally >= tech-level-2)
 		)
 	)
-	(goal agingup NO) ; and we're not teching up
-	(food-amount < 500)
 =>
-	(cc-add-resource carbon 10) 
+	(cc-add-resource carbon 10)
 	(cc-add-resource food 50)
-	; (chat-local-to-self "WAFFLE: Enemy in T2 or timer, panic res")
-) 
+)
 
 
 ; tech level 2 cheats
@@ -2645,7 +2739,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-2)
 =>
-	(cc-add-resource carbon 200) 
+	(cc-add-resource carbon 200)
 	(cc-add-resource food 200)
 	(cc-add-resource nova 0)
 )
@@ -2654,16 +2748,16 @@
 (defrule
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-2)
+	(goal agingup NO) ; and we're not teching up
 	(or
 		(players-current-age any-enemy >= tech-level-3)
 		(players-current-age any-ally >= tech-level-3)
 	)
-	(goal agingup NO) ; and we're not teching up
 =>
-	(cc-add-resource carbon 100) 
+	(cc-add-resource carbon 100)
 	(cc-add-resource food 100)
 	(cc-add-resource nova 100)
-) 
+)
 
 
 ; tech level 3 cheats
@@ -2672,28 +2766,28 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-3)
 =>
-	(cc-add-resource carbon 200) 
+	(cc-add-resource carbon 200)
 	(cc-add-resource food 200)
 	(cc-add-resource nova 0)
 	(cc-add-resource metal 0)
-) 
+)
 
 
 ; if someone is in the next tech level
 (defrule
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-3)
+	(goal agingup NO) ; and we're not teching up
 	(or
 		(players-current-age any-enemy >= tech-level-4)
 		(players-current-age any-ally >= tech-level-4)
 	)
-	(goal agingup NO) ; and we're not teching up
 =>
-	(cc-add-resource carbon 200) 
+	(cc-add-resource carbon 200)
 	(cc-add-resource food 200)
 	(cc-add-resource nova 200)
 	(cc-add-resource metal 0)
-) 
+)
 
 
 ; tech level 4 cheats
@@ -2735,6 +2829,7 @@
 ; shipyard carbon refund cause the AI has no idea how to power it
 ; shipyards are 160c
 #load-if-defined DIFFICULTY-HARDEST
+; Set resourcerefund=NULL
 (defrule
 	(goal resourcerefund cshipyard)
 =>
@@ -2744,6 +2839,7 @@
 #end-if
 
 #load-if-defined DIFFICULTY-HARD
+; Set resourcerefund=NULL
 (defrule
 	(goal resourcerefund cshipyard)
 =>
@@ -2752,7 +2848,8 @@
 )
 #end-if
 
-#load-if-defined DIFFICULTY-MODERATE 
+#load-if-defined DIFFICULTY-MODERATE
+; Set resourcerefund=NULL
 (defrule
 	(goal resourcerefund cshipyard)
 =>
@@ -2760,12 +2857,13 @@
 	(set-goal resourcerefund NULL)
 )
 #end-if
-; no refund on Easy or Easiest 
+; no refund on Easy or Easiest
 
 
 ; powercore refund because the AI has no idea how to use these either
 ; power cores are 200c
 #load-if-defined DIFFICULTY-HARDEST
+; Set resourcerefund=NULL
 (defrule
 	(goal resourcerefund cpowercore)
 =>
@@ -2775,6 +2873,7 @@
 #end-if
 
 #load-if-defined DIFFICULTY-HARD
+; Set resourcerefund=NULL
 (defrule
 	(goal resourcerefund cpowercore)
 =>
@@ -2783,13 +2882,15 @@
 )
 #end-if
 
-#load-if-defined DIFFICULTY-MODERATE 
+#load-if-defined DIFFICULTY-MODERATE
+; Set resourcerefund=NULL - TL1
 (defrule
 	(goal resourcerefund cpowercore)
 	(current-age == tech-level-1)
 =>
 	(set-goal resourcerefund NULL) ; do nothing
 )
+; Set resourcerefund=NULL
 (defrule
 	(goal resourcerefund cpowercore)
 =>
@@ -2800,12 +2901,13 @@
 
 
 
+; Set resourcerefund=NULL
 (defrule
 	(goal resourcerefund cpowercore)
 =>
 	(set-goal resourcerefund NULL)
 )
-; no refund on Easy or Easiest 
+; no refund on Easy or Easiest
 
 
 ; timer that propels the whole system including the above
@@ -2814,7 +2916,6 @@
 =>
 	(disable-timer t-aicheat)
 	(enable-timer t-aicheat 180) ; 180s for now, can change as need be
-	; (chat-local-to-self "WAFFLE: Timer cheat rollover. Expect free money.")
 )
 
 
@@ -2830,19 +2931,19 @@
 ; Hard and Hardest
 
 (defrule
-	(can-research aic-trade1)
 	(unit-type-count UNIT-CARGO-GROUND-LINE > 0)
+	(can-research aic-trade1)
 =>
 	(research aic-trade1)
 	(disable-self)
 )
 
-#load-if-not-defined DIFFICULTY-HARD 
+#load-if-not-defined DIFFICULTY-HARD
 ; Hardest
 
 (defrule
-	(can-research aic-trade2)
 	(unit-type-count UNIT-CARGO-GROUND-LINE > 0)
+	(can-research aic-trade2)
 =>
 	(research aic-trade2)
 	(disable-self)
@@ -2855,7 +2956,7 @@
 
 
 ; -----------------------------------------------------
-; *** Chapter 10: DOOMSDAY *** 
+; *** Chapter 9: DOOMSDAY ***
 ; -----------------------------------------------------
 ;Don't get carried away with those attack ground units...
 
@@ -2871,6 +2972,7 @@
 	(disable-self)
 )
 
+; Chat "Watch what you're doing with those Grenade Tr..."
 (defrule
 	(cc-players-unit-type-count any-ally UNIT-GRENADE-LINE > 0)
 =>
@@ -2878,6 +2980,7 @@
 	(disable-self)
 )
 
+; Chat "I'm watching that Air Cruiser of yours, Comma..."
 (defrule
 	(cc-players-unit-type-count any-ally UNIT-AIRCRUISER-LINE > 0)
 =>
@@ -2893,57 +2996,76 @@
 	(disable-self)
 )
 
+; Set wonder-attempt=101
 (defrule
+	(goal wonder-attempt 0)
 	(or
 		(unit-type-count 58 > 0)
 		(or
-		(unit-type-count 223 > 0)
-		(or
-		(unit-type-count 225 > 0)
-		(or
-		(unit-type-count 226 > 0)
-		(or
-		(unit-type-count 227 > 0)
-		(or
-		(unit-type-count 228 > 0)
-		(or
-		(unit-type-count 229 > 0)
-		(or
-		(unit-type-count 353 > 0)
-		(or
-		(unit-type-count 593 > 0)
-		(false)
-	)))))))))
-	(goal wonder-attempt 0)
+			(unit-type-count 223 > 0)
+			(or
+				(unit-type-count 225 > 0)
+				(or
+					(unit-type-count 226 > 0)
+					(or
+						(unit-type-count 227 > 0)
+						(or
+							(unit-type-count 228 > 0)
+							(or
+								(unit-type-count 229 > 0)
+								(or
+									(unit-type-count 353 > 0)
+									(or
+										(unit-type-count 593 > 0)
+										(false)
+									)
+								)
+							)
+						)
+					)
+				)
+			)
+		)
+	)
 =>
 	(set-goal wonder-attempt 101) ; dead workers
 )
+; Set wonder-attempt=0
 (defrule
 	(goal wonder-attempt 101)
 	(and
 		(unit-type-count 58 == 0)
 		(and
-		(unit-type-count 223 == 0)
-		(and
-		(unit-type-count 225 == 0)
-		(and
-		(unit-type-count 226 == 0)
-		(and
-		(unit-type-count 227 == 0)
-		(and
-		(unit-type-count 228 == 0)
-		(and
-		(unit-type-count 229 == 0)
-		(and
-		(unit-type-count 353 == 0)
-		(and
-		(unit-type-count 593 == 0)
-		(true)
-	)))))))))
+			(unit-type-count 223 == 0)
+			(and
+				(unit-type-count 225 == 0)
+				(and
+					(unit-type-count 226 == 0)
+					(and
+						(unit-type-count 227 == 0)
+						(and
+							(unit-type-count 228 == 0)
+							(and
+								(unit-type-count 229 == 0)
+								(and
+									(unit-type-count 353 == 0)
+									(and
+										(unit-type-count 593 == 0)
+										(true)
+									)
+								)
+							)
+						)
+					)
+				)
+			)
+		)
+	)
 =>
 	(set-goal wonder-attempt 0) ; no dead workers
 )
 
+; Chat "That's enough! If you're going to cheese this..."
 (defrule
 	(goal wonder-attempt 101)
 	(or
@@ -2953,7 +3075,7 @@
 				(cc-players-unit-type-count 1 UNIT-GRENADE-LINE > 0)
 				(cc-players-unit-type-count 1 SCN-SPACE-LINE > 0)
 			)
-			
+
 		)
 		(cc-players-unit-type-count 1 SIEGE-ARTILLERY-LINE > 0)
 	)
@@ -2967,6 +3089,7 @@
 	(disable-self)
 )
 
+; Chat "That's enough! If you're going to cheese this..."
 (defrule
 	(goal wonder-attempt 101)
 	(or
@@ -2976,7 +3099,7 @@
 				(cc-players-unit-type-count 2 UNIT-GRENADE-LINE > 0)
 				(cc-players-unit-type-count 2 SCN-SPACE-LINE > 0)
 			)
-			
+
 		)
 		(cc-players-unit-type-count 2 SIEGE-ARTILLERY-LINE > 0)
 	)
@@ -2990,6 +3113,7 @@
 	(disable-self)
 )
 
+; Chat "That's enough! If you're going to cheese this..."
 (defrule
 	(goal wonder-attempt 101)
 	(or
@@ -2999,7 +3123,7 @@
 				(cc-players-unit-type-count 3 UNIT-GRENADE-LINE > 0)
 				(cc-players-unit-type-count 3 SCN-SPACE-LINE > 0)
 			)
-			
+
 		)
 		(cc-players-unit-type-count 3 SIEGE-ARTILLERY-LINE > 0)
 	)
@@ -3013,6 +3137,7 @@
 	(disable-self)
 )
 
+; Chat "That's enough! If you're going to cheese this..."
 (defrule
 	(goal wonder-attempt 101)
 	(or
@@ -3022,7 +3147,7 @@
 				(cc-players-unit-type-count 4 UNIT-GRENADE-LINE > 0)
 				(cc-players-unit-type-count 4 SCN-SPACE-LINE > 0)
 			)
-			
+
 		)
 		(cc-players-unit-type-count 4 SIEGE-ARTILLERY-LINE > 0)
 	)
@@ -3036,6 +3161,7 @@
 	(disable-self)
 )
 
+; Chat "That's enough! If you're going to cheese this..."
 (defrule
 	(goal wonder-attempt 101)
 	(or
@@ -3045,7 +3171,7 @@
 				(cc-players-unit-type-count 5 UNIT-GRENADE-LINE > 0)
 				(cc-players-unit-type-count 5 SCN-SPACE-LINE > 0)
 			)
-			
+
 		)
 		(cc-players-unit-type-count 5 SIEGE-ARTILLERY-LINE > 0)
 	)
@@ -3059,6 +3185,7 @@
 	(disable-self)
 )
 
+; Chat "That's enough! If you're going to cheese this..."
 (defrule
 	(goal wonder-attempt 101)
 	(or
@@ -3068,7 +3195,7 @@
 				(cc-players-unit-type-count 6 UNIT-GRENADE-LINE > 0)
 				(cc-players-unit-type-count 6 SCN-SPACE-LINE > 0)
 			)
-			
+
 		)
 		(cc-players-unit-type-count 6 SIEGE-ARTILLERY-LINE > 0)
 	)
@@ -3082,6 +3209,7 @@
 	(disable-self)
 )
 
+; Chat "That's enough! If you're going to cheese this..."
 (defrule
 	(goal wonder-attempt 101)
 	(or
@@ -3091,7 +3219,7 @@
 				(cc-players-unit-type-count 7 UNIT-GRENADE-LINE > 0)
 				(cc-players-unit-type-count 7 SCN-SPACE-LINE > 0)
 			)
-			
+
 		)
 		(cc-players-unit-type-count 7 SIEGE-ARTILLERY-LINE > 0)
 	)
@@ -3105,6 +3233,7 @@
 	(disable-self)
 )
 
+; Chat "That's enough! If you're going to cheese this..."
 (defrule
 	(goal wonder-attempt 101)
 	(or
@@ -3114,7 +3243,7 @@
 				(cc-players-unit-type-count 8 UNIT-GRENADE-LINE > 0)
 				(cc-players-unit-type-count 8 SCN-SPACE-LINE > 0)
 			)
-			
+
 		)
 		(cc-players-unit-type-count 8 SIEGE-ARTILLERY-LINE > 0)
 	)
@@ -3141,13 +3270,14 @@
 	(disable-self)
 )
 
+; Set aready=YES
 (defrule
 	(goal get-mad DOOMSDAY)
-	(military-population > 10)
 	(or
 		(shared-goal treatytimer 0)
 		(shared-goal treatytimer 1)
 	)
+	(military-population > 10)
 =>
 	(disable-timer t-attackgroup-alt)
 	(enable-timer t-attackgroup-alt 60) ; 1min
@@ -3155,6 +3285,7 @@
 	(disable-self)
 )
 
+; Set aready=YES
 (defrule
 	(timer-triggered t-attackgroup-alt)
 	(or
@@ -3168,13 +3299,14 @@
 )
 
 
+; Set aready=YES
 (defrule
 	(goal get-mad DOOMSDAY)
-	(cc-players-building-type-count any-human BLDG-MONUMENT > 0)
 	(or
 		(shared-goal treatytimer 0)
 		(shared-goal treatytimer 1)
 	)
+	(cc-players-building-type-count any-human BLDG-MONUMENT > 0)
 =>
 	(set-goal aready YES)
 	(disable-self)
@@ -3187,59 +3319,64 @@
 (defrule
 	(goal get-mad DOOMSDAY)
 	(current-age >= tech-level-3)
-	(can-build-with-escrow BLDG-TRAINTROOPER)
-	(building-type-count-total BLDG-TRAINTROOPER < 4)
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-TRAINTROOPER < 4)
+	(can-build-with-escrow BLDG-TRAINTROOPER)
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINTROOPER)
 )
 
+; Build BLDG-TRAINMECH (< 4) - TL3+
 (defrule
 	(goal get-mad DOOMSDAY)
 	(current-age >= tech-level-3)
-	(can-build-with-escrow BLDG-TRAINMECH)
-	(building-type-count-total BLDG-TRAINMECH < 4)
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-TRAINMECH < 4)
+	(can-build-with-escrow BLDG-TRAINMECH)
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINMECH)
 )
+; Build BLDG-TRAINHEAVY (< 4) - TL3+
 (defrule
 	(goal get-mad DOOMSDAY)
 	(current-age >= tech-level-3)
-	(can-build-with-escrow BLDG-TRAINHEAVY)
-	(building-type-count-total BLDG-TRAINHEAVY < 4)
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-TRAINHEAVY < 4)
+	(can-build-with-escrow BLDG-TRAINHEAVY)
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINHEAVY)
 )
+; Build BLDG-TRAINAIR (< 4) - TL3+
 (defrule
 	(goal get-mad DOOMSDAY)
 	(current-age >= tech-level-3)
-	(can-build-with-escrow BLDG-TRAINAIR)
-	(building-type-count-total BLDG-TRAINAIR < 4)
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-TRAINAIR < 4)
+	(can-build-with-escrow BLDG-TRAINAIR)
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINAIR)
 )
+; Build BLDG-GOVTCTR (< 4) - TL3+
 (defrule
 	(goal get-mad DOOMSDAY)
 	(current-age >= tech-level-3)
-	(can-build BLDG-GOVTCTR)
-	(building-type-count-total BLDG-GOVTCTR < 4)
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-GOVTCTR < 4)
+	(can-build BLDG-GOVTCTR)
 =>
 	(build BLDG-GOVTCTR)
 )
+; Build BLDG-WARCTR (< 2) - TL3+
 (defrule
 	(goal get-mad DOOMSDAY)
 	(current-age >= tech-level-3)
-	(can-build-with-escrow BLDG-WARCTR)
-	(building-type-count-total BLDG-WARCTR < 2)
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-WARCTR < 2)
+	(can-build-with-escrow BLDG-WARCTR)
 =>
 	(release-escrow carbon)
 	(build BLDG-WARCTR)
@@ -3271,27 +3408,29 @@
 ; GENERAL TECHS
 (defrule
 	; Automated Processes
-	(can-research-with-escrow rt-automated-processes)
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-automated-processes)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-automated-processes)
 )
+; Research rt-homing-sensors
 (defrule
-    ; Homing Sensors
-	(can-research-with-escrow rt-homing-sensors)
+	; Homing Sensors
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-homing-sensors)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-homing-sensors)
 )
 
+; Research rt-tracking-computer
 (defrule
-    ; Tracking and Targeting Computers
-	(can-research-with-escrow rt-tracking-computer)
+	; Tracking and Targeting Computers
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-tracking-computer)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -3301,31 +3440,33 @@
 ; RANGE TECHS
 ; MECH
 (defrule
-    ; Elevation Tracking, Mech Range TL2
+	; Elevation Tracking, Mech Range TL2
 	(current-age >= tech-level-3)
-	(can-research-with-escrow rt-elevation-tracking)
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-elevation-tracking)
 =>
 	(release-escrow food)
 	(research rt-elevation-tracking)
 )
 
+; Research rt-external-sensor-pod - TL3+
 (defrule
-    ; External Sensor Pod, Mech Range TL3
+	; External Sensor Pod, Mech Range TL3
 	(current-age >= tech-level-3)
-	(can-research-with-escrow rt-external-sensor-pod)
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-external-sensor-pod)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-external-sensor-pod)
 )
 
+; Research rt-targetting-sensors - TL3+
 (defrule
-    ; Targeting Sensor, Mech Range TL4
+	; Targeting Sensor, Mech Range TL4
 	(current-age >= tech-level-3)
-	(can-research-with-escrow rt-targetting-sensors)
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-targetting-sensors)
 =>
 	(release-escrow food)
 	(release-escrow nova)
@@ -3334,29 +3475,31 @@
 
 ; TROOPER
 (defrule
-    ; MacroBinoculars, Trooper Range TL2
+	; MacroBinoculars, Trooper Range TL2
 	(current-age >= tech-level-2)
-	(can-research-with-escrow rt-macrobinoculars)
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-macrobinoculars)
 =>
 	(release-escrow food)
 	(research rt-macrobinoculars)
 )
 
-(defrule 
-    ; Portable Scanners, Trooper Range TL3
+; Research rt-portable-scanners - TL3+
+(defrule
+	; Portable Scanners, Trooper Range TL3
 	(current-age >= tech-level-3)
-	(can-research-with-escrow rt-portable-scanners)
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-portable-scanners)
 =>
 	(release-escrow food)
 	(research rt-portable-scanners)
 )
 
+; Research rt-integrated-rgefinder
 (defrule
-    ; Integrated Rangefinder, Trooper Range TL4
-	(can-research-with-escrow rt-integrated-rgefinder)
+	; Integrated Rangefinder, Trooper Range TL4
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-integrated-rgefinder)
 =>
 	(release-escrow food)
 	(research rt-integrated-rgefinder)
@@ -3364,20 +3507,21 @@
 
 ; OTHER
 (defrule
-    ; Anti-Air Retrofit
-	(can-research-with-escrow rt-aaretrofit)
+	; Anti-Air Retrofit
 	(current-age >= tech-level-4)
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-aaretrofit)
 =>
 	(release-escrow metal)
 	(release-escrow carbon)
 	(research rt-aaretrofit)
 )
 
+; Research rt-hvy-weapons-engineers
 (defrule
 	; Hvy Weapons Engineers
-	(can-research-with-escrow rt-hvy-weapons-engineers)
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-hvy-weapons-engineers)
 =>
 	(release-escrow food)
 	(release-escrow carbon)
@@ -3388,9 +3532,9 @@
 ; HEALTH TECHS
 ; TROOPER
 (defrule
-    ; Stimpacks
-	(can-research-with-escrow rt-stimpacks)
+	; Stimpacks
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-stimpacks)
 =>
 	(release-escrow food)
 	(release-escrow nova)
@@ -3398,19 +3542,20 @@
 )
 ; MECH
 (defrule
-    ; Technicians
-	(can-research-with-escrow rt-wookiee-mechanics)	; important tech (some of the time)
+	; Technicians
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-wookiee-mechanics)	; important tech (some of the time)
 =>
 	(release-escrow food)
 	(release-escrow metal)
 	(research rt-wookiee-mechanics)
 )
 
+; Research rt-adv-redesign
 (defrule
-    ; Advanced Redesign / Adv Redesign
-	(can-research-with-escrow rt-adv-redesign)
+	; Advanced Redesign / Adv Redesign
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-adv-redesign)
 =>
 	(release-escrow food)
 	(release-escrow nova)
@@ -3420,31 +3565,33 @@
 ; DAMAGE TECHS
 ; TROOPER
 (defrule
-    ; Primary Focusing Coils, Damage TL2
+	; Primary Focusing Coils, Damage TL2
 	(current-age >= tech-level-3)
 	(goal get-mad DOOMSDAY)
-	(can-research-with-escrow rt-primary-focus-coils)
 	(research-completed rt-external-sensor-pod)
+	(can-research-with-escrow rt-primary-focus-coils)
 =>
 	(release-escrow food)
 	(research rt-primary-focus-coils)
 )
 
+; Research rt-cooling-sleeves - TL3+
 (defrule
-    ; Cooling Sleeves, Damage TL3
+	; Cooling Sleeves, Damage TL3
 	(current-age >= tech-level-3)
-	(can-research-with-escrow rt-cooling-sleeves)
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-cooling-sleeves)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-cooling-sleeves)
 )
 
+; Research rt-adv-power-pack
 (defrule
-    ; Advanced Power Pack, Damage TL4
-	(can-research-with-escrow rt-adv-power-pack)
+	; Advanced Power Pack, Damage TL4
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-adv-power-pack)
 =>
 	(release-escrow food)
 	(release-escrow nova)
@@ -3454,27 +3601,29 @@
 ; MISC
 
 (defrule
-    ; Droid Assistants
-	(can-research-with-escrow rt-assembly-droids)
+	; Droid Assistants
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-assembly-droids)
 =>
 	(release-escrow food)
 	(release-escrow carbon)
 	(research rt-assembly-droids)
 )
+; Research rt-drafted-labor
 (defrule
 	; Efficient Manufacturing
-	(can-research-with-escrow rt-drafted-labor) 
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-drafted-labor)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-drafted-labor)
 )
+; Research rt-explosive-yields-inc
 (defrule
-    ; Explosive Yields Increased
-	(can-research-with-escrow rt-explosive-yields-inc)
+	; Explosive Yields Increased
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-explosive-yields-inc)
 =>
 	(release-escrow food)
 	(release-escrow nova)
@@ -3484,59 +3633,64 @@
 ; UTs
 
 (defrule
-    ; CF Droid Upgrades
+	; CF Droid Upgrades
 	(goal get-mad DOOMSDAY)
-    (can-research-with-escrow rt-droidupg)
+	(can-research-with-escrow rt-droidupg)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
-    (research rt-droidupg)
+	(research rt-droidupg)
 )
 
+; Research rt-black-market-components
 (defrule
-    ; ZC Black Market Components
-	(can-research-with-escrow rt-black-market-components)
+	; ZC Black Market Components
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-black-market-components)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
 	(research rt-black-market-components)
 )
 
+; Research rt-potent-plasma
 (defrule
-    ; GN Potent Plasma
-	(can-research-with-escrow rt-potent-plasma)
+	; GN Potent Plasma
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-potent-plasma)
 =>
 	(release-escrow metal)
 	(release-escrow carbon)
 	(research rt-potent-plasma)
 )
 
+; Research rt-tougher-armor
 (defrule
-    ; RA Tougher Armor
-    (can-research-with-escrow rt-tougher-armor)
+	; RA Tougher Armor
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-tougher-armor)
 =>
 	(release-escrow food)
 	(release-escrow nova)
-    (research rt-tougher-armor)
+	(research rt-tougher-armor)
 )
 
+; Research rt-salvcomponents
 (defrule
-    ; RS Salvaged Components
-	(can-research-with-escrow rt-salvcomponents)
+	; RS Salvaged Components
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-salvcomponents)
 =>
 	(release-escrow nova)
 	(release-escrow carbon)
 	(research rt-salvcomponents)
 )
 
+; Research rt-advparticlecannon
 (defrule
-    ; IR Advanced Particle Cannons
-	(can-research-with-escrow rt-advparticlecannon)
+	; IR Advanced Particle Cannons
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-advparticlecannon)
 =>
 	(release-escrow food)
 	(release-escrow nova)
@@ -3544,150 +3698,165 @@
 	(research rt-advparticlecannon)
 )
 
+; Research rt-veterancy
 (defrule
-    ; NR Veterancy
-	(can-research-with-escrow rt-veterancy)
+	; NR Veterancy
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-veterancy)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-veterancy)
 )
 
+; Research rt-farseein-binoculars
 (defrule
-    ; GN Binoculars
-	(can-research-with-escrow rt-farseein-binoculars)
+	; GN Binoculars
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-farseein-binoculars)
 =>
 	(release-escrow food)
 	(research rt-farseein-binoculars)
 )
 
+; Research rt-magdetenforcers
 (defrule
-    ; BS Enforcers
-    (can-research-with-escrow rt-magdetenforcers)
+	; BS Enforcers
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-magdetenforcers)
 =>
 	(release-escrow food)
 	(release-escrow nova)
-    (research rt-magdetenforcers)
+	(research rt-magdetenforcers)
 )
 
+; Research rt-indoctrination
 (defrule
-    ; FO Indoctrination
-	(can-research-with-escrow rt-indoctrination)
+	; FO Indoctrination
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-indoctrination)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-indoctrination)
 )
 
+; Research rt-conflagrine
 (defrule
-    ; FO Conflagrine-14
-	(can-research-with-escrow rt-conflagrine) 
+	; FO Conflagrine-14
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-conflagrine)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-conflagrine)
 )
 
+; Research rt-disruptors
 (defrule
 	; BS Disruptors
-	(can-research-with-escrow rt-disruptors)
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-disruptors)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-disruptors)
 )
 
+; Research rt-goonga-armor
 (defrule
-    ; GN Creature Armor
-    (can-research-with-escrow rt-goonga-armor)
+	; GN Creature Armor
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-goonga-armor)
 =>
 	(release-escrow food)
 	(release-escrow carbon)
-    (research rt-goonga-armor)
+	(research rt-goonga-armor)
 )
 
+; Research rt-wookiee-ingenuity
 (defrule
-    ; WK Wookiee Ingenuity
-	(can-research-with-escrow rt-wookiee-ingenuity)
+	; WK Wookiee Ingenuity
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-wookiee-ingenuity)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-wookiee-ingenuity)
 )
 
+; Research rt-phased-pulse
 (defrule
-    ; ZC Phased Pulse Cannons
-    (can-research-with-escrow rt-phased-pulse)
+	; ZC Phased Pulse Cannons
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-phased-pulse)
 =>
 	(release-escrow food)
 	(release-escrow nova)
-    (research rt-phased-pulse)
+	(research rt-phased-pulse)
 )
 
+; Research rt-forest-vision - TL4+
 (defrule
-    ; WK Forest Vision
-	(can-research-with-escrow rt-forest-vision)
+	; WK Forest Vision
 	(current-age >= tech-level-4)
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-forest-vision)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-forest-vision)
 )
 
+; Research rt-geoengnr - TL4+
 (defrule
-    ; GO Geonosian Engineers
-	(can-research-with-escrow rt-geoengnr)
+	; GO Geonosian Engineers
 	(current-age >= tech-level-4)
 	(goal get-mad DOOMSDAY)
-	=>
+	(can-research-with-escrow rt-geoengnr)
+=>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-geoengnr)
 )
 
+; Research rt-hailfire-missiles - TL4+
 (defrule
-    ; GO Hailfire Rocket Pods
-	(can-research-with-escrow rt-hailfire-missiles)
+	; GO Hailfire Rocket Pods
 	(current-age >= tech-level-4)
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-hailfire-missiles)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
 	(research rt-hailfire-missiles)
 )
 
+; Research rt-taxation
 (defrule
-    ; RN Taxation
-	(can-research-with-escrow rt-taxation)
+	; RN Taxation
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-taxation)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-taxation)
 )
+; Research rt-fast-growth-chambers
 (defrule
-    ;GN Faster Growth Chambers
-	(can-research-with-escrow rt-fast-growth-chambers)
+	;GN Faster Growth Chambers
 	(goal get-mad DOOMSDAY)
-	=>
+	(can-research-with-escrow rt-fast-growth-chambers)
+=>
 	(release-escrow food)
 	(release-escrow carbon)
 	(research rt-fast-growth-chambers)
 )
-(defrule        
+; Research rt-self-regeneration
+(defrule
 	; WK Self Regeneration
-	(can-research-with-escrow rt-self-regeneration) 
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow rt-self-regeneration)
 =>
 	(release-escrow food)
 	(release-escrow carbon)
@@ -3712,61 +3881,66 @@
 
 (defrule
 	(current-age >= tech-level-2)
-	(can-research-with-escrow ut-laser-2) ; trooper
-	(unit-type-count-total UNIT-LASER-LINE > 0)
 	(goal get-mad DOOMSDAY)
+	(unit-type-count-total UNIT-LASER-LINE > 0)
+	(can-research-with-escrow ut-laser-2) ; trooper
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research ut-laser-2)
 )
 
+; Research ut-laser-3 - TL3+
 (defrule
 	(current-age >= tech-level-3)
-	(can-research-with-escrow ut-laser-3) ; hvy trooper
-	(unit-type-count-total UNIT-LASER-LINE > 0)
 	(goal get-mad DOOMSDAY)
+	(unit-type-count-total UNIT-LASER-LINE > 0)
+	(can-research-with-escrow ut-laser-3) ; hvy trooper
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research ut-laser-3)
 )
 
+; Research ut-laser-4
 (defrule
-	(can-research-with-escrow ut-laser-4) ; repeater trooper
-	(unit-type-count-total UNIT-LASER-LINE > 0)
 	(goal get-mad DOOMSDAY)
+	(unit-type-count-total UNIT-LASER-LINE > 0)
+	(can-research-with-escrow ut-laser-4) ; repeater trooper
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research ut-laser-4)
 )
 
+; Research ut-mounted-2 - TL2+
 (defrule
 	(current-age >= tech-level-2)
-	(can-research-with-escrow ut-mounted-2) ; hvy mounted
-	(unit-type-count-total UNIT-MOUNTED-LINE > 0)
 	(goal get-mad DOOMSDAY)
+	(unit-type-count-total UNIT-MOUNTED-LINE > 0)
+	(can-research-with-escrow ut-mounted-2) ; hvy mounted
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research ut-mounted-2)
 )
 
+; Research ut-mounted-3
 (defrule
-	(can-research-with-escrow ut-mounted-3) ; adv mounted
-	(unit-type-count-total UNIT-MOUNTED-LINE > 0)
 	(goal get-mad DOOMSDAY)
+	(unit-type-count-total UNIT-MOUNTED-LINE > 0)
+	(can-research-with-escrow ut-mounted-3) ; adv mounted
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research ut-mounted-3)
 )
 
+; Research ut-missile-troop-2 - TL3+
 (defrule
 	(current-age >= tech-level-3)
-	(can-research ut-missile-troop-2) ; hvy aa trooper
 	(goal get-mad DOOMSDAY)
+	(can-research ut-missile-troop-2) ; hvy aa trooper
 =>
 	(research ut-missile-troop-2)
 )
@@ -3774,19 +3948,20 @@
 ; 10e-ii: Airbase
 
 (defrule
-	(can-research-with-escrow ut-fighter-2) ; fast fighter
-	(unit-type-count-total UNIT-FIGHTER-LINE > 0)
 	(goal get-mad DOOMSDAY)
+	(unit-type-count-total UNIT-FIGHTER-LINE > 0)
+	(can-research-with-escrow ut-fighter-2) ; fast fighter
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
 	(research ut-fighter-2)
 )
 
+; Research ut-fighter-3
 (defrule
-	(can-research-with-escrow ut-fighter-3) ; adv fighter
-	(unit-type-count-total UNIT-FIGHTER-LINE > 0)
 	(goal get-mad DOOMSDAY)
+	(unit-type-count-total UNIT-FIGHTER-LINE > 0)
+	(can-research-with-escrow ut-fighter-3) ; adv fighter
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -3794,52 +3969,56 @@
 )
 
 
+; Research ut-bomber-2
 (defrule
-	(can-research-with-escrow ut-bomber-2) ; enh bomber
-	(unit-type-count-total UNIT-BOMBER-LINE > 0)
 	(goal get-mad DOOMSDAY)
+	(unit-type-count-total UNIT-BOMBER-LINE > 0)
+	(can-research-with-escrow ut-bomber-2) ; enh bomber
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
 	(research ut-bomber-2)
 )
 
-(defrule        
-	(can-research-with-escrow ut-bomber-2) ; adv bomber
-	(unit-type-count-total UNIT-BOMBER-LINE > 0)
+; Research ut-bomber-3
+(defrule
 	(goal get-mad DOOMSDAY)
+	(unit-type-count-total UNIT-BOMBER-LINE > 0)
+	(can-research-with-escrow ut-bomber-3) ; adv bomber
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
-	(research ut-bomber-2)
+	(research ut-bomber-3)
 )
 
 ; 10e-iii: Mech Factory
 
-(defrule        
-	(can-research-with-escrow ut-single-mech-2) ; hvy strike
-	(unit-type-count-total UNIT-MECH1-LINE > 0)
+(defrule
 	(goal get-mad DOOMSDAY)
+	(unit-type-count-total UNIT-MECH1-LINE > 0)
+	(can-research-with-escrow ut-single-mech-2) ; hvy strike
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
 	(research ut-single-mech-2)
 )
 
-(defrule        
-	(can-research-with-escrow ut-dual-mech-2) ; hvy md
-	(unit-type-count-total UNIT-MECH2-LINE > 0)
+; Research ut-dual-mech-2
+(defrule
 	(goal get-mad DOOMSDAY)
+	(unit-type-count-total UNIT-MECH2-LINE > 0)
+	(can-research-with-escrow ut-dual-mech-2) ; hvy md
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
 	(research ut-dual-mech-2)
 )
 
-(defrule        
-	(can-research-with-escrow ut-multi-mech-2) ; hvy assault
-	(unit-type-count-total UNIT-MECH3-LINE > 0)
+; Research ut-multi-mech-2
+(defrule
 	(goal get-mad DOOMSDAY)
+	(unit-type-count-total UNIT-MECH3-LINE > 0)
+	(can-research-with-escrow ut-multi-mech-2) ; hvy assault
 =>
 	(release-escrow food)
 	(release-escrow nova)
@@ -3849,31 +4028,33 @@
 ; 10e-iv: Hvy Weapons Factory
 
 (defrule
-	(can-research-with-escrow ut-artillery-2) ; hvy arty
 	(current-age >= tech-level-4)
-	(unit-type-count-total SIEGE-ARTILLERY-LINE > 0)
 	(goal get-mad DOOMSDAY)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE > 0)
+	(can-research-with-escrow ut-artillery-2) ; hvy arty
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
 	(research ut-artillery-2)
 )
 
+; Research ut-ram-2 - TL4+
 (defrule
-	(can-research-with-escrow ut-ram-2) ; hvy pummel
 	(current-age >= tech-level-4)
-	(unit-type-count-total SIEGE-RAM-LINE > 0)
 	(goal get-mad DOOMSDAY)
+	(unit-type-count-total SIEGE-RAM-LINE > 0)
+	(can-research-with-escrow ut-ram-2) ; hvy pummel
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
 	(research ut-ram-2)
 )
 
+; Research ut-missile-launcher-2 - TL4+
 (defrule
-	(can-research-with-escrow ut-missile-launcher-2) ; hvy aa
 	(current-age >= tech-level-4)
 	(goal get-mad DOOMSDAY)
+	(can-research-with-escrow ut-missile-launcher-2) ; hvy aa
 =>
 	(release-escrow food)
 	(release-escrow nova)
@@ -3889,17 +4070,18 @@
 
 (defrule
 	(goal get-mad DOOMSDAY)
-	(unit-type-count-total UNIT-MISSILE-LINE  < TL4-aa-trooper-arm-air-alert-low-p1)
-	(can-train UNIT-MISSILE-LINE)
 	(or
 		(goal combat-arm TROOP)
 		(goal combat-arm TROOP/HW)
 	)
 	(not (goal support-aircraft YES))
+	(unit-type-count-total UNIT-MISSILE-LINE < TL4-aa-trooper-arm-air-alert-low-p1)
+	(can-train UNIT-MISSILE-LINE)
 =>
 	(train UNIT-MISSILE-LINE)
 )
 
+; Train UNIT-LASER-LINE (< TL4-trooper-arm)
 (defrule
 	(goal get-mad DOOMSDAY)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm)
@@ -3908,6 +4090,7 @@
 	(train UNIT-LASER-LINE)
 )
 
+; Train UNIT-MOUNTED-LINE (< TL3-mounted-core)
 (defrule
 	(goal get-mad DOOMSDAY)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL3-mounted-core)
@@ -3916,6 +4099,7 @@
 	(train UNIT-MOUNTED-LINE)
 )
 
+; Train UNIT-GRENADE-LINE (< TL4-grenade-arm)
 (defrule
 	(goal get-mad DOOMSDAY)
 	(unit-type-count-total UNIT-GRENADE-LINE < TL4-grenade-arm)
@@ -3933,6 +4117,7 @@
 =>
 	(train UNIT-MECH3-LINE)
 )
+; Train UNIT-MECH2-LINE (< TL4-mech2-arm)
 (defrule
 	(goal get-mad DOOMSDAY)
 	(unit-type-count-total UNIT-MECH2-LINE < TL4-mech2-arm)
@@ -3940,6 +4125,7 @@
 =>
 	(train UNIT-MECH2-LINE)
 )
+; Train UNIT-MECH1-LINE (< TL4-mech1-arm)
 (defrule
 	(goal get-mad DOOMSDAY)
 	(unit-type-count-total UNIT-MECH1-LINE < TL4-mech1-arm)
@@ -3952,13 +4138,14 @@
 
 (defrule
 	(goal get-mad DOOMSDAY)
+	(not (goal support-aircraft YES))
 	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-low-p1)
 	(can-train SIEGE-MISSILE-LINE)
-	(not (goal support-aircraft YES))
 =>
 	(train SIEGE-MISSILE-LINE)
 )
 
+; Train SIEGE-RAM-LINE (< TL4-ram-arm)
 (defrule
 	(goal get-mad DOOMSDAY)
 	(unit-type-count-total SIEGE-RAM-LINE < TL4-ram-arm)
@@ -3967,6 +4154,7 @@
 	(train SIEGE-RAM-LINE)
 )
 
+; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm)
 (defrule
 	(goal get-mad DOOMSDAY)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm)
@@ -3986,12 +4174,14 @@
 	(disable-self)
 )
 
+; Set airtotrain=ADVANCE
 (defrule
 	(goal airtotrain FIGHTER) 										; if we should be training a fighter
 	(unit-type-count-total UNIT-FIGHTER-LINE >= TL4-fighter-arm) 	; but if they're at cap
 =>
 	(set-goal airtotrain ADVANCE)									; then skip and move onto next unit type
 )
+; Set airtotrain=ADVANCE
 (defrule
 	(goal airtotrain BOMBER)
 	(unit-type-count UNIT-BOMBER-LINE >= TL4-bomber-arm)
@@ -3999,6 +4189,7 @@
 	(set-goal airtotrain ADVANCE)
 )
 
+; Set airtotrain=ADVANCE
 (defrule
 	(goal airtotrain INTERCEPTOR)
 	(unit-type-count UNIT-INTERCEPTOR-LINE >= TL4-interceptor-arm)
@@ -4006,6 +4197,7 @@
 	(set-goal airtotrain ADVANCE)
 )
 
+; Set airtotrain=ADVANCE
 (defrule
 	(goal airtotrain ATTACKER)
 	(unit-type-count UNIT-ATTACKER-LINE >= TL4-attacker-arm)
@@ -4013,6 +4205,7 @@
 	(set-goal airtotrain ADVANCE)
 )
 
+; Train UNIT-FIGHTER-LINE
 (defrule
 	(goal airtotrain FIGHTER)
 	(can-train UNIT-FIGHTER-LINE)
@@ -4021,6 +4214,7 @@
 	(set-goal airtotrain ADVANCE)
 )
 
+; Train UNIT-BOMBER-LINE
 (defrule
 	(goal airtotrain BOMBER)
 	(can-train UNIT-BOMBER-LINE)
@@ -4029,6 +4223,7 @@
 	(set-goal airtotrain ADVANCE)
 )
 
+; Train UNIT-ATTACKER-LINE
 (defrule
 	(goal airtotrain ATTACKER)
 	(can-train UNIT-ATTACKER-LINE)
@@ -4037,6 +4232,7 @@
 	(set-goal airtotrain ADVANCE)
 )
 
+; Train UNIT-INTERCEPTOR-LINE
 (defrule
 	(goal airtotrain INTERCEPTOR)
 	(can-train UNIT-INTERCEPTOR-LINE)
@@ -4055,6 +4251,7 @@
 	(set-goal airtotrain FIGHTER)
 )
 
+; Set airtotraininternal=3, airtotrain=INTERCEPTOR
 (defrule
 	(goal airtotrain ADVANCE)
 	(goal airtotraininternal 2)
@@ -4063,6 +4260,7 @@
 	(set-goal airtotrain INTERCEPTOR)
 )
 
+; Set airtotraininternal=4, airtotrain=INTERCEPTOR
 (defrule
 	(goal airtotrain ADVANCE)
 	(goal airtotraininternal 3)
@@ -4071,6 +4269,7 @@
 	(set-goal airtotrain INTERCEPTOR)
 )
 
+; Set airtotraininternal=5, airtotrain=ATTACKER
 (defrule
 	(goal airtotrain ADVANCE)
 	(goal airtotraininternal 4)
@@ -4079,6 +4278,7 @@
 	(set-goal airtotrain ATTACKER)
 )
 
+; Set airtotraininternal=6, airtotrain=BOMBER
 (defrule
 	(goal airtotrain ADVANCE)
 	(goal airtotraininternal 5)
@@ -4087,6 +4287,7 @@
 	(set-goal airtotrain BOMBER)
 )
 
+; Set airtotraininternal=1, airtotrain=FIGHTER
 (defrule
 	(goal airtotrain ADVANCE)
 	(goal airtotraininternal 6)
@@ -4098,52 +4299,43 @@
 ; 10d-v: Fort
 
 (defrule
+	(goal get-mad DOOMSDAY)
 	(unit-type-count-total UNIT-AIR-CRUISER < TL4-air-cruiser-arm)
 	(can-train-with-escrow UNIT-AIR-CRUISER)
-	(goal get-mad DOOMSDAY)
-	=>
+=>
 	(release-escrow food)
 	(release-escrow nova)
 	(train UNIT-AIR-CRUISER)
 )
 
+; Train SIEGE-CANNON-LINE (< TL4-cannon-arm)
 (defrule
+	(goal get-mad DOOMSDAY)
 	(unit-type-count-total SIEGE-CANNON-LINE < TL4-cannon-arm)
 	(can-train SIEGE-CANNON-LINE)
-	(goal get-mad DOOMSDAY)
 =>
 	(train SIEGE-CANNON-LINE)
 )
 
+; Train SIEGE-CANNON-LINE (< 2)
 (defrule
+	(goal get-mad DOOMSDAY)
 	(unit-type-count-total SIEGE-CANNON-LINE < 2)
 	(can-train-with-escrow SIEGE-CANNON-LINE)
 	(not (can-train SIEGE-CANNON-LINE))
-	(goal get-mad DOOMSDAY)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
 	(train SIEGE-CANNON-LINE)
 )
 
+; Train my-unique-unit-line (< TL4-unique-unit-arm)
 (defrule
+	(goal get-mad DOOMSDAY)
 	(unit-type-count-total my-unique-unit-line < TL4-unique-unit-arm)
 	(can-train my-unique-unit-line)
-	(goal get-mad DOOMSDAY)
 =>
 	(train my-unique-unit-line)
 )
 
 ; 10d-vi: Shipyard
-
-; random junk-unit shipyard training removed
-; (defrule
-; (current-age >= tech-level-3)
-;         (nova-amount >= 3000)
-; 		(metal-amount >= 3000)
-; 		(food-amount <= 3000)
-; 		(not (can-research rt-galactic-trade-comm))
-; 		(can-buy-commodity food)
-; =>
-; 		(buy-commodity food)
-; )

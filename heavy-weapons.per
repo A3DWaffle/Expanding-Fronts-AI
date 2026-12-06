@@ -4,7 +4,7 @@
 ;   Builds Heavy Weapons Factories, researches siege upgrades, and trains siege packages.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 0: SETUP
@@ -25,14 +25,30 @@
 ; Town-clearing Pummels can request one factory outside the ordinary lineup.
 (defrule
 	(current-age >= tech-level-3)
-	(enemy-buildings-in-town)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
 	(building-type-count-total BLDG-TRAINHEAVY < 1)
 	(building-type-count BLDG-POWERCORE > 0)
-	(not (goal buildpause YES))
+	(enemy-buildings-in-town)
 	(not (too-many-unpowered-buildings))
-	(goal raid-build-open YES)
 	(can-build BLDG-TRAINHEAVY)
 =>
+	(build BLDG-TRAINHEAVY)
+)
+
+; Air Cruiser alert: every lineup needs a factory for AA Mobiles.
+(defrule
+	(goal air-cruiser-alert YES)
+	(current-age >= tech-level-3)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
+	(building-type-count-total BLDG-TRAINHEAVY < 1)
+	(building-type-count BLDG-POWERCORE > 0)
+	(not (too-many-unpowered-buildings))
+	(can-build-with-escrow BLDG-TRAINHEAVY)
+=>
+	(release-escrow carbon)
+	(release-escrow nova)
 	(build BLDG-TRAINHEAVY)
 )
 
@@ -40,158 +56,203 @@
 (defrule
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
-	(can-build BLDG-TRAINHEAVY)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
 	(building-type-count-total BLDG-TRAINHEAVY < 1)
 	(building-type-count BLDG-POWERCORE > 0)
-	(not (goal buildpause YES))
+	(can-build BLDG-TRAINHEAVY)
 	(not (too-many-unpowered-buildings))
-	(goal raid-build-open YES)
 =>
 	(build BLDG-TRAINHEAVY)
 )
 
+; Build BLDG-TRAINHEAVY (< 3) - TL3
 (defrule
-	(can-build-with-escrow BLDG-TRAINHEAVY)
-	(current-age >= tech-level-3)
+	(current-age == tech-level-3)
 	(goal combat-arm TROOP/HW)
-	(building-type-count-total BLDG-SPACEPORT >= 1)
-	(building-type-count-total BLDG-TRAINHEAVY < 1)
-	(building-type-count-total BLDG-POWERCORE > 0)
 	(metal-amount > 25)
 	(not (goal tryingtobuild HVYWEAP))
 	(not (goal buildpause YES))
-	(not (too-many-unpowered-buildings))
 	(goal raid-build-open YES)
+	(building-type-count-total BLDG-SPACEPORT >= 1)
+	(building-type-count-total BLDG-TRAINHEAVY < 3)
+	(building-type-count-total BLDG-POWERCORE > 0)
+	(can-build-with-escrow BLDG-TRAINHEAVY)
+	(not (too-many-unpowered-buildings))
 =>
 	(build BLDG-TRAINHEAVY)
-	;(set-goal tryingtobuild HVYWEAP)
+;(set-goal tryingtobuild HVYWEAP)
 )
 
-; RAID: split oversized prerequisite list
+; Build BLDG-TRAINHEAVY (< 4) - TL4
+(defrule
+	(current-age == tech-level-4)
+	(goal combat-arm TROOP/HW)
+	(metal-amount > 25)
+	(not (goal tryingtobuild HVYWEAP))
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
+	(building-type-count-total BLDG-SPACEPORT >= 1)
+	(building-type-count-total BLDG-TRAINHEAVY < 4)
+	(building-type-count-total BLDG-POWERCORE > 0)
+	(can-build-with-escrow BLDG-TRAINHEAVY)
+	(not (too-many-unpowered-buildings))
+=>
+	(build BLDG-TRAINHEAVY)
+;(set-goal tryingtobuild HVYWEAP)
+)
+
+; rule-gate block: Build BLDG-TRAINHEAVY (< 3 at TL3, < 4 at TL4; 2 outside the HW lineups)
 (defrule
 	(true)
 =>
-	(set-goal raid-rule-check YES)
+	(set-goal rule-gate YES)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (can-build-with-escrow BLDG-TRAINHEAVY))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (current-age >= tech-level-3))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
-	(not (or (goal support-artillery YES) (goal support-sam YES)))
+	(goal rule-gate YES)
+	(not
+		(or
+			(goal support-artillery YES)
+			(goal support-sam YES)
+		)
+	)
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (building-type-count-total BLDG-MAIN > 2))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (building-type-count-total BLDG-SPACEPORT >= 1))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
-	(not (building-type-count-total BLDG-TRAINHEAVY < 1))
+	(goal rule-gate YES)
+	(not (building-type-count-total BLDG-TRAINHEAVY < 4))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
+	(current-age == tech-level-3)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
+=>
+	(set-goal rule-gate NO)
+)
+
+; Only Strike/HW, Troop/HW and Mechball need more than 2 (2026-12-05)
+(defrule
+	(goal rule-gate YES)
+	(not (goal combat-arm TROOP/HW))
+	(not (goal combat-arm STRIKE/HW))
+	(not (goal combat-arm MECHBALL))
+	(building-type-count-total BLDG-TRAINHEAVY >= 2)
+=>
+	(set-goal rule-gate NO)
+)
+
+(defrule
+	(goal rule-gate YES)
 	(not (building-type-count-total BLDG-POWERCORE > 0))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (metal-amount > 25))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (not (goal tryingtobuild HVYWEAP)))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (not (goal buildpause YES)))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (not (too-many-unpowered-buildings)))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(not (goal raid-build-open YES))
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 =>
 	(build BLDG-TRAINHEAVY)
 )
 
 
 
+; Set tryingtobuild=HVYWEAP - TL4+
 (defrule
-	(can-build-with-escrow BLDG-TRAINHEAVY)
 	(current-age >= tech-level-4)
 	(goal support-artillery YES)
-	(building-type-count-total BLDG-MAIN > 2)
-	(building-type-count-total BLDG-TRAINHEAVY < 4)
-	(building-type-count-total BLDG-POWERCORE > 0)
 	(metal-amount > 25)
 	(not (goal tryingtobuild HVYWEAP))
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-MAIN > 2)
+	(building-type-count-total BLDG-TRAINHEAVY < 4)
+	(building-type-count-total BLDG-POWERCORE > 0)
+	(can-build-with-escrow BLDG-TRAINHEAVY)
 	(not (too-many-unpowered-buildings))
 =>
 	(set-goal tryingtobuild HVYWEAP)
 )
 
+; Set tryingtobuild=HVYWEAP - TL4+
 (defrule
-	(can-build-with-escrow BLDG-TRAINHEAVY)
 	(current-age >= tech-level-4)
-	(building-type-count-total BLDG-MAIN > 2)
 	(not (goal enemyairsighted AIR-ALERT-LOW))
 	(goal support-sam YES)
-	(building-type-count-total BLDG-TRAINHEAVY < 2)
-	(building-type-count-total BLDG-POWERCORE > 0)
 	(metal-amount > 25)
 	(not (goal tryingtobuild HVYWEAP))
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-MAIN > 2)
+	(building-type-count-total BLDG-TRAINHEAVY < 2)
+	(building-type-count-total BLDG-POWERCORE > 0)
+	(can-build-with-escrow BLDG-TRAINHEAVY)
 	(not (too-many-unpowered-buildings))
 =>
 	(set-goal tryingtobuild HVYWEAP)
@@ -202,10 +263,10 @@
 
 ; --- Heavy Artillery ---
 (defrule
-	(can-research-with-escrow ut-artillery-2)
 	(current-age >= tech-level-4)
 	(goal support-artillery YES)
-	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p1)
+	(unit-type-count SIEGE-ARTILLERY-LINE >= 1)
+	(can-research-with-escrow ut-artillery-2)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -215,44 +276,59 @@
 ; --- Heavy Pummel: upgrade only a town-clearing package already in use. ---
 (defrule
 	(current-age >= tech-level-4)
-	(enemy-buildings-in-town)
 	(unit-type-count SIEGE-RAM-LINE >= 1)
+	(enemy-buildings-in-town)
 	(can-research ut-ram-2)
 =>
 	(research ut-ram-2)
 )
 
+; --- Air Cruiser alert: AA Mobiles for every lineup (tester 2026-12-03) ---
+; No support-sam or army-size gate: one Air Cruiser gets the TL4 danger package.
+(defrule
+	(goal air-cruiser-alert YES)
+	(current-age >= tech-level-3)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-danger-p3)
+	(can-train SIEGE-MISSILE-LINE)
+=>
+	(release-escrow carbon)
+	(release-escrow nova)
+	(release-escrow metal)
+	(train SIEGE-MISSILE-LINE)
+)
+
 ; --- Heavy AA Mobile ---
 (defrule
-	(can-research-with-escrow ut-missile-launcher-2)
 	(current-age >= tech-level-4)
 	(goal support-sam YES)
 	(not (goal enemyairsighted AIR-ALERT-NONE))
 	(unit-type-count-total SIEGE-MISSILE-LINE >= TL4-aa-mobile-detect-air-alert-low-p1)
+	(can-research-with-escrow ut-missile-launcher-2)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research ut-missile-launcher-2)
 )
 
+; Research rt-aaretrofit - TL4+
 (defrule
-    ; Anti-Air Retrofit
-	(can-research-with-escrow rt-aaretrofit)
+	; Anti-Air Retrofit
 	(current-age >= tech-level-4)
 	(goal support-sam YES)
 	(not (goal enemyairsighted AIR-ALERT-NONE))
 	(research-completed ut-missile-launcher-2)
+	(can-research-with-escrow rt-aaretrofit)
 =>
 	(release-escrow metal)
 	(release-escrow carbon)
 	(research rt-aaretrofit)
 )
 
+; Research rt-strengthened-frames - TL4+
 (defrule
 	; Strengthened Frame
-	(can-research-with-escrow rt-strengthened-frames)
 	(current-age >= tech-level-4)
-	(or 
+	(or
 		(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p1)
 		(unit-type-count-total SIEGE-MISSILE-LINE >= TL4-aa-mobile-detect-air-alert-low-p1)
 	)
@@ -260,20 +336,22 @@
 		(research-completed ut-missile-launcher-2)
 		(research-completed ut-artillery-2)
 	)
+	(can-research-with-escrow rt-strengthened-frames)
 =>
 	(release-escrow food)
 	(release-escrow carbon)
 	(research rt-strengthened-frames)
 )
 
+; Research rt-reinforced-frames - TL4+
 (defrule
 	; Reinforced Frame
-	(can-research-with-escrow rt-reinforced-frames)
 	(current-age >= tech-level-4)
-	(or 
+	(or
 		(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p1)
 		(unit-type-count-total SIEGE-MISSILE-LINE >= TL4-aa-mobile-detect-air-alert-low-p1)
 	)
+	(can-research-with-escrow rt-reinforced-frames)
 	(or
 		(research-completed rt-strengthened-frames)
 		(not (research-available rt-strengthened-frames))
@@ -284,14 +362,15 @@
 	(research rt-reinforced-frames)
 )
 
+; Research rt-rebel-mechanics - TL4+
 (defrule
 	; Mechanics
-	(can-research-with-escrow rt-rebel-mechanics)
 	(current-age >= tech-level-4)
-	(or 
+	(or
 		(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p1)
 		(unit-type-count-total SIEGE-MISSILE-LINE >= TL4-aa-mobile-detect-air-alert-low-p1)
 	)
+	(can-research-with-escrow rt-rebel-mechanics)
 	(or
 		(research-completed rt-reinforced-frames)
 		(not (research-available rt-reinforced-frames))
@@ -302,14 +381,15 @@
 	(research rt-rebel-mechanics)
 )
 
+; Research rt-creature-training - TL4+
 (defrule
 	; GN Creature Training
-	(can-research-with-escrow rt-creature-training)
 	(current-age >= tech-level-4)
 	(or
 		(goal support-sam YES)
 		(goal support-artillery YES)
 	)
+	(can-research-with-escrow rt-creature-training)
 	(or
 		(research-completed rt-reinforced-frames)
 		(not (research-available rt-reinforced-frames))
@@ -320,19 +400,20 @@
 	(research rt-creature-training)
 )
 
+; Research rt-forest-vision - TL4+
 (defrule
 	; WK Forest Vision
-	(can-research-with-escrow rt-forest-vision)
 	(current-age >= tech-level-4)
-	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p1)
-	(research-completed ut-artillery-2)
-	(or
-		(research-completed rt-strengthened-frames)
-		(not (research-available rt-strengthened-frames))
-	)
 	(or
 		(goal combat-arm TROOP/HW)
 		(goal combat-arm STRIKE/HW)
+	)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p1)
+	(research-completed ut-artillery-2)
+	(can-research-with-escrow rt-forest-vision)
+	(or
+		(research-completed rt-strengthened-frames)
+		(not (research-available rt-strengthened-frames))
 	)
 =>
 	(release-escrow food)
@@ -340,15 +421,16 @@
 	(research rt-forest-vision)
 )
 
+; Research rt-geoengnr - TL4+
 (defrule
 	; GO Geonosian Engineers
 	(current-age >= tech-level-4)
-	(can-research-with-escrow rt-geoengnr)
-	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p1)
 	(or
 		(goal support-sam YES)
 		(goal support-artillery YES)
 	)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p1)
+	(can-research-with-escrow rt-geoengnr)
 	(or
 		(research-completed rt-rebel-mechanics)
 		(not (research-available rt-rebel-mechanics))
@@ -359,12 +441,13 @@
 	(research rt-geoengnr)
 )
 
+; Research rt-hailfire-missiles - TL4+
 (defrule
 	; GO Hailfire Rocket Pods
-	(can-research-with-escrow rt-hailfire-missiles)
 	(current-age >= tech-level-4)
 	(goal support-sam YES)
 	(unit-type-count-total SIEGE-MISSILE-LINE >= TL4-aa-mobile-detect-air-alert-low-p1)
+	(can-research-with-escrow rt-hailfire-missiles)
 	(or
 		(research-completed rt-aaretrofit)
 		(not (research-available rt-aaretrofit))
@@ -381,11 +464,11 @@
 
 ; --- Core AA Mobile p1 ---
 (defrule
-	(can-train SIEGE-MISSILE-LINE)
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal support-sam YES)
 	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-low-p1)
+	(can-train SIEGE-MISSILE-LINE)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -393,12 +476,13 @@
 	(train SIEGE-MISSILE-LINE)
 )
 
+; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-low-p1-water) - TL4 WATER
 (defrule
-	(can-train SIEGE-MISSILE-LINE)
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sam YES)
 	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-low-p1-water)
+	(can-train SIEGE-MISSILE-LINE)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -406,12 +490,13 @@
 	(train SIEGE-MISSILE-LINE)
 )
 
+; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-low-p1-asteroid) - TL4 ASTEROID
 (defrule
-	(can-train SIEGE-MISSILE-LINE)
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal support-sam YES)
 	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-low-p1-asteroid)
+	(can-train SIEGE-MISSILE-LINE)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -419,12 +504,13 @@
 	(train SIEGE-MISSILE-LINE)
 )
 
+; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-low-p1-hybrid) - TL4 HYBRID
 (defrule
-	(can-train SIEGE-MISSILE-LINE)
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sam YES)
 	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-low-p1-hybrid)
+	(can-train SIEGE-MISSILE-LINE)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -434,13 +520,13 @@
 
 ; --- TL3 AA Mobile air-alert low ---
 (defrule
-	(can-train SIEGE-MISSILE-LINE)
 	(current-age == tech-level-3)
 	(goal special-map LAND)
 	(goal support-sam YES)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-low-p1)
 	(goal enemyairsighted AIR-ALERT-LOW)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-low-p1)
 	(military-population >= MIL_POP_A)
+	(can-train SIEGE-MISSILE-LINE)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -448,14 +534,15 @@
 	(train SIEGE-MISSILE-LINE)
 )
 
+; Train SIEGE-MISSILE-LINE (< TL3-aa-mobile-detect-air-alert-low-p1) - TL3 WATER
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-low-p1)
 	(goal enemyairsighted AIR-ALERT-LOW)
+	(goal support-sam YES)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-low-p1)
 	(military-population >= MIL_POP_A)
 	(can-train SIEGE-MISSILE-LINE)
-	(goal support-sam YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -463,14 +550,15 @@
 	(train SIEGE-MISSILE-LINE)
 )
 
+; Train SIEGE-MISSILE-LINE (< TL3-aa-mobile-detect-air-alert-low-p1) - TL3 ASTEROID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-low-p1)
 	(goal enemyairsighted AIR-ALERT-LOW)
+	(goal support-sam YES)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-low-p1)
 	(military-population >= MIL_POP_A)
 	(can-train SIEGE-MISSILE-LINE)
-	(goal support-sam YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -478,14 +566,15 @@
 	(train SIEGE-MISSILE-LINE)
 )
 
+; Train SIEGE-MISSILE-LINE (< TL3-aa-mobile-detect-air-alert-low-p1) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-low-p1)
 	(goal enemyairsighted AIR-ALERT-LOW)
+	(goal support-sam YES)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-low-p1)
 	(military-population >= MIL_POP_A)
 	(can-train SIEGE-MISSILE-LINE)
-	(goal support-sam YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -497,11 +586,11 @@
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map LAND)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-guard-p2)
 	(goal enemyairsighted AIR-ALERT-GUARD)
+	(goal support-sam YES)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-guard-p2)
 	(military-population >= MIL_POP_A)
 	(can-train SIEGE-MISSILE-LINE)
-	(goal support-sam YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -509,14 +598,15 @@
 	(train SIEGE-MISSILE-LINE)
 )
 
+; Train SIEGE-MISSILE-LINE (< TL3-aa-mobile-detect-air-alert-guard-p2) - TL3 WATER
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-guard-p2)
 	(goal enemyairsighted AIR-ALERT-GUARD)
+	(goal support-sam YES)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-guard-p2)
 	(military-population >= MIL_POP_A)
 	(can-train SIEGE-MISSILE-LINE)
-	(goal support-sam YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -524,14 +614,15 @@
 	(train SIEGE-MISSILE-LINE)
 )
 
+; Train SIEGE-MISSILE-LINE (< TL3-aa-mobile-detect-air-alert-guard-p2) - TL3 ASTEROID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-guard-p2)
 	(goal enemyairsighted AIR-ALERT-GUARD)
+	(goal support-sam YES)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-guard-p2)
 	(military-population >= MIL_POP_A)
 	(can-train SIEGE-MISSILE-LINE)
-	(goal support-sam YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -539,14 +630,15 @@
 	(train SIEGE-MISSILE-LINE)
 )
 
+; Train SIEGE-MISSILE-LINE (< TL3-aa-mobile-detect-air-alert-guard-p2) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-guard-p2)
 	(goal enemyairsighted AIR-ALERT-GUARD)
+	(goal support-sam YES)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-guard-p2)
 	(military-population >= MIL_POP_A)
 	(can-train SIEGE-MISSILE-LINE)
-	(goal support-sam YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -558,11 +650,11 @@
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map LAND)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-danger-p3)
 	(goal enemyairsighted AIR-ALERT-DANGER)
+	(goal support-sam YES)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-danger-p3)
 	(military-population >= MIL_POP_A)
 	(can-train SIEGE-MISSILE-LINE)
-	(goal support-sam YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -570,14 +662,15 @@
 	(train SIEGE-MISSILE-LINE)
 )
 
+; Train SIEGE-MISSILE-LINE (< TL3-aa-mobile-detect-air-alert-danger-p3) - TL3 WATER
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-danger-p3)
 	(goal enemyairsighted AIR-ALERT-DANGER)
+	(goal support-sam YES)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-danger-p3)
 	(military-population >= MIL_POP_A)
 	(can-train SIEGE-MISSILE-LINE)
-	(goal support-sam YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -585,14 +678,15 @@
 	(train SIEGE-MISSILE-LINE)
 )
 
+; Train SIEGE-MISSILE-LINE (< TL3-aa-mobile-detect-air-alert-danger-p3) - TL3 ASTEROID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-danger-p3)
 	(goal enemyairsighted AIR-ALERT-DANGER)
+	(goal support-sam YES)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-danger-p3)
 	(military-population >= MIL_POP_A)
 	(can-train SIEGE-MISSILE-LINE)
-	(goal support-sam YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -600,14 +694,15 @@
 	(train SIEGE-MISSILE-LINE)
 )
 
+; Train SIEGE-MISSILE-LINE (< TL3-aa-mobile-detect-air-alert-danger-p3) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-danger-p3)
 	(goal enemyairsighted AIR-ALERT-DANGER)
+	(goal support-sam YES)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL3-aa-mobile-detect-air-alert-danger-p3)
 	(military-population >= MIL_POP_A)
 	(can-train SIEGE-MISSILE-LINE)
-	(goal support-sam YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -619,11 +714,11 @@
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map LAND)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-low-p1)
 	(goal enemyairsighted AIR-ALERT-LOW)
+	(goal support-sam YES)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-low-p1)
 	(military-population >= MIL_POP_A)
 	(can-train SIEGE-MISSILE-LINE)
-	(goal support-sam YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -631,14 +726,15 @@
 	(train SIEGE-MISSILE-LINE)
 )
 
+; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-low-p1-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-low-p1-water)
 	(goal enemyairsighted AIR-ALERT-LOW)
+	(goal support-sam YES)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-low-p1-water)
 	(military-population >= MIL_POP_A)
 	(can-train SIEGE-MISSILE-LINE)
-	(goal support-sam YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -646,14 +742,15 @@
 	(train SIEGE-MISSILE-LINE)
 )
 
+; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-low-p1-asteroid) - TL4 ASTEROID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-low-p1-asteroid)
 	(goal enemyairsighted AIR-ALERT-LOW)
+	(goal support-sam YES)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-low-p1-asteroid)
 	(military-population >= MIL_POP_A)
 	(can-train SIEGE-MISSILE-LINE)
-	(goal support-sam YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -661,14 +758,15 @@
 	(train SIEGE-MISSILE-LINE)
 )
 
+; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-low-p1-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-low-p1-hybrid)
 	(goal enemyairsighted AIR-ALERT-LOW)
+	(goal support-sam YES)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-low-p1-hybrid)
 	(military-population >= MIL_POP_A)
 	(can-train SIEGE-MISSILE-LINE)
-	(goal support-sam YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -680,11 +778,11 @@
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map LAND)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-guard-p2)
 	(goal enemyairsighted AIR-ALERT-GUARD)
+	(goal support-sam YES)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-guard-p2)
 	(military-population >= MIL_POP_A)
 	(can-train SIEGE-MISSILE-LINE)
-	(goal support-sam YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -692,14 +790,15 @@
 	(train SIEGE-MISSILE-LINE)
 )
 
+; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-guard-p2-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-guard-p2-water)
 	(goal enemyairsighted AIR-ALERT-GUARD)
+	(goal support-sam YES)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-guard-p2-water)
 	(military-population >= MIL_POP_A)
 	(can-train SIEGE-MISSILE-LINE)
-	(goal support-sam YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -707,14 +806,15 @@
 	(train SIEGE-MISSILE-LINE)
 )
 
+; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-guard-p2-asteroid) - TL4 ASTEROID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-guard-p2-asteroid)
 	(goal enemyairsighted AIR-ALERT-GUARD)
+	(goal support-sam YES)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-guard-p2-asteroid)
 	(military-population >= MIL_POP_A)
 	(can-train SIEGE-MISSILE-LINE)
-	(goal support-sam YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -722,14 +822,15 @@
 	(train SIEGE-MISSILE-LINE)
 )
 
+; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-guard-p2-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-guard-p2-hybrid)
 	(goal enemyairsighted AIR-ALERT-GUARD)
+	(goal support-sam YES)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-guard-p2-hybrid)
 	(military-population >= MIL_POP_A)
 	(can-train SIEGE-MISSILE-LINE)
-	(goal support-sam YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -741,11 +842,11 @@
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map LAND)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-danger-p3)
 	(goal enemyairsighted AIR-ALERT-DANGER)
+	(goal support-sam YES)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-danger-p3)
 	(military-population >= MIL_POP_A)
 	(can-train SIEGE-MISSILE-LINE)
-	(goal support-sam YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -753,14 +854,15 @@
 	(train SIEGE-MISSILE-LINE)
 )
 
+; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-danger-p3-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-danger-p3-water)
 	(goal enemyairsighted AIR-ALERT-DANGER)
+	(goal support-sam YES)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-danger-p3-water)
 	(military-population >= MIL_POP_A)
 	(can-train SIEGE-MISSILE-LINE)
-	(goal support-sam YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -768,14 +870,15 @@
 	(train SIEGE-MISSILE-LINE)
 )
 
+; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-danger-p3-asteroid) - TL4 ASTEROID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-danger-p3-asteroid)
 	(goal enemyairsighted AIR-ALERT-DANGER)
+	(goal support-sam YES)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-danger-p3-asteroid)
 	(military-population >= MIL_POP_A)
 	(can-train SIEGE-MISSILE-LINE)
-	(goal support-sam YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -783,14 +886,15 @@
 	(train SIEGE-MISSILE-LINE)
 )
 
+; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-danger-p3-hybrid) - TL4 HYBRID
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
-	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-danger-p3-hybrid)
 	(goal enemyairsighted AIR-ALERT-DANGER)
+	(goal support-sam YES)
+	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-danger-p3-hybrid)
 	(military-population >= MIL_POP_A)
 	(can-train SIEGE-MISSILE-LINE)
-	(goal support-sam YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -805,10 +909,12 @@
 ; Town-clearing only: stop requesting Pummels as soon as buildings leave town.
 ; No attack-now or global targeting/radius changes; native combat selects targets.
 #load-if-defined POPULATION-CAP-25
+; Train SIEGE-RAM-LINE (< 1) - TL3+
 (defrule
 	(current-age >= tech-level-3)
-	(enemy-buildings-in-town)
+	(military-population >= MIL_POP_B)
 	(unit-type-count-total SIEGE-RAM-LINE < 1)
+	(enemy-buildings-in-town)
 	(can-train SIEGE-RAM-LINE)
 =>
 	(train SIEGE-RAM-LINE)
@@ -816,10 +922,12 @@
 
 #end-if
 #load-if-not-defined POPULATION-CAP-25
+; Train SIEGE-RAM-LINE (< 2) - TL3+
 (defrule
 	(current-age >= tech-level-3)
-	(enemy-buildings-in-town)
+	(military-population >= MIL_POP_B)
 	(unit-type-count-total SIEGE-RAM-LINE < 2)
+	(enemy-buildings-in-town)
 	(can-train SIEGE-RAM-LINE)
 =>
 	(train SIEGE-RAM-LINE)
@@ -843,6 +951,50 @@
 	(train SIEGE-ARTILLERY-LINE)
 )
 
+; Extended package: TL3-artillery-core P5/P6 (125% / 150% of P4).
+
+(defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p2)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p3)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+(defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p3)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p5)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Train SIEGE-ARTILLERY-LINE (TL3-artillery-core p5..p6) - TL3 LAND
+(defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p5)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p6)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+
+; Train SIEGE-ARTILLERY-LINE (< TL3-artillery-core-p2-water) - TL3 WATER
 (defrule
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
@@ -854,6 +1006,50 @@
 	(train SIEGE-ARTILLERY-LINE)
 )
 
+; Extended package: TL3-artillery-core-water P5/P6 (125% / 150% of P4).
+
+(defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p2-water)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p3-water)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+(defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p3-water)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p5-water)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Train SIEGE-ARTILLERY-LINE (TL3-artillery-core p5-water..p6-water) - TL3 WATER
+(defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p5-water)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p6-water)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+
+; Train SIEGE-ARTILLERY-LINE (< TL3-artillery-core-p2-asteroid) - TL3 ASTEROID
 (defrule
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
@@ -865,6 +1061,50 @@
 	(train SIEGE-ARTILLERY-LINE)
 )
 
+; Extended package: TL3-artillery-core-asteroid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-3)
+	(goal special-map ASTEROID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p2-asteroid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p3-asteroid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+(defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-3)
+	(goal special-map ASTEROID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p3-asteroid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p5-asteroid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Train SIEGE-ARTILLERY-LINE (TL3-artillery-core p5-asteroid..p6-asteroid) - TL3 ASTEROID
+(defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-3)
+	(goal special-map ASTEROID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p5-asteroid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p6-asteroid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+
+; Train SIEGE-ARTILLERY-LINE (< TL3-artillery-core-p2-hybrid) - TL3 HYBRID
 (defrule
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
@@ -876,12 +1116,132 @@
 	(train SIEGE-ARTILLERY-LINE)
 )
 
+; Extended package: TL3-artillery-core-hybrid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p2-hybrid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p3-hybrid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+(defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p3-hybrid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p5-hybrid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Train SIEGE-ARTILLERY-LINE (TL3-artillery-core p5-hybrid..p6-hybrid) - TL3 HYBRID
+(defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p5-hybrid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p6-hybrid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+
+; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p2) - TL4 LAND
 (defrule
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p2)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Extended package: TL4-artillery-arm P5/P6 (125% / 150% of P4).
+
+(defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-4)
+	(goal special-map LAND)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p3)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+(defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-4)
+	(goal special-map LAND)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p3)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p5)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Train SIEGE-ARTILLERY-LINE (TL4-artillery-arm p5..p6) - TL4 LAND
+(defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-4)
+	(goal special-map LAND)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p5)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p6)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+
+; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p2-water) - TL4 WATER
+(defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-4)
+	(goal special-map WATER)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p2-water)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Extended package: TL4-artillery-arm-water P5/P6 (125% / 150% of P4).
+
+(defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-4)
+	(goal special-map WATER)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2-water)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p3-water)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
+	(research-completed ut-artillery-2)
 	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
@@ -892,7 +1252,55 @@
 	(goal artillery-allowed YES)
 	(current-age == tech-level-4)
 	(goal special-map WATER)
-	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p2-water)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p3-water)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p5-water)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Train SIEGE-ARTILLERY-LINE (TL4-artillery-arm p5-water..p6-water) - TL4 WATER
+(defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-4)
+	(goal special-map WATER)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p5-water)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p6-water)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+
+; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p2-asteroid) - TL4 ASTEROID
+(defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-4)
+	(goal special-map ASTEROID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p2-asteroid)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Extended package: TL4-artillery-arm-asteroid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-4)
+	(goal special-map ASTEROID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2-asteroid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p3-asteroid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
+	(research-completed ut-artillery-2)
 	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
@@ -903,7 +1311,55 @@
 	(goal artillery-allowed YES)
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
-	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p2-asteroid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p3-asteroid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p5-asteroid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Train SIEGE-ARTILLERY-LINE (TL4-artillery-arm p5-asteroid..p6-asteroid) - TL4 ASTEROID
+(defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-4)
+	(goal special-map ASTEROID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p5-asteroid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p6-asteroid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+
+; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p2-hybrid) - TL4 HYBRID
+(defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-4)
+	(goal special-map HYBRID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p2-hybrid)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Extended package: TL4-artillery-arm-hybrid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-4)
+	(goal special-map HYBRID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2-hybrid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p3-hybrid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
+	(research-completed ut-artillery-2)
 	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
@@ -914,14 +1370,33 @@
 	(goal artillery-allowed YES)
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
-	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p2-hybrid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p3-hybrid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p5-hybrid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
 	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
 
+; Train SIEGE-ARTILLERY-LINE (TL4-artillery-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
 (defrule
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-4)
+	(goal special-map HYBRID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p5-hybrid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p6-hybrid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
 	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+
+; Train SIEGE-ARTILLERY-LINE - TL3
+(defrule
 	(current-age == tech-level-3)
 	(or
 		(goal combat-arm TROOP/HW)
@@ -937,12 +1412,81 @@
 			(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-water)
 		)
 	)
+	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
 
+; Extended package: TL3-artillery-core P5/P6 (125% / 150% of P4).
+
 (defrule
+	(current-age == tech-level-3)
+	(or
+		(goal combat-arm TROOP/HW)
+		(goal combat-arm STRIKE/HW)
+	)
+	(goal special-map LAND)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p5)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Train SIEGE-ARTILLERY-LINE (TL3-artillery-core p5..p6) - TL3 LAND
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(goal combat-arm TROOP/HW)
+		(goal combat-arm STRIKE/HW)
+	)
+	(goal special-map LAND)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p5)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p6)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+
+; Extended package: TL3-artillery-core-water P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(goal combat-arm TROOP/HW)
+		(goal combat-arm STRIKE/HW)
+	)
+	(goal special-map WATER)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-water)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p5-water)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Train SIEGE-ARTILLERY-LINE (TL3-artillery-core p5-water..p6-water) - TL3 WATER
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(goal combat-arm TROOP/HW)
+		(goal combat-arm STRIKE/HW)
+	)
+	(goal special-map WATER)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p5-water)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p6-water)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+
+; Train SIEGE-ARTILLERY-LINE - TL3
+(defrule
 	(current-age == tech-level-3)
 	(or
 		(goal combat-arm TROOP/HW)
@@ -958,9 +1502,78 @@
 			(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-hybrid)
 		)
 	)
+	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
+
+; Extended package: TL3-artillery-core-asteroid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(goal combat-arm TROOP/HW)
+		(goal combat-arm STRIKE/HW)
+	)
+	(goal special-map ASTEROID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-asteroid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p5-asteroid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Train SIEGE-ARTILLERY-LINE (TL3-artillery-core p5-asteroid..p6-asteroid) - TL3 ASTEROID
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(goal combat-arm TROOP/HW)
+		(goal combat-arm STRIKE/HW)
+	)
+	(goal special-map ASTEROID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p5-asteroid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p6-asteroid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+
+; Extended package: TL3-artillery-core-hybrid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(goal combat-arm TROOP/HW)
+		(goal combat-arm STRIKE/HW)
+	)
+	(goal special-map HYBRID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-hybrid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p5-hybrid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Train SIEGE-ARTILLERY-LINE (TL3-artillery-core p5-hybrid..p6-hybrid) - TL3 HYBRID
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(goal combat-arm TROOP/HW)
+		(goal combat-arm STRIKE/HW)
+	)
+	(goal special-map HYBRID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p5-hybrid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p6-hybrid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
 
 ; =====================================================
 ; *** Chapter 5: TL4 ARTILLERY ***
@@ -968,41 +1581,44 @@
 
 ; --- Core Artillery p1 ---
 (defrule
-	(can-train SIEGE-ARTILLERY-LINE)
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map LAND)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p1)
+	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
 
+; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p1-water) - TL4 WATER
 (defrule
-	(can-train SIEGE-ARTILLERY-LINE)
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map WATER)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p1-water)
+	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
 
+; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p1-asteroid) - TL4 ASTEROID
 (defrule
-	(can-train SIEGE-ARTILLERY-LINE)
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map ASTEROID)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p1-asteroid)
+	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
 
+; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p1-hybrid) - TL4 HYBRID
 (defrule
-	(can-train SIEGE-ARTILLERY-LINE)
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map HYBRID)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p1-hybrid)
+	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
@@ -1013,16 +1629,46 @@
 	(goal support-artillery YES)
 	(goal special-map LAND)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p2)
+	(research-completed ut-artillery-2)
 	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
 
+; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p2-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map WATER)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p2-water)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p2-asteroid) - TL4 ASTEROID
+(defrule
+	(current-age == tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map ASTEROID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p2-asteroid)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Extended package: TL4-artillery-arm-asteroid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map ASTEROID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2-asteroid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p3-asteroid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
+	(research-completed ut-artillery-2)
 	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
@@ -1032,7 +1678,52 @@
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map ASTEROID)
-	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p2-asteroid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p3-asteroid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p5-asteroid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Train SIEGE-ARTILLERY-LINE (TL4-artillery-arm p5-asteroid..p6-asteroid) - TL4 ASTEROID
+(defrule
+	(current-age == tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map ASTEROID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p5-asteroid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p6-asteroid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+
+; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p2-hybrid) - TL4 HYBRID
+(defrule
+	(current-age == tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map HYBRID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p2-hybrid)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Extended package: TL4-artillery-arm-hybrid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map HYBRID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2-hybrid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p3-hybrid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
+	(research-completed ut-artillery-2)
 	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
@@ -1042,11 +1733,29 @@
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map HYBRID)
-	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p2-hybrid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p3-hybrid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p5-hybrid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
 	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
+
+; Train SIEGE-ARTILLERY-LINE (TL4-artillery-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
+(defrule
+	(current-age == tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map HYBRID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p5-hybrid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p6-hybrid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
 
 ; --- Core Artillery p3 ---
 (defrule
@@ -1054,43 +1763,85 @@
 	(goal support-artillery YES)
 	(goal special-map LAND)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p3)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
+	(research-completed ut-artillery-2)
 	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
 
+; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p3-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map WATER)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p3-water)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
+	(research-completed ut-artillery-2)
 	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
 
+; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p3-asteroid) - TL4 ASTEROID
 (defrule
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map ASTEROID)
-	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p3-asteroid)
-	(can-train SIEGE-ARTILLERY-LINE)
 	(not (goal special-map WATER))
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p3-asteroid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
+
+; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p3-hybrid) - TL4 HYBRID
+(defrule
+	(current-age == tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map HYBRID)
+	(not (goal special-map WATER))
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p3-hybrid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Extended package: TL4-artillery-arm-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map HYBRID)
-	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p3-hybrid)
-	(goal importantT4research DONE)
-	(can-train SIEGE-ARTILLERY-LINE)
 	(not (goal special-map WATER))
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p3-hybrid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p5-hybrid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
+
+; Train SIEGE-ARTILLERY-LINE (TL4-artillery-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
+(defrule
+	(current-age == tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map HYBRID)
+	(not (goal special-map WATER))
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p5-hybrid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p6-hybrid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
 
 ; --- Core Artillery p4 ---
 (defrule
@@ -1098,39 +1849,173 @@
 	(goal support-artillery YES)
 	(goal special-map LAND)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p4)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
 	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
 
+; Extended package: TL4-artillery-arm P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map LAND)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p4)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p5)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Train SIEGE-ARTILLERY-LINE (TL4-artillery-arm p5..p6) - TL4 LAND
+(defrule
+	(current-age == tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map LAND)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p5)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p6)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+
+; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p4-water) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map WATER)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p4-water)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
 	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
+
+; Extended package: TL4-artillery-arm-water P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map WATER)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p4-water)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p5-water)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Train SIEGE-ARTILLERY-LINE (TL4-artillery-arm p5-water..p6-water) - TL4 WATER
+(defrule
+	(current-age == tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map WATER)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p5-water)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p6-water)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+
+; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p4-asteroid) - TL4 ASTEROID
+(defrule
+	(current-age == tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map ASTEROID)
+	(not (goal special-map WATER))
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p4-asteroid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Extended package: TL4-artillery-arm-asteroid P5/P6 (125% / 150% of P4).
 
 (defrule
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map ASTEROID)
-	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p4-asteroid)
-	(can-train SIEGE-ARTILLERY-LINE)
 	(not (goal special-map WATER))
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p4-asteroid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p5-asteroid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
+
+; Train SIEGE-ARTILLERY-LINE (TL4-artillery-arm p5-asteroid..p6-asteroid) - TL4 ASTEROID
+(defrule
+	(current-age == tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map ASTEROID)
+	(not (goal special-map WATER))
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p5-asteroid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p6-asteroid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+
+; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p4-hybrid) - TL4 HYBRID
+(defrule
+	(current-age == tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map HYBRID)
+	(not (goal special-map WATER))
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p4-hybrid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Extended package: TL4-artillery-arm-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map HYBRID)
-	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p4-hybrid)
-	(can-train SIEGE-ARTILLERY-LINE)
 	(not (goal special-map WATER))
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p4-hybrid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p5-hybrid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
+=>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; Train SIEGE-ARTILLERY-LINE (TL4-artillery-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
+(defrule
+	(current-age == tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map HYBRID)
+	(not (goal special-map WATER))
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p5-hybrid)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p6-hybrid)
+	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(research-completed ut-artillery-2)
+	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )

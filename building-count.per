@@ -4,7 +4,7 @@
 ;   Sets per-building builder counts and shared Command Center targets.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 1: BUILDER COUNTS
@@ -15,107 +15,130 @@
 ; =====================================================
 
 (defrule
-    (true)
+	(true)
 =>
-    ;TL1: use one builder everywhere to avoid early overcommit and travel waste
-    (set-builders-type BLDG-DROPCHOW 1) ;Food Proc Ctr
-    (set-builders-type BLDG-DROPMETAL 1) ;Ore Proc Ctr
-    (set-builders-type BLDG-DROPCARBON 1) ;Carbon Proc Ctr
-    (set-builders-type BLDG-DROPNOVA 1) ;Nova Proc Ctr
-	(set-builders-type BLDG-POWERCORE 1) ;Power Core
-	(set-builders-type BLDG-DROPANIM 1) ;Animal Nursery
-	(set-builders-type BLDG-TRAINTROOPER 1) ;Troop Center
-	(set-builders-type BLDG-TRAINMECH 1) ;Mech Factory
-	(set-builders-type BLDG-TRAINHEAVY 1) ;Hvy Weapons Factory
-	(set-builders-type BLDG-TRAINAIR 1) ;Airbase
-	(set-builders-type BLDG-TRAINBOAT 1) ;Shipyard
-	(set-builders-type BLDG-SPACEPORT 1) ;Spaceport
-	(set-builders-type BLDG-WARCTR 1) ;War Center
-	(set-builders-type BLDG-TRAINJEDI 1) ;Jedi Temple
-	(set-builders-type BLDG-RESCTR 1) ;Research Center
-	(set-builders-type BLDG-MAIN2 1) ;Command Center
-	(set-builders-type BLDG-SHLDGEN 1) ;Shield Gen
-	(set-builders-type BLDG-SHLDGEN2 1) ;Shield Gen
-	(set-builders-type BLDG-GOVTCTR2 1) ;Fortress
-	(set-builders-type BLDG-FARM 1) ;Farm
+	(set-builders-type BLDG-DROPCHOW 1)
+	(set-builders-type BLDG-DROPMETAL 1)
+	(set-builders-type BLDG-DROPCARBON 1)
+	(set-builders-type BLDG-DROPNOVA 1)
+	(set-builders-type BLDG-POWERCORE 1)
+	(set-builders-type BLDG-DROPANIM 1)
+	(set-builders-type BLDG-TRAINTROOPER 1)
+	(set-builders-type BLDG-TRAINMECH 1)
+	(set-builders-type BLDG-TRAINHEAVY 1)
+	(set-builders-type BLDG-TRAINAIR 1)
+	(set-builders-type BLDG-TRAINBOAT 1)
+	(set-builders-type BLDG-SPACEPORT 1)
+	(set-builders-type BLDG-WARCTR 1)
+	(set-builders-type BLDG-TRAINJEDI 1)
 	(disable-self)
 )
 
+; set-builders-type
+(defrule
+	(true)
+=>
+	(set-builders-type BLDG-RESCTR 1)
+	(set-builders-type BLDG-MAIN2 1)
+	(set-builders-type BLDG-SHLDGEN 1)
+	(set-builders-type BLDG-SHLDGEN2 1)
+	(set-builders-type BLDG-GOVTCTR2 1)
+	(set-builders-type BLDG-FARM 1)
+	(disable-self)
+)
+
+; set-builders-type - TL2
 (defrule
 	(current-age == tech-level-2)
 =>
-    ;TL2: keep workers gathering while the Mech Factory + Spaceport spine comes online
-    (set-builders-type BLDG-DROPCHOW 1) ;Food Proc Ctr
-    (set-builders-type BLDG-DROPMETAL 1) ;Ore Proc Ctr
-    (set-builders-type BLDG-DROPCARBON 1) ;Carbon Proc Ctr
-    (set-builders-type BLDG-DROPNOVA 1) ;Nova Proc Ctr
-	(set-builders-type BLDG-POWERCORE 2) ;Power Core
-	(set-builders-type BLDG-DROPANIM 1) ;Animal Nursery
-	(set-builders-type BLDG-TRAINTROOPER 1) ;Troop Center
-	(set-builders-type BLDG-TRAINMECH 2) ;Mech Factory
-	(set-builders-type BLDG-TRAINHEAVY 1) ;Hvy Weapons Factory
-	(set-builders-type BLDG-TRAINAIR 1) ;Airbase
-	(set-builders-type BLDG-TRAINBOAT 1) ;Shipyard
-	(set-builders-type BLDG-SPACEPORT 2) ;Spaceport
-	(set-builders-type BLDG-WARCTR 1) ;War Center
-	(set-builders-type BLDG-TRAINJEDI 1) ;Jedi Temple
-	(set-builders-type BLDG-RESCTR 1) ;Research Center
-    (set-builders-type BLDG-MAIN2 1) ;Command Center
-	(set-builders-type BLDG-SHLDGEN 1) ;Shield Gen
-	(set-builders-type BLDG-SHLDGEN2 1) ;Shield Gen
-	(set-builders-type BLDG-GOVTCTR2 1) ;Fortress
-	(set-builders-type BLDG-FARM 2) ;Farm
-	(set-builders-type BDEF-TURRET 5) ;Laser Turret
+	(set-builders-type BLDG-DROPCHOW 1)
+	(set-builders-type BLDG-DROPMETAL 1)
+	(set-builders-type BLDG-DROPCARBON 1)
+	(set-builders-type BLDG-DROPNOVA 1)
+	(set-builders-type BLDG-POWERCORE 2)
+	(set-builders-type BLDG-DROPANIM 1)
+	(set-builders-type BLDG-TRAINTROOPER 1)
+	(set-builders-type BLDG-TRAINMECH 2)
+	(set-builders-type BLDG-TRAINHEAVY 1)
+	(set-builders-type BLDG-TRAINAIR 1)
+	(set-builders-type BLDG-TRAINBOAT 1)
+	(set-builders-type BLDG-SPACEPORT 2)
+	(set-builders-type BLDG-WARCTR 1)
+	(set-builders-type BLDG-TRAINJEDI 1)
 	(disable-self)
 )
 
+; set-builders-type - TL2
+(defrule
+	(current-age == tech-level-2)
+=>
+	(set-builders-type BLDG-RESCTR 1)
+	(set-builders-type BLDG-MAIN2 1)
+	(set-builders-type BLDG-SHLDGEN 1)
+	(set-builders-type BLDG-SHLDGEN2 1)
+	(set-builders-type BLDG-GOVTCTR2 1)
+	(set-builders-type BLDG-FARM 2)
+	(set-builders-type BDEF-TURRET 3)
+	(disable-self)
+)
+
+; set-builders-type - TL3+
 (defrule
 	(current-age >= tech-level-3)
 =>
-    ;TL3+: normal buildings use 3 builders; laser turrets use 5
-    (set-builders-type BLDG-DROPCHOW 3) ;Food Proc Ctr
-    (set-builders-type BLDG-DROPMETAL 3) ;Ore Proc Ctr
-    (set-builders-type BLDG-DROPCARBON 3) ;Carbon Proc Ctr
-    (set-builders-type BLDG-DROPNOVA 3) ;Nova Proc Ctr
-	(set-builders-type BLDG-POWERCORE 3) ;Power Core
-	(set-builders-type BLDG-DROPANIM 3) ;Animal Nursery
-	(set-builders-type BLDG-TRAINTROOPER 3) ;Troop Center
-	(set-builders-type BLDG-TRAINMECH 3) ;Mech Factory
-	(set-builders-type BLDG-TRAINHEAVY 3) ;Hvy Weapons Factory
-	(set-builders-type BLDG-TRAINAIR 3) ;Airbase
-	(set-builders-type BLDG-TRAINBOAT 3) ;Shipyard
-	(set-builders-type BLDG-SPACEPORT 3) ;Spaceport
-	(set-builders-type BLDG-WARCTR 3) ;War Center
-	(set-builders-type BLDG-TRAINJEDI 3) ;Jedi Temple
-	(set-builders-type BLDG-RESCTR 3) ;Research Center
-    (set-builders-type BLDG-MAIN2 3) ;Command Center
-	(set-builders-type BLDG-SHLDGEN 3) ;Shield Gen
-	(set-builders-type BLDG-SHLDGEN2 3) ;Shield Gen
-	(set-builders-type BLDG-GOVTCTR2 3) ;Fortress
-	(set-builders-type BLDG-FARM 3) ;Farm
-	(set-builders-type BDEF-TURRET 5) ;Laser Turret
+	(set-builders-type BLDG-DROPCHOW 3)
+	(set-builders-type BLDG-DROPMETAL 3)
+	(set-builders-type BLDG-DROPCARBON 3)
+	(set-builders-type BLDG-DROPNOVA 3)
+	(set-builders-type BLDG-POWERCORE 3)
+	(set-builders-type BLDG-DROPANIM 3)
+	(set-builders-type BLDG-TRAINTROOPER 3)
+	(set-builders-type BLDG-TRAINMECH 3)
+	(set-builders-type BLDG-TRAINHEAVY 3)
+	(set-builders-type BLDG-TRAINAIR 3)
+	(set-builders-type BLDG-TRAINBOAT 3)
+	(set-builders-type BLDG-SPACEPORT 3)
+	(set-builders-type BLDG-WARCTR 3)
+	(set-builders-type BLDG-TRAINJEDI 3)
 	(disable-self)
 )
 
+; set-builders-type - TL3+
+(defrule
+	(current-age >= tech-level-3)
+=>
+	(set-builders-type BLDG-RESCTR 3)
+	(set-builders-type BLDG-MAIN2 3)
+	(set-builders-type BLDG-SHLDGEN 3)
+	(set-builders-type BLDG-SHLDGEN2 3)
+	(set-builders-type BLDG-GOVTCTR2 3)
+	(set-builders-type BLDG-FARM 3)
+	(set-builders-type BDEF-TURRET 3)
+	(disable-self)
+)
+
+; set-builders-type - TL1
 (defrule
 	(current-age == tech-level-1)
 	(food-amount < 150)
 	(carbon-amount > 225)
+	(goal lure-phase NO)
 	(unit-type-count-total UNIT-WORKER > 10)
 	(building-type-count-total BLDG-DROPCHOW > 0)
-	(not (unit-type-count GAIA-ANIMAL-LURE-LINE > 0))
 =>
 	(set-builders-type BLDG-FARM 3) ; Food-crisis farms need to finish immediately
 )
 
+; set-builders-type - TL3+
 (defrule
 	(current-age >= tech-level-3)
 =>
 	(set-builders-type BLDG-FARM 3) ;Farm
-	(set-builders-type BDEF-TURRET 5) ;Laser Turret
+	(set-builders-type BDEF-TURRET 3) ;Laser Turret
 	(disable-self)
 )
 
+; set-builders-type - TL3+
 (defrule
 	(current-age >= tech-level-3)
 	(game-time > 2400)

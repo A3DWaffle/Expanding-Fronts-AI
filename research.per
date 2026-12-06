@@ -4,7 +4,7 @@
 ;   Researches shared non-unit upgrades and important tech bundles.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 0: SETUP
@@ -31,13 +31,14 @@
 
 (defrule
 	; Efficient Buildings
-	(can-research-with-escrow rt-effbldgs)
 	(current-age >= tech-level-3)
+	(can-research-with-escrow rt-effbldgs)
 =>
 	(release-escrow nova)
 	(research rt-effbldgs)
 )
 
+; Research rt-automated-processes - TL4+
 (defrule
 	; Automated Processes
 	(current-age >= tech-level-4)
@@ -48,15 +49,16 @@
 	(research rt-automated-processes)
 )
 
+; Research ut-adv-missile-turret - TL4+
 (defrule
-    ; Adv Missile Turret
-	(can-research-with-escrow ut-adv-missile-turret) ; important tech
+	; Adv Missile Turret
 	(current-age >= tech-level-4)
 	(not (goal enemyairsighted AIR-ALERT-NONE))
+	(can-research-with-escrow ut-adv-missile-turret) ; important tech
 =>
 	(release-escrow carbon)
 	(release-escrow metal)
-    (research ut-adv-missile-turret)
+	(research ut-adv-missile-turret)
 )
 
 
@@ -65,89 +67,95 @@
 ;==============================
 
 (defrule
-    ; Redesigned Specifications
-	(building-type-count BLDG-TRAINBOAT > 0)
+	; Redesigned Specifications
 	(current-age >= tech-level-4)
 	(goal combat-arm SEA)
+	(building-type-count BLDG-TRAINBOAT > 0)
 	(can-research-with-escrow rt-redesigned-specs)
-	=>
+=>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-redesigned-specs)
 )
 
+; Research rt-adv-propulsion - TL4+
 (defrule
-    ; Advanced Propulsion
+	; Advanced Propulsion
 	(current-age >= tech-level-4)
 	(goal combat-arm SEA)
 	(can-research-with-escrow rt-adv-propulsion)
-	=>
+=>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-adv-propulsion)
 )
 
+; Research rt-redoubled-efforts - TL4+
 (defrule
-    ; Redoubled Efforts
+	; Redoubled Efforts
 	(current-age >= tech-level-4)
 	(goal combat-arm SEA)
 	(can-research-with-escrow rt-redoubled-efforts)
-	=>
+=>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-redoubled-efforts)
 )
 
+; Research rt-adv-scanners - TL4+
 (defrule
-    ; Advanced Scanning Capabilities
+	; Advanced Scanning Capabilities
 	(current-age >= tech-level-4)
 	(goal combat-arm SEA)
 	(can-research-with-escrow rt-adv-scanners)
-	=>
+=>
 	(release-escrow carbon)
 	(release-escrow nova)
 	(research rt-adv-scanners)
 )
 
 ; -----------------------------------------------------
-; *** Chapter 3: COMMAND CENTER
+; *** Chapter 3: COMMAND CENTER ***
 ; -----------------------------------------------------
 
 ; Motivators & basic training moved to homebase due to file load issues
 
 (defrule
 	; Sensor Beacon
-	(can-research rt-sensor-beacon)
 	(current-age == tech-level-2)
 	(military-population >= MIL_POP_A)
+	(can-research rt-sensor-beacon)
 =>
 	(research rt-sensor-beacon)
 )
 
+; Research rt-sensor-beacon - TL3+
 (defrule
 	; Sensor Beacon
-	(can-research rt-sensor-beacon)
 	(current-age >= tech-level-3)
 	(building-type-count BLDG-MAIN > 3)
 	(military-population >= MIL_POP_A)
+	(can-research rt-sensor-beacon)
 =>
 	(research rt-sensor-beacon)
 )
 
+; Research rt-sensor-array - TL3+
 (defrule
 	; Sensor Array
-	(can-research rt-sensor-array)
 	(current-age >= tech-level-3)
 	(building-type-count BLDG-MAIN > 3)
 	(military-population >= MIL_POP_A)
+	(can-research rt-sensor-array)
 =>
 	(research rt-sensor-array)
 )
 
-(defrule        
+; Research rt-self-regeneration - TL4+
+(defrule
 	; WK Self Regeneration
-	(can-research-with-escrow rt-self-regeneration) 
 	(current-age >= tech-level-4)
+	(can-research-with-escrow rt-self-regeneration)
 =>
 	(release-escrow food)
 	(release-escrow carbon)
@@ -155,10 +163,11 @@
 	(research rt-self-regeneration)
 )
 
-(defrule        
+; Research rt-diligence - TL4+
+(defrule
 	; GO Geonosian Diligence
-	(can-research-with-escrow rt-diligence)
 	(current-age >= tech-level-4)
+	(can-research-with-escrow rt-diligence)
 =>
 	(release-escrow food)
 	(release-escrow nova)
@@ -166,102 +175,110 @@
 )
 
 ; -----------------------------------------------------
-; *** Chapter 4: DEFENSIVE RESEARCH *** 
+; *** Chapter 4: DEFENSIVE RESEARCH ***
 ; -----------------------------------------------------
 ; TURRETS, WALLS, ALL THOSE FUN THINGS
 ; All Yittreas approved structures, of course.
 
 (defrule
-    ; Hvy Wall
-	(can-research-with-escrow ut-heavy-wall)
-	(building-type-count BLDG-BARRIER-LINE > 0)
+	; Hvy Wall
 	(goal allow-wall ALLOW)
+	(building-type-count BLDG-BARRIER-LINE > 0)
+	(can-research-with-escrow ut-heavy-wall)
 =>
 	(release-escrow carbon)
 	(release-escrow metal)
 	(research ut-heavy-wall)
 )
 
+; Research ut-shield-wall
 (defrule
-    ; Shield Wall
-	(can-research-with-escrow ut-shield-wall)
-	(building-type-count BLDG-BARRIER-LINE > 0)
+	; Shield Wall
 	(goal allow-wall ALLOW)
+	(building-type-count BLDG-BARRIER-LINE > 0)
+	(can-research-with-escrow ut-shield-wall)
 =>
 	(release-escrow carbon)
 	(release-escrow metal)
 	(research ut-shield-wall)
 )
 
+; Research ut-medium-turret - TL3+
 (defrule
-    ; Medium Turret
-	(can-research-with-escrow ut-medium-turret)
+	; Medium Turret
 	(current-age >= tech-level-3)
 	(building-type-count BLDG-TURRET-LINE > 0)
+	(can-research-with-escrow ut-medium-turret)
 =>
 	(release-escrow food)
 	(release-escrow carbon)
 	(research ut-medium-turret)
 )
 
+; Research ut-adv-turret - TL4+
 (defrule
-    ; Adv Turret
-	(can-research-with-escrow ut-adv-turret)
+	; Adv Turret
 	(current-age >= tech-level-4)
-    (building-type-count BLDG-TURRET-LINE > 0)
+	(building-type-count BLDG-TURRET-LINE > 0)
+	(can-research-with-escrow ut-adv-turret)
 =>
 	(release-escrow carbon)
 	(release-escrow food)
-    (research ut-adv-turret)
+	(research ut-adv-turret)
 )
 
+; Research rt-aa-battery - TL4+
 (defrule
-    ; Anti-Air Battery
-	(can-research rt-aa-battery)
+	; Anti-Air Battery
 	(current-age >= tech-level-4)
 	(military-population >= MIL_POP_A)
+	(can-research rt-aa-battery)
 =>
 	(research rt-aa-battery)
 )
 
+; Research rt-strgsupr - TL4+
 (defrule
 	; Strengthened Superstructure
-	(can-research-with-escrow rt-strgsupr)
 	(current-age >= tech-level-4)
 	(military-population >= MIL_POP_B)
+	(can-research-with-escrow rt-strgsupr)
 =>
 	(release-escrow carbon)
 	(release-escrow metal)
 	(research rt-strgsupr)
 )
 
+; Research rt-suprshld - TL4+
 (defrule
 	; Superconducting Shields
-	(can-research-with-escrow rt-suprshld)
 	(current-age >= tech-level-4)
 	(military-population >= MIL_POP_B)
+	(can-research-with-escrow rt-suprshld)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
 	(research rt-suprshld)
 )
 
+; Research rt-strgassy - TL4+
 (defrule
-    ; Strengthened Assembly
-	(can-research-with-escrow rt-strgassy) ; Hah, (g)assy!
+	; Strengthened Assembly
 	(current-age >= tech-level-4)
 	(military-population >= MIL_POP_B)
+	(can-research-with-escrow rt-strgassy) ; Hah, (g)assy!
 =>
 	(release-escrow carbon)
 	(release-escrow metal)
 	(research rt-strgassy)
 )
 
+; Research rt-pwrcshld - TL4+
 (defrule
-    ; Power Core Shielding
-	(can-research-with-escrow rt-pwrcshld)
+	; Power Core Shielding
 	(current-age >= tech-level-4)
 	(military-population >= MIL_POP_B)
+	(can-research-with-escrow rt-pwrcshld)
 =>
 	(release-escrow metal)
 	(research rt-pwrcshld)

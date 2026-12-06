@@ -4,14 +4,13 @@
 ;   Rush personality overlay for early pressure and low attack thresholds.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
-;	Chapter 0: SETUP
-;	Chapter 1: LOGIC
+;	Chapter 0: RUSH PERSONALITY
 ;
 ; =====================================================
-; *** Chapter 0: SETUP ***
+; *** Chapter 0: RUSH PERSONALITY ***
 ; =====================================================
 
 (defrule
@@ -22,23 +21,31 @@
 	(disable-self)
 )
 
+; Set passiveage=YES - Rush TL3
 (defrule
 	(goal openingstyle STYLE-RUSH)
 	(current-age == tech-level-3)
 	(current-age-time < 480)
+	(goal tl3-mobile-core-ready NO)
 	(not (goal passiveage YES))
 =>
 	(set-goal passiveage YES)
 )
 
+; Set passiveage=NO - Rush TL3
 (defrule
 	(goal openingstyle STYLE-RUSH)
+	(current-age == tech-level-3)
 	(goal passiveage YES)
-	(current-age-time > 480)
+	(or
+		(current-age-time > 480)
+		(goal tl3-mobile-core-ready YES)
+	)
 =>
 	(set-goal passiveage NO)
 )
 
+; Set passiveage=NO - Rush
 (defrule
 	(goal openingstyle STYLE-RUSH)
 	(not (current-age == tech-level-3))
@@ -47,54 +54,53 @@
 	(set-goal passiveage NO)
 )
 
+; Researching TL2 sets attacksonhold-auto YES for every personality, and the hold then
+; lasted until the TL2 upgrades or Laser package were done. For Rush that stopped the
+; Mountie raid for the whole age-up and the first minutes of TL2. Rush keeps raiding.
+#load-if-not-defined DIFFICULTY-EASIEST
+#load-if-not-defined DIFFICULTY-EASY
 (defrule
+	(current-age == tech-level-1)
 	(goal openingstyle STYLE-RUSH)
-	(goal rushwavecap 0)
+	(goal agingup YES)
+	(goal attacksonhold-auto YES)
 =>
-	(generate-random-number 2)
-	(set-goal rushwavecap NOTICE)
+	(set-goal attacksonhold-auto NO)
 )
+#end-if
+#end-if
 
-(defrule
-	(goal openingstyle STYLE-RUSH)
-	(goal rushwavecap NOTICE)
-	(random-number == 1)
-=>
-	(set-goal rushwavecap 1)
-)
-
-(defrule
-	(goal openingstyle STYLE-RUSH)
-	(goal rushwavecap NOTICE)
-	(random-number == 2)
-=>
-	(set-goal rushwavecap 2)
-)
-
+; Set attacksonhold-auto=NO - TL2 Rush
 (defrule
 	(current-age == tech-level-2)
 	(goal openingstyle STYLE-RUSH)
 	(goal attacksonhold-auto YES)
 	(not (goal rushsize RUSHHALT))
-	(military-population >= 10)
+	(unit-type-count UNIT-LASER-LINE >= TL2-trooper-core-p3) ; completed units; scales with population cap
 =>
 	(set-goal attacksonhold-auto NO)
 	(disable-timer t-attackgroup-alt)
 	(enable-timer t-attackgroup-alt 15)
 )
 
+; Set rushsize=RUSHHALT - Rush TL3
 (defrule
 	(goal openingstyle STYLE-RUSH)
 	(current-age == tech-level-3)
-	(or
-		(goal attacksonhold-auto NO)
-		(not (goal rushsize RUSHHALT))
-	)
+	(not (goal rushsize RUSHHALT))
 =>
-	(set-goal attacksonhold-auto YES)
+	; End the TL2 rush phase. Shared TL3 core readiness owns the attack hold.
 	(set-goal rushsize RUSHHALT)
+	(disable-self)
 )
 
+; Set attacksonhold-auto=NO, rushsize=RUSHCONTINUE - Rush TL4+
+; Easy and Easiest force rushsize RUSHHALT every pass (attack.per Chapter 2A).
+; This rule then fired every pass and restarted the attack timer at 60 seconds,
+; so the timer never ran out and a Rush AI on those difficulties stopped attacking
+; from TL4 onward. Those difficulties use their own long timers instead.
+#load-if-not-defined DIFFICULTY-EASIEST
+#load-if-not-defined DIFFICULTY-EASY
 (defrule
 	(goal openingstyle STYLE-RUSH)
 	(current-age >= tech-level-4)
@@ -108,7 +114,10 @@
 	(disable-timer t-attackgroup-alt)
 	(enable-timer t-attackgroup-alt 60)
 )
+#end-if
+#end-if
 
+; Set holocroncollectionservices=HOLOCRON-DISABLED, padawanattack=PADAWANATTACK-READY - TL2 Rush
 (defrule
 	(current-age == tech-level-2)
 	(goal openingstyle STYLE-RUSH)

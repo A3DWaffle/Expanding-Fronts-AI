@@ -4,14 +4,18 @@
 ;   Controls homebase strategic numbers, town size, camp distance, and expansion posture.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 0: SETUP
-;	Chapter 1: TL1 TOWN SIZE
-;	Chapter 2: CAMP DISTANCE
-;	Chapter 3: EXPANSION
-;	Chapter 4: LATEGAME
+;	Chapter 1: GENERAL SNs
+;	Chapter 2: TIMER LOGIC
+;	Chapter 3: CAMP MAX DISTANCES
+;	Chapter 4: TOWN SIZE ATTACK ASSIST
+;	Chapter 5: TL1 TOWN SIZE
+;	Chapter 6: TL2 TOWN SIZE
+;	Chapter 7: TL3 TOWN SIZE
+;	Chapter 8: TL4 TOWN SIZE
 ;
 ; =====================================================
 ; *** Chapter 0: SETUP ***
@@ -26,13 +30,15 @@
 )
 
 
-; ============ BORING UNIMPORTANT SNs =====================
+; -----------------------------------------------------
+; *** Chapter 1: GENERAL SNs ***
+; -----------------------------------------------------
 
 (defrule
 	(true)
 =>
 	(set-strategic-number sn-food-dropsite-distance 3)
-	(set-strategic-number sn-carbon-dropsite-distance 1) ; keep Carbon Proc Ctrs tight against carbon
+	(set-strategic-number sn-carbon-dropsite-distance 7) ; first Carbon Proc: lone trees near the CC count as served, so it goes to a forest
 	(set-strategic-number sn-metal-dropsite-distance 3)
 	(set-strategic-number sn-nova-dropsite-distance 3)
 	(set-strategic-number sn-retask-gather-amount 5)
@@ -43,6 +49,7 @@
 	(disable-self)
 )
 
+; SN sn-town-defend-priority=1, sn-nova-defend-priority=2 ...
 (defrule
 	(true)
 =>
@@ -57,13 +64,14 @@
 	(disable-self)
 )
 
+; SN sn-maximum-carbon-drop-distance=20, sn-maximum-food-drop-distance=9 ...
 (defrule
 	(true)
 =>
 	(set-strategic-number sn-maximum-carbon-drop-distance 20)
 	(set-strategic-number sn-maximum-food-drop-distance 9)
 	(set-strategic-number sn-maximum-hunt-drop-distance 30) ; This is the real hunt/lure targeting range, not just drop distance.
-	(set-strategic-number sn-minimum-boar-hunt-group-size 99) ; block risky solo lure parties during the opening
+	(set-strategic-number sn-minimum-boar-hunt-group-size 3) ; lure parties of three from the start; this was 99 for the first 2-4 minutes
 
 	(set-strategic-number sn-maximum-fish-boat-drop-distance 30)
 	(set-strategic-number sn-maximum-nova-drop-distance 15)
@@ -71,24 +79,7 @@
 	(disable-self)
 )
 
-(defrule
-	(current-age == tech-level-1)
-	(goal hunt-present YES)
-	(strategic-number snc-lure-amount > 0)
-	(building-type-count-total BLDG-DROPCARBON > 0)
-	(game-time > 120)
-=>
-	(set-strategic-number sn-minimum-boar-hunt-group-size 3)
-	(disable-self)
-)
-
-(defrule
-	(game-time > 240)
-=>
-	(set-strategic-number sn-minimum-boar-hunt-group-size 3)
-	(disable-self)
-)
-
+; SN sn-allow-civilian-defense=0
 (defrule
 	(or
 		(players-current-age any-enemy >= tech-level-2)
@@ -102,7 +93,9 @@
 
 
 
-;=======================TIMER LOGIC
+; -----------------------------------------------------
+; *** Chapter 2: TIMER LOGIC ***
+; -----------------------------------------------------
 
 (defrule
 	(current-age >= tech-level-2)
@@ -113,17 +106,76 @@
 	(disable-self)
 )
 
-;======================= CAMP MAX DISTANCES
+; -----------------------------------------------------
+; *** Chapter 3: CAMP MAX DISTANCES ***
+; -----------------------------------------------------
 ; mill over in food
 
+; FIRST CARBON PROC: closest-first ladder. The engine places Processors as close
+; to sn-camp-max-distance as it can (AI Scripters: scripter64/marathon), so a fixed
+; 13 put the first one far out even with trees beside the Command Center. Start at 9
+; (camps need at least 7) and widen by 2 every 15 s that a build was wanted but
+; nothing was placed, up to 19. Steps run highest first so one tick moves one step.
 (defrule
 	(game-time > 3)
 	(building-type-count-total BLDG-DROPCARBON == 0) ; none built, none under construction
 =>
-	(set-strategic-number sn-camp-max-distance 13)
+	(set-strategic-number sn-camp-max-distance 9)
 	(disable-self)
 )
 
+(defrule
+	(timer-triggered t-proc-ladder)
+	(goal carbon-proc-wanted YES)
+	(strategic-number sn-camp-max-distance == 17)
+	(building-type-count-total BLDG-DROPCARBON == 0)
+=>
+	(set-strategic-number sn-camp-max-distance 19)
+	(set-goal carbon-proc-wanted NO)
+)
+
+(defrule
+	(timer-triggered t-proc-ladder)
+	(goal carbon-proc-wanted YES)
+	(strategic-number sn-camp-max-distance == 15)
+	(building-type-count-total BLDG-DROPCARBON == 0)
+=>
+	(set-strategic-number sn-camp-max-distance 17)
+	(set-goal carbon-proc-wanted NO)
+)
+
+(defrule
+	(timer-triggered t-proc-ladder)
+	(goal carbon-proc-wanted YES)
+	(strategic-number sn-camp-max-distance == 13)
+	(building-type-count-total BLDG-DROPCARBON == 0)
+=>
+	(set-strategic-number sn-camp-max-distance 15)
+	(set-goal carbon-proc-wanted NO)
+)
+
+(defrule
+	(timer-triggered t-proc-ladder)
+	(goal carbon-proc-wanted YES)
+	(strategic-number sn-camp-max-distance == 11)
+	(building-type-count-total BLDG-DROPCARBON == 0)
+=>
+	(set-strategic-number sn-camp-max-distance 13)
+	(set-goal carbon-proc-wanted NO)
+)
+
+(defrule
+	(timer-triggered t-proc-ladder)
+	(goal carbon-proc-wanted YES)
+	(strategic-number sn-camp-max-distance == 9)
+	(building-type-count-total BLDG-DROPCARBON == 0)
+=>
+	(set-strategic-number sn-camp-max-distance 11)
+	(set-goal carbon-proc-wanted NO)
+)
+
+
+; SN sn-camp-max-distance=18
 (defrule
 	(building-type-count-total BLDG-DROPCARBON > 0) ; one is being built
 =>
@@ -131,10 +183,11 @@
 	(disable-self)
 )
 
+; Set camplevel=2 (+2 SN)
 (defrule
+	(strategic-number sn-camp-max-distance <= 30)
 	(building-type-count-total BLDG-DROPCARBON >= 2) ; two built
 	(dropsite-min-distance carbon > 6) ; and carbon's still really far away
-	(strategic-number sn-camp-max-distance <= 30)
 =>
 	(set-strategic-number sn-camp-max-distance 30) ; map shenanigans
 	(set-strategic-number sn-maximum-carbon-drop-distance 30) ; allow walking ages for it
@@ -142,19 +195,21 @@
 	(disable-self)
 )
 
+; Set camplevel=2 (+1 SN)
 (defrule
+	(strategic-number sn-camp-max-distance < 30)
 	(or
 		(building-type-count BLDG-DROPMETAL > 0) ; or to alleviate minor issues where two nova procs were being built before ore proc/etc
 		(building-type-count BLDG-DROPNOVA > 0)
 	)
 	(building-type-count BLDG-DROPCARBON > 0)
-	(strategic-number sn-camp-max-distance < 30)
 =>
 	(set-strategic-number sn-camp-max-distance 30)
 	(set-goal camplevel 2)
 	(disable-self)
 )
 
+; Set camplevel=2 (+1 SN) - TL3
 (defrule
 	(current-age == tech-level-3)
 	(strategic-number sn-camp-max-distance < 30)
@@ -163,6 +218,7 @@
 	(set-goal camplevel 2)
 	(disable-self)
 )
+; Set camplevel=3 (+1 SN) - TL4
 (defrule
 	(current-age == tech-level-4)
 	(strategic-number sn-camp-max-distance < 40)
@@ -172,6 +228,7 @@
 	(disable-self)
 )
 
+; Set camplevel=3 (+1 SN) - TL2
 (defrule
 	(current-age == tech-level-2)
 	(game-time > 2700) ; 45min
@@ -181,6 +238,7 @@
 	(set-goal camplevel 3)
 	(disable-self)
 )
+; Set camplevel=3 (+1 SN) - TL3
 (defrule
 	(current-age == tech-level-3)
 	(game-time > 2700) ; 45min
@@ -191,6 +249,7 @@
 	(disable-self)
 )
 
+; Set camplevel=4 (+1 SN) - TL4
 (defrule
 	(current-age == tech-level-4)
 	(game-time > 2400) ; 40min
@@ -201,6 +260,7 @@
 	(disable-self)
 )
 
+; Set camplevel=5 (+1 SN) - TL3
 (defrule
 	(current-age == tech-level-3)
 	(game-time > 5400) ; 1h30
@@ -210,6 +270,7 @@
 	(set-goal camplevel 5)
 	(disable-self)
 )
+; Set camplevel=5 (+1 SN) - TL4
 (defrule
 	(current-age == tech-level-4)
 	(game-time > 3600) ; 1hr
@@ -219,6 +280,7 @@
 	(set-goal camplevel 5)
 	(disable-self)
 )
+; Set camplevel=6 (+1 SN) - TL4
 (defrule
 	(current-age == tech-level-4)
 	(game-time > 5400) ; 1h30
@@ -230,7 +292,9 @@
 )
 
 
-;======================= TOWN SIZE ATTACK ASSIST
+; -----------------------------------------------------
+; *** Chapter 4: TOWN SIZE ATTACK ASSIST ***
+; -----------------------------------------------------
 
 ; so, when town size attack is turned off
 ; it is set to EXHAUSTED
@@ -259,13 +323,14 @@
 
 (defrule
 	(goal attackTSAhold EXHAUSTED)
-	(goal townsizetrackerthree DENIED) 
+	(goal townsizetrackerthree DENIED)
 =>
 	(set-goal townsizetrackerthree DISABLE-1)
 	(disable-timer t-townsize)
 	(enable-timer t-townsize 60) ; tons of time
 )
 
+; Set townsizetrackerthree=ALLOW
 (defrule
 	(goal townsizetrackerthree DISABLE-1)
 	(timer-triggered t-townsize)
@@ -290,8 +355,8 @@
 =>
 	(set-strategic-number sn-maximum-town-size TL2-townsize-smol)
 	(set-strategic-number sn-sentry-distance TL2-sentry-distance)
-	; (chat-local-to-self "WAFFLE: TS Mismatch, TS now SMOL")
 )
+; SN sn-maximum-town-size=TL2-townsize, sn-sentry-distance=TL2-sentry-distance - TL2
 (defrule
 	(current-age == tech-level-2)
 	(goal attackTSAhold EXHAUSTED)
@@ -300,8 +365,8 @@
 =>
 	(set-strategic-number sn-maximum-town-size TL2-townsize)
 	(set-strategic-number sn-sentry-distance TL2-sentry-distance)
-	; (chat-local-to-self "WAFFLE: TS Mismatch, TS now NORM")
 )
+; SN sn-maximum-town-size=TL2-townsize-big, sn-sentry-distance=TL2-sentry-distance - TL2
 (defrule
 	(current-age == tech-level-2)
 	(goal attackTSAhold EXHAUSTED)
@@ -310,8 +375,8 @@
 =>
 	(set-strategic-number sn-maximum-town-size TL2-townsize-big)
 	(set-strategic-number sn-sentry-distance TL2-sentry-distance)
-	; (chat-local-to-self "WAFFLE: TS Mismatch, TS now BIG")
 )
+; SN sn-maximum-town-size=TL2-townsize-bigger, sn-sentry-distance=TL2-sentry-distance - TL2
 (defrule
 	(current-age == tech-level-2)
 	(goal attackTSAhold EXHAUSTED)
@@ -320,7 +385,6 @@
 =>
 	(set-strategic-number sn-maximum-town-size TL2-townsize-bigger)
 	(set-strategic-number sn-sentry-distance TL2-sentry-distance)
-	; (chat-local-to-self "WAFFLE: TS Mismatch, TS now BIGGER")
 )
 
 
@@ -333,8 +397,8 @@
 =>
 	(set-strategic-number sn-maximum-town-size TL3-townsize-smol)
 	(set-strategic-number sn-sentry-distance TL3-sentry-distance)
-	; (chat-local-to-self "WAFFLE: TS Mismatch, TS now SMOL")
 )
+; SN sn-maximum-town-size=TL3-townsize, sn-sentry-distance=TL3-sentry-distance - TL3
 (defrule
 	(current-age == tech-level-3)
 	(goal attackTSAhold EXHAUSTED)
@@ -343,8 +407,8 @@
 =>
 	(set-strategic-number sn-maximum-town-size TL3-townsize)
 	(set-strategic-number sn-sentry-distance TL3-sentry-distance)
-	; (chat-local-to-self "WAFFLE: TS Mismatch, TS now NORM")
 )
+; SN sn-maximum-town-size=TL3-townsize-big, sn-sentry-distance=TL3-sentry-distance - TL3
 (defrule
 	(current-age == tech-level-3)
 	(goal attackTSAhold EXHAUSTED)
@@ -353,8 +417,8 @@
 =>
 	(set-strategic-number sn-maximum-town-size TL3-townsize-big)
 	(set-strategic-number sn-sentry-distance TL3-sentry-distance)
-	; (chat-local-to-self "WAFFLE: TS Mismatch, TS now BIG")
 )
+; SN sn-maximum-town-size=TL3-townsize-bigger, sn-sentry-distance=TL3-sentry-distance - TL3
 (defrule
 	(current-age == tech-level-3)
 	(goal attackTSAhold EXHAUSTED)
@@ -363,7 +427,6 @@
 =>
 	(set-strategic-number sn-maximum-town-size TL3-townsize-bigger)
 	(set-strategic-number sn-sentry-distance TL3-sentry-distance)
-	; (chat-local-to-self "WAFFLE: TS Mismatch, TS now BIGGER")
 )
 
 ; tech 4
@@ -375,8 +438,8 @@
 =>
 	(set-strategic-number sn-maximum-town-size TL4-townsize-smol)
 	(set-strategic-number sn-sentry-distance TL4-sentry-distance)
-	; (chat-local-to-self "WAFFLE: TS Mismatch, TS now SMOL")
 )
+; SN sn-maximum-town-size=TL4-townsize, sn-sentry-distance=TL4-sentry-distance - TL4
 (defrule
 	(current-age == tech-level-4)
 	(goal attackTSAhold EXHAUSTED)
@@ -385,8 +448,8 @@
 =>
 	(set-strategic-number sn-maximum-town-size TL4-townsize)
 	(set-strategic-number sn-sentry-distance TL4-sentry-distance)
-	; (chat-local-to-self "WAFFLE: TS Mismatch, TS now NORM")
 )
+; SN sn-maximum-town-size=TL4-townsize-big, sn-sentry-distance=TL4-sentry-distance - TL4
 (defrule
 	(current-age == tech-level-4)
 	(goal attackTSAhold EXHAUSTED)
@@ -395,8 +458,8 @@
 =>
 	(set-strategic-number sn-maximum-town-size TL4-townsize-big)
 	(set-strategic-number sn-sentry-distance TL4-sentry-distance)
-	; (chat-local-to-self "WAFFLE: TS Mismatch, TS now BIG")
 )
+; SN sn-maximum-town-size=TL4-townsize-bigger, sn-sentry-distance=TL4-sentry-distance - TL4
 (defrule
 	(current-age == tech-level-4)
 	(goal attackTSAhold EXHAUSTED)
@@ -405,19 +468,20 @@
 =>
 	(set-strategic-number sn-maximum-town-size TL4-townsize-bigger)
 	(set-strategic-number sn-sentry-distance TL4-sentry-distance)
-	; (chat-local-to-self "WAFFLE: TS Mismatch, TS now BIGGER")
 )
 
 ; Normal town-size and TSA controllers own WATER's radius too. A separate
 ; continuous shoreline clamp fought their expansion and rewrote it each pass.
 
-;=======================TL1 RULES
+; -----------------------------------------------------
+; *** Chapter 5: TL1 TOWN SIZE ***
+; -----------------------------------------------------
 
 (defrule
 	(true)
 =>
-	(set-strategic-number sn-sentry-distance 14)
-	(set-strategic-number sn-maximum-town-size 14)
+	(set-strategic-number sn-sentry-distance 16) ; TL1 town size raised 2 tiles at each step (2026-11-25)
+	(set-strategic-number sn-maximum-town-size 16)
 	(set-strategic-number sn-zero-priority-distance 250)
 
 	(set-strategic-number sn-maximum-gaia-attack-response 2)
@@ -425,7 +489,9 @@
 	(disable-self)
 )
 
+; SN sn-sentry-distance=18, sn-maximum-town-size=18 - TL1
 (defrule
+	(current-age == tech-level-1)
 	(or
 		(game-time > 240) ; up town size a bit once enough time has passed
 		(and
@@ -433,13 +499,13 @@
 			(building-type-count-total BLDG-DROPCHOW > 0)
 		)
 	)
-	(current-age == tech-level-1)
 =>
-	(set-strategic-number sn-sentry-distance 16)
-    (set-strategic-number sn-maximum-town-size 16)
+	(set-strategic-number sn-sentry-distance 18)
+	(set-strategic-number sn-maximum-town-size 18)
 	(disable-self) ; >.<
 )
 
+; SN sn-sentry-distance=20, sn-maximum-town-size=20 - TL1
 (defrule
 	(current-age == tech-level-1)
 	(or
@@ -450,14 +516,15 @@
 		)
 	)
 =>
-	(set-strategic-number sn-sentry-distance 18)
-    (set-strategic-number sn-maximum-town-size 18)
+	(set-strategic-number sn-sentry-distance 20)
+	(set-strategic-number sn-maximum-town-size 20)
 	(disable-self)
 )
 
 
+; SN sn-carbon-dropsite-distance=1 once the first Carbon Proc is placed
 (defrule
-	(building-type-count BLDG-DROPCARBON > 0)
+	(building-type-count-total BLDG-DROPCARBON > 0)
 =>
 	(set-strategic-number sn-carbon-dropsite-distance 1)
 	(disable-self)
@@ -497,13 +564,13 @@
 	(game-time < raiders-timeout)
 	(building-type-count BLDG-MAIN == 0) ; Raiders
 =>
-	(set-strategic-number sn-minimum-civilian-explorers 6) 
+	(set-strategic-number sn-minimum-civilian-explorers 6)
 	(set-strategic-number sn-cap-civilian-explorers 6)	; maximal scouts
 	(set-strategic-number sn-cap-civilian-builders 200)
 	(set-strategic-number sn-cap-civilian-gatherers 200)
 	(set-strategic-number sn-percent-civilian-explorers 100) ; 100 needed for all three workers to go scouting
 	(set-strategic-number sn-percent-civilian-builders 0) ; game is somehow intelligent enough to assign builders when needed
-	(set-strategic-number sn-percent-civilian-gatherers 0) 
+	(set-strategic-number sn-percent-civilian-gatherers 0)
 	;(set-strategic-number sn-number-forward-builders 0) ; HELP
 	;(set-strategic-number sn-number-forward-gatherers 0)
 	(disable-self)
@@ -515,8 +582,8 @@
 
 
 (defrule
-	(building-type-count BLDG-MAIN > 0)
 	(game-time > 120)
+	(building-type-count BLDG-MAIN > 0)
 =>
 	(set-strategic-number sn-minimum-civilian-explorers 0) ; no more scouting
 	(set-strategic-number sn-cap-civilian-explorers 0)
@@ -529,19 +596,21 @@
 )
 
 
-;=======================TL2 RULES
+; -----------------------------------------------------
+; *** Chapter 6: TL2 TOWN SIZE ***
+; -----------------------------------------------------
 (defrule
-        (current-age >= tech-level-2)
+	(current-age >= tech-level-2)
 =>
-		(set-strategic-number sn-sentry-distance TL2-sentry-distance)
-        (set-strategic-number sn-maximum-town-size TL2-townsize)
-		(set-goal townsizetracker NORM)
+	(set-strategic-number sn-sentry-distance TL2-sentry-distance)
+	(set-strategic-number sn-maximum-town-size TL2-townsize)
+	(set-goal townsizetracker NORM)
 
-        (set-strategic-number sn-percent-civilian-builders 50)
-        (set-strategic-number sn-percent-civilian-gatherers 50)
+	(set-strategic-number sn-percent-civilian-builders 50)
+	(set-strategic-number sn-percent-civilian-gatherers 50)
 
-		(set-strategic-number sn-allow-civilian-defense 0)
-        (disable-self)
+	(set-strategic-number sn-allow-civilian-defense 0)
+	(disable-self)
 )
 
 
@@ -549,16 +618,16 @@
 ; set townsize to usual at T2
 ; oh no, there are enemy buildings in town! hold current townsize for like 10s to give military units enough of a chance to get their act together
 ; and then go to small townsize
-; and start a timer for like 2-5min 
+; and start a timer for like 2-5min
 ; when timer goes off
-; try increasing back to T2 regular townsize 
+; try increasing back to T2 regular townsize
 ; if there are enemy buildings, do the whole shebang all over again
-; if there are not, continue as normal 
+; if there are not, continue as normal
 
 ; then when it comes to being jammed
 ; check if either population headroom is high when housing headroom is not - actually, no, cause if a unit gets killed in combat this will mistakenly fire
-; or if buildings have not been built 
-; and carbon is in play 
+; or if buildings have not been built
+; and carbon is in play
 ; check to see if those conditions hold for like 2-3min (to avoid situations where the AI gets an influx of res from cheat)
 ; if so, increase
 
@@ -567,17 +636,17 @@
 
 (defrule
 	(current-age == tech-level-2)
-	(enemy-buildings-in-town)
 	(goal townsizetrackertwo NULL)
 	(goal townsizetrackerthree ALLOW) ; needed to avoid an issue where enemy buildings did not update quickly enough after TSA ended
 	(goal attackTSAhold EXHAUSTED) ; when TSA is active, do not adjust townsize
-=>		
+	(enemy-buildings-in-town)
+=>
 	(set-goal townsizetrackertwo GETYOURUNITSTOGETHER)
 	(disable-timer t-townsize)
 	(enable-timer t-townsize 10) ; Give it 10s for units to get their bearing
-	; (chat-local-to-self "WAFFLE: T2 enemy building. Starting 10s timer")
 )
 
+; Set townsizetrackertwo=WAITING, townsizetracker=SMOL (+2 SN) - TL2
 (defrule
 	(current-age == tech-level-2)
 	(goal townsizetrackertwo GETYOURUNITSTOGETHER)
@@ -588,11 +657,11 @@
 	(set-goal townsizetracker SMOL)
 	(set-strategic-number sn-maximum-town-size TL2-townsize-smol)
 	(set-strategic-number sn-sentry-distance TL2-sentry-distance)
-	; (chat-local-to-self "WAFFLE: T2 Enemy Building. TS Smol. Start timer")
 	(disable-timer t-townsize)
 	(enable-timer t-townsize 300) ; 5min ought to be enough to poke our head above the water again and see if those buildings have gone
 )
 
+; Set townsizetrackertwo=NULL, townsizetracker=NORM (+2 SN) - TL2
 (defrule
 	(current-age == tech-level-2)
 	(goal townsizetrackertwo WAITING)
@@ -604,7 +673,6 @@
 	(set-goal townsizetracker NORM)
 	(set-strategic-number sn-maximum-town-size TL2-townsize)
 	(set-strategic-number sn-sentry-distance TL2-sentry-distance)
-	; (chat-local-to-self "WAFFLE: T2 Smol Timeout. Increasing to Norm")
 	(disable-timer t-townsize)
 
 )
@@ -615,24 +683,23 @@
 (defrule
 	(current-age == tech-level-2)
 	(current-age-time > 450) ; give it a bit!
+	(not (goal townsizetrackertwo NOBUILDINGS))
 	(or
 		(carbon-amount > 300)
 		(escrow-amount carbon > 300) ; if we can actually afford them
 	)
 	(or
-			(building-type-count-total BLDG-TRAINMECH == 0)
-			(or
-				(building-type-count-total BLDG-SPACEPORT == 0)
-				(building-type-count-total BLDG-WARCTR == 0)
-			)
+		(building-type-count-total BLDG-TRAINMECH == 0)
+		(or
+			(building-type-count-total BLDG-SPACEPORT == 0)
+			(building-type-count-total BLDG-WARCTR == 0)
+		)
 	)
-	(not (goal townsizetrackertwo NOBUILDINGS))
 	(not (town-under-attack))
 =>
 	(set-goal townsizetrackertwo NOBUILDINGS)
 	(disable-timer t-townsize)
 	(enable-timer t-townsize 300) ; 5min to build them
-	; (chat-local-to-self "WAFFLE: T2 TS: No bldgs. Timer on")
 )
 
 ; if we have them, cancel the timer
@@ -646,61 +713,58 @@
 =>
 	(disable-timer t-townsize)
 	(set-goal townsizetrackertwo NULL)
-	; (chat-local-to-self "WAFFLE: T2 TS: Yes bldgs. Disabling timer")
 )
 
 ; if we don't when timer runs out, increase townsize
 
 (defrule
 	(current-age == tech-level-2)
-	(or
-			(building-type-count-total BLDG-TRAINMECH == 0)
-			(or
-				(building-type-count-total BLDG-SPACEPORT == 0)
-				(building-type-count-total BLDG-WARCTR == 0)
-			)
-	)
 	(goal townsizetrackertwo NOBUILDINGS)
-	(goal townsizetracker NORM) 
+	(goal townsizetracker NORM)
 	(timer-triggered t-townsize)
 	(goal attackTSAhold EXHAUSTED) ; except if TSA is on
+	(or
+		(building-type-count-total BLDG-TRAINMECH == 0)
+		(or
+			(building-type-count-total BLDG-SPACEPORT == 0)
+			(building-type-count-total BLDG-WARCTR == 0)
+		)
+	)
 =>
 	(set-goal townsizetrackertwo NULL)
-	
+
 	(set-goal townsizetracker BIG)
 	(set-strategic-number sn-sentry-distance TL2-sentry-distance)
 	(set-strategic-number sn-maximum-town-size TL2-townsize-big)
-	
+
 	(disable-timer t-townsize)
 	(enable-timer t-townsize 300) ; Check for another 5min
-	
-	; (chat-local-to-self "WAFFLE: T2 Town Size Big")
+
 )
 
 ; if we STILL have no space for our buildings
 (defrule
 	(current-age == tech-level-2)
-	(or
-			(building-type-count-total BLDG-TRAINMECH == 0)
-			(or
-				(building-type-count-total BLDG-SPACEPORT == 0)
-				(building-type-count-total BLDG-WARCTR == 0)
-			)
-	)
 	(goal townsizetrackertwo NOBUILDINGS)
-	(goal townsizetracker BIG) 
+	(goal townsizetracker BIG)
 	(timer-triggered t-townsize)
 	(goal attackTSAhold EXHAUSTED)
+	(or
+		(building-type-count-total BLDG-TRAINMECH == 0)
+		(or
+			(building-type-count-total BLDG-SPACEPORT == 0)
+			(building-type-count-total BLDG-WARCTR == 0)
+		)
+	)
 =>
 	(set-goal townsizetrackertwo NULL)
-	
+
 	(set-goal townsizetracker BIGGER)
 	(set-strategic-number sn-sentry-distance TL2-sentry-distance)
 	(set-strategic-number sn-maximum-town-size TL2-townsize-bigger)
-	
+
 	(disable-timer t-townsize)
-	
-	; (chat-local-to-self "WAFFLE: T2 Town Size Bigger")
+
 )
 
 
@@ -708,39 +772,42 @@
 
 
 
-;======================== TL3 RULES
+; -----------------------------------------------------
+; *** Chapter 7: TL3 TOWN SIZE ***
+; -----------------------------------------------------
 ;see age advancement rules for strategic number-settings <-- apparently not lol
 
 (defrule
-        (current-age == tech-level-3)
+	(current-age == tech-level-3)
 =>
-        (set-strategic-number sn-sentry-distance TL3-sentry-distance)
-        (set-strategic-number sn-maximum-town-size TL3-townsize)
-		(set-strategic-number sn-percent-civilian-builders 50)
-        (set-strategic-number sn-percent-civilian-gatherers 50)
-		
-		(set-strategic-number sn-allow-civilian-defense 0)
+	(set-strategic-number sn-sentry-distance TL3-sentry-distance)
+	(set-strategic-number sn-maximum-town-size TL3-townsize)
+	(set-strategic-number sn-percent-civilian-builders 50)
+	(set-strategic-number sn-percent-civilian-gatherers 50)
 
-		(disable-timer t-townsize) ; whatever it was doing was irrelvant
-		(set-goal townsizetrackertwo NULL)
-		(set-goal townsizetracker NORM)
+	(set-strategic-number sn-allow-civilian-defense 0)
 
-        (disable-self)
+	(disable-timer t-townsize) ; whatever it was doing was irrelvant
+	(set-goal townsizetrackertwo NULL)
+	(set-goal townsizetracker NORM)
+
+	(disable-self)
 )
 
+; Set townsizetrackertwo=GETYOURUNITSTOGETHER - TL3
 (defrule
 	(current-age == tech-level-3)
-	(enemy-buildings-in-town)
 	(goal townsizetrackertwo NULL)
 	(goal attackTSAhold EXHAUSTED) ; not TSA
 	(goal townsizetrackerthree ALLOW) ; needed to avoid an issue where enemy buildings did not update quickly enough after TSA ended
-=>		
+	(enemy-buildings-in-town)
+=>
 	(set-goal townsizetrackertwo GETYOURUNITSTOGETHER)
 	(disable-timer t-townsize)
 	(enable-timer t-townsize 20) ; Give it 20s for units to get their bearing
-	; (chat-local-to-self "WAFFLE: T3 enemy building. Starting 20s timer")
 )
 
+; Set townsizetrackertwo=WAITING, townsizetracker=SMOL (+2 SN) - TL3
 (defrule
 	(current-age == tech-level-3)
 	(goal townsizetrackertwo GETYOURUNITSTOGETHER)
@@ -751,21 +818,8 @@
 	(set-goal townsizetracker SMOL)
 	(set-strategic-number sn-maximum-town-size TL3-townsize-smol)
 	(set-strategic-number sn-sentry-distance TL3-sentry-distance)
-	; (chat-local-to-self "WAFFLE: T3 Enemy Building. TS Smol. Start timer")
 	(disable-timer t-townsize)
 	(enable-timer t-townsize 300) ; 5min ought to be enough to poke our head above the water again and see if those buildings have gone
-)
-
-(defrule
-	(current-age == tech-level-3)
-	(goal townsizetrackertwo WAITING)
-	(timer-triggered t-townsize)
-	(enemy-buildings-in-town) ; if buildings remain, try again in another 120s
-	(false) ; disable
-=>
-	(disable-timer t-townsize)
-	(enable-timer t-townsize 60)
-
 )
 
 (defrule
@@ -779,7 +833,6 @@
 	(set-goal townsizetracker NORM)
 	(set-strategic-number sn-maximum-town-size TL3-townsize)
 	(set-strategic-number sn-sentry-distance TL3-sentry-distance)
-	; (chat-local-to-self "WAFFLE: T3 Smol Timeout. Increasing to Norm")
 	(disable-timer t-townsize)
 
 )
@@ -790,28 +843,27 @@
 (defrule
 	(current-age == tech-level-3)
 	(current-age-time > 900)
+	(not (goal townsizetrackertwo NOBUILDINGS))
+	(not (difficulty == easiest)) ; only builds 1 TC
 	(or
 		(carbon-amount > 400)
 		(escrow-amount carbon > 400)
 	)
 	(or
-			(building-type-count-total BLDG-TRAINAIR == 0)
+		(building-type-count-total BLDG-TRAINAIR == 0)
+		(or
+			(building-type-count-total BLDG-RESCTR == 0)
 			(or
-				(building-type-count-total BLDG-RESCTR == 0)
-				(or
-					(building-type-count-total BLDG-TRAINHEAVY == 0)
-					(building-type-count-total BLDG-MAIN < 2)
-				)
+				(building-type-count-total BLDG-TRAINHEAVY == 0)
+				(building-type-count-total BLDG-MAIN < 2)
 			)
 		)
-	(not (goal townsizetrackertwo NOBUILDINGS))
+	)
 	(not (town-under-attack))
-	(not (difficulty == easiest)) ; only builds 1 TC
 =>
 	(set-goal townsizetrackertwo NOBUILDINGS)
 	(disable-timer t-townsize)
 	(enable-timer t-townsize 300) ; 5min to build them
-	; (chat-local-to-self "WAFFLE: T3 TS: No bldgs. Timer on")
 )
 
 ; if we have them, cancel the timer
@@ -826,67 +878,64 @@
 =>
 	(disable-timer t-townsize)
 	(set-goal townsizetrackertwo NULL)
-	; (chat-local-to-self "WAFFLE: T3 TS: Yes bldgs. Disabling timer")
 )
 
 ; if we don't when timer runs out, increase townsize
 
 (defrule
 	(current-age == tech-level-3)
-	(or
-			(building-type-count-total BLDG-TRAINAIR == 0)
-			(or
-				(building-type-count-total BLDG-RESCTR == 0)
-				(or
-					(building-type-count-total BLDG-TRAINHEAVY == 0)
-					(building-type-count-total BLDG-MAIN < 2)
-				)
-			)
-		)
 	(goal townsizetrackertwo NOBUILDINGS)
-	(goal townsizetracker NORM) 
+	(goal townsizetracker NORM)
 	(timer-triggered t-townsize)
 	(goal attackTSAhold EXHAUSTED)
+	(or
+		(building-type-count-total BLDG-TRAINAIR == 0)
+		(or
+			(building-type-count-total BLDG-RESCTR == 0)
+			(or
+				(building-type-count-total BLDG-TRAINHEAVY == 0)
+				(building-type-count-total BLDG-MAIN < 2)
+			)
+		)
+	)
 =>
 	(set-goal townsizetrackertwo NULL)
-	
+
 	(set-goal townsizetracker BIG)
 	(set-strategic-number sn-sentry-distance TL3-sentry-distance)
 	(set-strategic-number sn-maximum-town-size TL3-townsize-big)
-	
+
 	(disable-timer t-townsize)
 	(enable-timer t-townsize 300) ; Check for another 5min
-	
-	; (chat-local-to-self "WAFFLE: T3 Town Size Big")
+
 )
 
 ; if we STILL have no space for our buildings
 (defrule
 	(current-age == tech-level-3)
-	(or
-			(building-type-count-total BLDG-TRAINAIR == 0)
-			(or
-				(building-type-count-total BLDG-RESCTR == 0)
-				(or
-					(building-type-count-total BLDG-TRAINHEAVY == 0)
-					(building-type-count-total BLDG-MAIN < 2)
-				)
-			)
-		)
 	(goal townsizetrackertwo NOBUILDINGS)
-	(goal townsizetracker BIG) 
+	(goal townsizetracker BIG)
 	(timer-triggered t-townsize)
 	(goal attackTSAhold EXHAUSTED)
+	(or
+		(building-type-count-total BLDG-TRAINAIR == 0)
+		(or
+			(building-type-count-total BLDG-RESCTR == 0)
+			(or
+				(building-type-count-total BLDG-TRAINHEAVY == 0)
+				(building-type-count-total BLDG-MAIN < 2)
+			)
+		)
+	)
 =>
 	(set-goal townsizetrackertwo NULL)
-	
+
 	(set-goal townsizetracker BIGGER)
 	(set-strategic-number sn-sentry-distance TL3-sentry-distance)
 	(set-strategic-number sn-maximum-town-size TL3-townsize-bigger)
-	
+
 	(disable-timer t-townsize)
-	
-	; (chat-local-to-self "WAFFLE: T3 Town Size Bigger")
+
 )
 
 
@@ -894,43 +943,45 @@
 
 
 
-;=============================TL4 RULES
+; -----------------------------------------------------
+; *** Chapter 8: TL4 TOWN SIZE ***
+; -----------------------------------------------------
 ;see age advancement rules for strategic number-settings
 (defrule
-        (current-age == tech-level-4)
+	(current-age == tech-level-4)
 =>
-		(set-strategic-number sn-sentry-distance TL4-sentry-distance)
-        (set-strategic-number sn-maximum-town-size TL4-townsize)
-        (set-strategic-number sn-percent-civilian-builders 50)
-        (set-strategic-number sn-percent-civilian-gatherers 50)
-		
-        (set-strategic-number sn-maximum-food-drop-distance 9)
-        (set-strategic-number sn-maximum-hunt-drop-distance 50)
+	(set-strategic-number sn-sentry-distance TL4-sentry-distance)
+	(set-strategic-number sn-maximum-town-size TL4-townsize)
+	(set-strategic-number sn-percent-civilian-builders 50)
+	(set-strategic-number sn-percent-civilian-gatherers 50)
 
-        ; (set-strategic-number sn-max-unpowered-buildings 1) ; was originally 0
-		(set-strategic-number sn-allow-civilian-defense 0)
-		
-		(disable-timer t-townsize) ; whatever it was doing was irrelvant
-		(set-goal townsizetrackertwo NULL)
-		(set-goal townsizetracker NORM)
+	(set-strategic-number sn-maximum-food-drop-distance 9)
+	(set-strategic-number sn-maximum-hunt-drop-distance 50)
 
-        (disable-self)
+	; (set-strategic-number sn-max-unpowered-buildings 1) ; was originally 0
+	(set-strategic-number sn-allow-civilian-defense 0)
+
+	(disable-timer t-townsize) ; whatever it was doing was irrelvant
+	(set-goal townsizetrackertwo NULL)
+	(set-goal townsizetracker NORM)
+
+	(disable-self)
 )
 
-; resource distances that the AI will walk to a dropoff 
+; resource distances that the AI will walk to a dropoff
 (defrule
-        (current-age == tech-level-4)
-		(current-age-time > 1800) ; 30min into T4
+	(current-age == tech-level-4)
+	(current-age-time > 1800) ; 30min into T4
 =>
-        (set-strategic-number sn-maximum-carbon-drop-distance 50)
-        (set-strategic-number sn-maximum-food-drop-distance 9)
-        (set-strategic-number sn-maximum-hunt-drop-distance 50)
+	(set-strategic-number sn-maximum-carbon-drop-distance 50)
+	(set-strategic-number sn-maximum-food-drop-distance 9)
+	(set-strategic-number sn-maximum-hunt-drop-distance 50)
 
-        (set-strategic-number sn-maximum-fish-boat-drop-distance 45)
-        (set-strategic-number sn-maximum-nova-drop-distance 20)
-        (set-strategic-number sn-maximum-metal-drop-distance 20)
-		
-        (disable-self)
+	(set-strategic-number sn-maximum-fish-boat-drop-distance 45)
+	(set-strategic-number sn-maximum-nova-drop-distance 20)
+	(set-strategic-number sn-maximum-metal-drop-distance 20)
+
+	(disable-self)
 )
 
 ; upon reaching TL4
@@ -944,7 +995,6 @@
 	(set-goal townsizetracker SMOL)
 	(set-strategic-number sn-maximum-town-size TL4-townsize-smol)
 	(set-strategic-number sn-sentry-distance TL4-sentry-distance)
-	; (chat-local-to-self "WAFFLE: T4 Start. TS Smol. Start timer")
 	(disable-timer t-townsize)
 	(enable-timer t-townsize 420)
 	(disable-self)
@@ -953,19 +1003,20 @@
 
 
 
+; Set townsizetrackertwo=GETYOURUNITSTOGETHER - TL4
 (defrule
 	(current-age == tech-level-4)
-	(enemy-buildings-in-town)
 	(goal townsizetrackertwo NULL)
 	(goal attackTSAhold EXHAUSTED)
 	(goal townsizetrackerthree ALLOW) ; needed to avoid an issue where enemy buildings did not update quickly enough after TSA ended
-=>		
+	(enemy-buildings-in-town)
+=>
 	(set-goal townsizetrackertwo GETYOURUNITSTOGETHER)
 	(disable-timer t-townsize)
 	(enable-timer t-townsize 20) ; Give it 20s for units to get their bearing
-	; (chat-local-to-self "WAFFLE: T4 enemy building. Starting 20s timer")
 )
 
+; Set townsizetrackertwo=WAITING, townsizetracker=SMOL (+2 SN) - TL4
 (defrule
 	(current-age == tech-level-4)
 	(goal townsizetrackertwo GETYOURUNITSTOGETHER)
@@ -976,21 +1027,8 @@
 	(set-goal townsizetracker SMOL)
 	(set-strategic-number sn-maximum-town-size TL4-townsize-smol)
 	(set-strategic-number sn-sentry-distance TL4-sentry-distance)
-	; (chat-local-to-self "WAFFLE: T4 Enemy Building. TS Smol. Start timer")
 	(disable-timer t-townsize)
 	(enable-timer t-townsize 300) ; 5min ought to be enough to poke our head above the water again and see if those buildings have gone
-)
-
-(defrule
-	(current-age == tech-level-4)
-	(goal townsizetrackertwo WAITING)
-	(timer-triggered t-townsize)
-	(enemy-buildings-in-town) ; if buildings remain, try again in another 120s
-	(false) ; disable
-=>
-	(disable-timer t-townsize)
-	(enable-timer t-townsize 60)
-
 )
 
 (defrule
@@ -1004,7 +1042,6 @@
 	(set-goal townsizetracker NORM)
 	(set-strategic-number sn-maximum-town-size TL4-townsize)
 	(set-strategic-number sn-sentry-distance TL4-sentry-distance)
-	; (chat-local-to-self "WAFFLE: T4 Smol Timeout. Increasing to Norm")
 	(disable-timer t-townsize)
 
 )
@@ -1015,7 +1052,8 @@
 (defrule
 	(current-age == tech-level-4)
 	(current-age-time > 600)
-	(goal importantT4research DONE ) ; building of extra buildings is tied to this
+	(not (goal townsizetrackertwo NOBUILDINGS))
+	(not (difficulty == easiest)) ; only builds 1 TC
 	(or
 		(building-type-count-total BLDG-TRAINTROOPER < 2)
 		(or
@@ -1029,13 +1067,10 @@
 			)
 		)
 	)
-	(not (goal townsizetrackertwo NOBUILDINGS))
-	(not (difficulty == easiest)) ; only builds 1 TC
 =>
 	(set-goal townsizetrackertwo NOBUILDINGS)
 	(disable-timer t-townsize)
 	(enable-timer t-townsize 300) ; 5min to build them
-	; (chat-local-to-self "WAFFLE: T4 TS: No bldgs. Timer on")
 )
 
 ; if we have them, cancel the timer
@@ -1051,14 +1086,16 @@
 =>
 	(disable-timer t-townsize)
 	(set-goal townsizetrackertwo NULL)
-	; (chat-local-to-self "WAFFLE: T4 TS: Yes bldgs. Disabling timer")
 )
 
 ; if we don't when timer runs out, increase townsize
 
 (defrule
 	(current-age == tech-level-4)
-	(goal importantT4research DONE ) 
+	(goal townsizetrackertwo NOBUILDINGS)
+	(goal townsizetracker NORM)
+	(timer-triggered t-townsize)
+	(goal attackTSAhold EXHAUSTED)
 	(or
 		(building-type-count-total BLDG-TRAINTROOPER < 2)
 		(or
@@ -1072,27 +1109,25 @@
 			)
 		)
 	)
-	(goal townsizetrackertwo NOBUILDINGS)
-	(goal townsizetracker NORM) 
-	(timer-triggered t-townsize)
-	(goal attackTSAhold EXHAUSTED)
 =>
 	(set-goal townsizetrackertwo NULL)
-	
+
 	(set-goal townsizetracker BIG)
 	(set-strategic-number sn-sentry-distance TL4-sentry-distance)
 	(set-strategic-number sn-maximum-town-size TL4-townsize-big)
-	
+
 	(disable-timer t-townsize)
 	(enable-timer t-townsize 300) ; Check for another 5min
-	
-	; (chat-local-to-self "WAFFLE: T4 Town Size Big")
+
 )
 
 ; if we STILL have no space for our buildings
 (defrule
 	(current-age == tech-level-4)
-	(goal importantT4research DONE )
+	(goal townsizetrackertwo NOBUILDINGS)
+	(goal townsizetracker BIG)
+	(timer-triggered t-townsize)
+	(goal attackTSAhold EXHAUSTED)
 	(or
 		(building-type-count-total BLDG-TRAINTROOPER < 2)
 		(or
@@ -1106,20 +1141,15 @@
 			)
 		)
 	)
-	(goal townsizetrackertwo NOBUILDINGS)
-	(goal townsizetracker BIG) 
-	(timer-triggered t-townsize)
-	(goal attackTSAhold EXHAUSTED)
 =>
 	(set-goal townsizetrackertwo NULL)
-	
+
 	(set-goal townsizetracker BIGGER)
 	(set-strategic-number sn-sentry-distance TL4-sentry-distance)
 	(set-strategic-number sn-maximum-town-size TL4-townsize-bigger)
-	
+
 	(disable-timer t-townsize)
-	
-	; (chat-local-to-self "WAFFLE: T4 Town Size Bigger")
+
 )
 
 ; go big when your population gets high

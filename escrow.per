@@ -4,7 +4,7 @@
 ;   Controls escrow settings and release support for the AI economy.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 0: SETUP
@@ -32,6 +32,7 @@
 )
 
 
+; Set escrow - TL2
 (defrule
 	(current-age == tech-level-2)
 =>
@@ -42,10 +43,10 @@
 	(disable-self)
 )
 
+; Set escrow - TL2
 (defrule
-	(goal importantT2research DONE)
 	(current-age == tech-level-2)
-=> 
+=>
 	(set-escrow-percentage food 30)
 	(set-escrow-percentage carbon 30)
 	(set-escrow-percentage nova 20)
@@ -53,6 +54,7 @@
 	(disable-self)
 )
 
+; Release escrow - TL2
 (defrule
 	(current-age == tech-level-2)
 	(escrow-amount carbon > 300)
@@ -62,6 +64,7 @@
 
 
 
+; Set escrow - TL3
 (defrule
 	(not (goal special-map WATER))
 	(current-age == tech-level-3)
@@ -73,11 +76,11 @@
 	(disable-self)
 )
 
+; Set escrow - TL3
 (defrule
 	(not (goal special-map WATER))
-	(goal importantT3research DONE)
 	(current-age == tech-level-3)
-=> 
+=>
 	(set-escrow-percentage food 40)
 	(set-escrow-percentage carbon 30)
 	(set-escrow-percentage nova 25)
@@ -97,6 +100,7 @@
 	(disable-self)
 )
 
+; Set escrow - TL4
 (defrule
 	(current-age == tech-level-4)
 =>
@@ -107,10 +111,14 @@
 	(disable-self)
 )
 
+; Set escrow - TL4, once the key TL4 techs are in. This rule used to need
+; importantT4research DONE and nothing else; retiring that goal on 11-27 turned it into
+; (true), so it escrowed 33% carbon / 50% metal from the first second of TL1 (2026-12-04).
 (defrule
-	(goal importantT4research DONE)
-=> 
-	(set-escrow-percentage food 20) 
+	(current-age == tech-level-4)
+	(goal tl4-key-techs YES)
+=>
+	(set-escrow-percentage food 20)
 	(set-escrow-percentage carbon 33)
 	(set-escrow-percentage nova 20)
 	(set-escrow-percentage metal 50)
@@ -129,11 +137,13 @@
 =>
 	(release-escrow food)
 )
+; Release escrow
 (defrule
 	(escrow-amount carbon > 1000)
 =>
 	(release-escrow carbon)
 )
+; Release escrow
 (defrule
 	(escrow-amount nova > 1500)
 =>
@@ -144,7 +154,7 @@
 
 (defrule
 	(current-age == tech-level-4)
-	(not (goal importantT4research DONE))
+	(not (goal tl4-key-techs YES))
 =>
 	(set-escrow-percentage food 40)
 	(set-escrow-percentage carbon 60)
@@ -159,22 +169,24 @@
 ; Keep enough for major TL4 techs and defensive structures, then release excess.
 
 (defrule
-	(escrow-amount metal > 510)
 	(current-age == tech-level-4)
+	(escrow-amount metal > 510)
 =>
 	(set-escrow-percentage metal 0)
 )
 
+; Release escrow
 (defrule
-	(escrow-amount metal > 1000) 
+	(escrow-amount metal > 1000)
 =>
 	(release-escrow metal)
 	(set-escrow-percentage metal 50)
 )
 
+; Set escrow - TL4
 (defrule
-	(escrow-amount metal < 500)
 	(current-age == tech-level-4)
+	(escrow-amount metal < 500)
 =>
 	(set-escrow-percentage metal 50)
 )

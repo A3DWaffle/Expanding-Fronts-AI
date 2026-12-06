@@ -4,7 +4,7 @@
 ;   Detects map types, resources, fish, hunt, and special map conditions.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 0: SETUP
@@ -36,25 +36,30 @@
 ; =====================================================
 
 (defrule
+	(game-time < 120) ; one-shot map scan: stop checking after 2 min
 	(cc-players-unit-type-count 0 GAIA-BERRY-LINE >= 10) ; if any berries do exist on map
 =>
 	(set-goal berries-present YES)
 	(disable-self)
 )
 
+; Set hunt-present=YES
 (defrule
+	(game-time < 120) ; one-shot map scan: stop checking after 2 min
 	(cc-players-unit-type-count 0 GAIA-ANIMAL-HUNT-LINE >= 4) ; if there's at least one huntable
 =>
 	(set-goal hunt-present YES)
 	(disable-self)
 )
 
+; Set fish-present=VENTSIGHTED
 (defrule
+	(game-time < 120) ; one-shot map scan: stop checking after 2 min
+	(game-time > 3)
 	(or
 		(cc-players-unit-type-count 0 6482 > 0) ; carbon gas vent
 		(cc-players-unit-type-count 0 7091 > 0) ; tropical variant
 	)
-	(game-time > 3)
 =>
 	(set-goal fish-present VENTSIGHTED) ; increased priority, disables deleting fishing boats
 	(disable-self)
@@ -64,13 +69,13 @@
 ; *** Chapter 2: MAP-SIZE RESOURCE THRESHOLDS ***
 ; =====================================================
 
-
 #load-if-defined TINY-MAP ; 2p sized map
+; Set fish-present=YES
 (defrule
+	(game-time < 120) ; one-shot map scan: stop checking after 2 min
 	(cc-players-unit-type-count 0 GAIA-FISH-LINE >= 20) ; 10 fish total on map
 =>
 	(set-goal fish-present YES)
-	(do-nothing)
 	(disable-self)
 )
 
@@ -79,6 +84,7 @@
 ; A Tiny map should have 2 players on it, soooo
 ; 60 berries
 (defrule
+	(game-time < 120) ; one-shot map scan: stop checking after 2 min
 	(goal berries-present YES)
 	(cc-players-unit-type-count 0 GAIA-BERRY-LINE >= 60) ; remember, AI sees double
 =>
@@ -89,8 +95,8 @@
 ; one lure per player: two players is two lure
 ; AI sees double so make that 4 lure
 (defrule
-	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 4)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 4)
 =>
 	(set-strategic-number snc-lure-amount 1)
 	(disable-self)
@@ -98,22 +104,24 @@
 ; two lure per player: two players is 4 lure
 ; AI sees double so make that 8 lure
 (defrule
-	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 8)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 8)
 =>
 	(set-strategic-number snc-lure-amount 2)
 	(disable-self)
 )
+; SN snc-lure-amount=3
 (defrule
-	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 12)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 12)
 =>
 	(set-strategic-number snc-lure-amount 3)
 	(disable-self)
 )
+; SN snc-lure-amount=4
 (defrule
-	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 16)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 16)
 =>
 	(set-strategic-number snc-lure-amount 4)
 	(disable-self)
@@ -123,17 +131,20 @@
 
 #load-if-defined SMALL-MAP ; 3p sized map
 
+; Set fish-present=YES
 (defrule
+	(game-time < 120) ; one-shot map scan: stop checking after 2 min
 	(cc-players-unit-type-count 0 GAIA-FISH-LINE >= 30) ; 15 fish total on map
 =>
 	(set-goal fish-present YES)
-	(do-nothing)
 	(disable-self)
 )
 
+; Set berries-present=PLENTY
 (defrule
+	(game-time < 120) ; one-shot map scan: stop checking after 2 min
 	(goal berries-present YES)
-	(cc-players-unit-type-count 0 GAIA-BERRY-LINE >= 90) 
+	(cc-players-unit-type-count 0 GAIA-BERRY-LINE >= 90)
 =>
 	(set-goal berries-present PLENTY)
 	(disable-self)
@@ -142,29 +153,32 @@
 ; one lure per player: three players is 3 lure
 ; AI sees double so make that 6 lure
 (defrule
-	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 6)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 6)
 =>
 	(set-strategic-number snc-lure-amount 1)
 	(disable-self)
 )
+; SN snc-lure-amount=2
 (defrule
-	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 12)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 12)
 =>
 	(set-strategic-number snc-lure-amount 2)
 	(disable-self)
 )
+; SN snc-lure-amount=3
 (defrule
-	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 18)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 18)
 =>
 	(set-strategic-number snc-lure-amount 3)
 	(disable-self)
 )
+; SN snc-lure-amount=4
 (defrule
-	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 24)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 24)
 =>
 	(set-strategic-number snc-lure-amount 4)
 	(disable-self)
@@ -173,17 +187,20 @@
 
 #load-if-defined MEDIUM-MAP ; 4p sized map
 
+; Set fish-present=YES
 (defrule
+	(game-time < 120) ; one-shot map scan: stop checking after 2 min
 	(cc-players-unit-type-count 0 GAIA-FISH-LINE >= 40)
 =>
 	(set-goal fish-present YES)
-	(do-nothing)
 	(disable-self)
 )
 
+; Set berries-present=PLENTY
 (defrule
+	(game-time < 120) ; one-shot map scan: stop checking after 2 min
 	(goal berries-present YES)
-	(cc-players-unit-type-count 0 GAIA-BERRY-LINE >= 120) 
+	(cc-players-unit-type-count 0 GAIA-BERRY-LINE >= 120)
 =>
 	(set-goal berries-present PLENTY)
 	(disable-self)
@@ -191,49 +208,55 @@
 ; one lure per player is 4 lure
 ; AI sees double so make that 8
 (defrule
-	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 8)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 8)
 =>
 	(set-strategic-number snc-lure-amount 1)
 	(disable-self)
 )
+; SN snc-lure-amount=2
 (defrule
-	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 16)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 16)
 =>
 	(set-strategic-number snc-lure-amount 2)
 	(disable-self)
 )
+; SN snc-lure-amount=3
 (defrule
-	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 24)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 24)
 =>
 	(set-strategic-number snc-lure-amount 3)
 	(disable-self)
 )
+; SN snc-lure-amount=4
 (defrule
-	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 32)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 32)
 =>
 	(set-strategic-number snc-lure-amount 4)
 	(disable-self)
 )
-		
+
 #end-if
 
 #load-if-defined NORMAL-MAP ; 6p sized map
 
+; Set fish-present=YES
 (defrule
+	(game-time < 120) ; one-shot map scan: stop checking after 2 min
 	(cc-players-unit-type-count 0 GAIA-FISH-LINE >= 60)
 =>
 	(set-goal fish-present YES)
-	(do-nothing)
 	(disable-self)
 )
 
+; Set berries-present=PLENTY
 (defrule
+	(game-time < 120) ; one-shot map scan: stop checking after 2 min
 	(goal berries-present YES)
-	(cc-players-unit-type-count 0 GAIA-BERRY-LINE >= 180) 
+	(cc-players-unit-type-count 0 GAIA-BERRY-LINE >= 180)
 =>
 	(set-goal berries-present PLENTY)
 	(disable-self)
@@ -241,72 +264,79 @@
 ; one lure per player is 6 lure
 ; AI sees double so make that 12
 (defrule
-	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 12)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 12)
 =>
 	(set-strategic-number snc-lure-amount 1)
 	(disable-self)
 )
+; SN snc-lure-amount=2
 (defrule
-	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 24)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 24)
 =>
 	(set-strategic-number snc-lure-amount 2)
 	(disable-self)
 )
+; SN snc-lure-amount=3
 (defrule
-	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 36)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 36)
 =>
 	(set-strategic-number snc-lure-amount 3)
 	(disable-self)
 )
+; SN snc-lure-amount=4
 (defrule
-	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 48)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 48)
 =>
 	(set-strategic-number snc-lure-amount 4)
 	(disable-self)
 )
 
 
-		
 #end-if
 
 #load-if-defined LARGE-MAP ; 8p sized map
 
+; Set fish-present=YES
 (defrule
+	(game-time < 120) ; one-shot map scan: stop checking after 2 min
 	(cc-players-unit-type-count 0 GAIA-FISH-LINE >= 70)
 =>
 	(set-goal fish-present YES)
-	(do-nothing)
 	(disable-self)
 )
 
+; Set berries-present=PLENTY
 (defrule
+	(game-time < 120) ; one-shot map scan: stop checking after 2 min
 	(goal berries-present YES)
-	(cc-players-unit-type-count 0 GAIA-BERRY-LINE >= 240) 
+	(cc-players-unit-type-count 0 GAIA-BERRY-LINE >= 240)
 =>
 	(set-goal berries-present PLENTY)
 	(disable-self)
 )
 ; lure rules a duplicate of Giant below
-		
+
 #end-if
 
 ; #load-if-defined GIANT-MAP ; load if any map (handling for odd or extra-massive sizes)
 
 (defrule
+	(game-time < 120) ; one-shot map scan: stop checking after 2 min
 	(cc-players-unit-type-count 0 GAIA-FISH-LINE >= 80)
 =>
 	(set-goal fish-present YES)
-	(do-nothing)
 	(disable-self)
 )
 
+; Set berries-present=PLENTY
 (defrule
+	(game-time < 120) ; one-shot map scan: stop checking after 2 min
 	(goal berries-present YES)
-	(cc-players-unit-type-count 0 GAIA-BERRY-LINE >= 240) 
+	(cc-players-unit-type-count 0 GAIA-BERRY-LINE >= 240)
 =>
 	(set-goal berries-present PLENTY)
 	(disable-self)
@@ -316,32 +346,35 @@
 ; AI sees double so make that 16
 (defrule
 	(strategic-number snc-lure-amount < 1)
-	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 16)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 16)
 =>
 	(set-strategic-number snc-lure-amount 1)
 	(disable-self)
 )
+; SN snc-lure-amount=2
 (defrule
 	(strategic-number snc-lure-amount < 2)
-	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 32)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 32)
 =>
 	(set-strategic-number snc-lure-amount 2)
 	(disable-self)
 )
+; SN snc-lure-amount=3
 (defrule
 	(strategic-number snc-lure-amount < 3)
-	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 48)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 48)
 =>
 	(set-strategic-number snc-lure-amount 3)
 	(disable-self)
 )
+; SN snc-lure-amount=4
 (defrule
 	(strategic-number snc-lure-amount < 4)
-	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 64)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 64)
 =>
 	(set-strategic-number snc-lure-amount 4)
 	(disable-self)
@@ -359,67 +392,80 @@
 	(disable-self)
 )
 
+; Set allowgarbage=LOWLUREFOOD, hunt-present=YES
 (defrule
+	(or
+		(cc-players-unit-type-count 0 4423 >= 4) ; Flit, 120f
 		(or
-	(cc-players-unit-type-count 0 4423 >= 4); Flit, 120f
-		(or
-	(cc-players-unit-type-count 0 7401 >= 4); Splox, 150f
-		(or
-	(cc-players-unit-type-count 0 7435 >= 4); Kath hound, 200f
-		(or
-	(cc-players-unit-type-count 0 7437 >= 4); Ksomethingslug, 200f
-		(or
-	(cc-players-unit-type-count 0 7496 >= 4); Lisk, 200f
-		(or
-	(cc-players-unit-type-count 0 7606 >= 4); Exoboar, 220f
-		(or
-	(cc-players-unit-type-count 0 7659 >= 4); Scazz, 210f
-		(or
-	(cc-players-unit-type-count 0 7661 >= 4); Horranth, 220f
-	(cc-players-unit-type-count 0 7673 >= 4); BGlider, 210f
-	))))))))
+			(cc-players-unit-type-count 0 7401 >= 4) ; Splox, 150f
+			(or
+				(cc-players-unit-type-count 0 7435 >= 4) ; Kath hound, 200f
+				(or
+					(cc-players-unit-type-count 0 7437 >= 4) ; Ksomethingslug, 200f
+					(or
+						(cc-players-unit-type-count 0 7496 >= 4) ; Lisk, 200f
+						(or
+							(cc-players-unit-type-count 0 7606 >= 4) ; Exoboar, 220f
+							(or
+								(cc-players-unit-type-count 0 7659 >= 4) ; Scazz, 210f
+								(or
+									(cc-players-unit-type-count 0 7661 >= 4) ; Horranth, 220f
+									(cc-players-unit-type-count 0 7673 >= 4) ; BGlider, 210f
+								)
+							)
+						)
+					)
+				)
+			)
+		)
+	)
 =>
 	(set-goal allowgarbage LOWLUREFOOD) ; this goal does double duty
 	(set-goal hunt-present YES)
 	(disable-self)
 )
 
+; SN snc-lure-amount=1
 (defrule
 	(strategic-number snc-lure-amount < 1)
-	(cc-players-unit-type-count 0 7435 >= 4)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 7435 >= 4)
 =>
 	(set-strategic-number snc-lure-amount 1)
 	(disable-self)
 )
 
+; SN snc-lure-amount=2
 (defrule
 	(strategic-number snc-lure-amount < 2)
-	(cc-players-unit-type-count 0 7435 >= 8)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 7435 >= 8)
 =>
 	(set-strategic-number snc-lure-amount 2)
 	(disable-self)
 )
 
+; SN snc-lure-amount=3
 (defrule
 	(strategic-number snc-lure-amount < 3)
-	(cc-players-unit-type-count 0 7435 >= 12)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 7435 >= 12)
 =>
 	(set-strategic-number snc-lure-amount 3)
 	(disable-self)
 )
 
+; SN snc-lure-amount=4
 (defrule
 	(strategic-number snc-lure-amount < 4)
-	(cc-players-unit-type-count 0 7435 >= 16)
 	(game-time < 10)
+	(cc-players-unit-type-count 0 7435 >= 16)
 =>
 	(set-strategic-number snc-lure-amount 4)
 	(disable-self)
 )
 
+; Set allowgarbage=NO - TL2+
 (defrule
 	(current-age >= tech-level-2)
 =>
@@ -427,18 +473,43 @@
 	(disable-self)
 )
 
-
-		
-; #end-if
+; =====================================================
+; *** LURE WINDOW ***
+; =====================================================
+; lure-phase is the one answer to "are lure animals still worth hunting?".
+; Other files used (unit-type-count GAIA-ANIMAL-LURE-LINE ...) for this, but that
+; counts the AI's own units and it never owns a live lure animal, so it was always 0.
+; The gaia count below is for the whole map, so the window also has a time limit.
+(defrule
+	(true)
+=>
+	(set-goal lure-phase NO)
+)
 
 (defrule
-	(goal fish-present VENTSIGHTED)
+	(current-age == tech-level-1)
+	(game-time < 480)
+	(strategic-number snc-lure-amount > 0)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE > 0)
 =>
-	(do-nothing)
-	(disable-self)
+	(set-goal lure-phase YES)
 )
-; Vents alone no longer promote hybrid logic; fish mass handles visible water.
 
+; hunt-present used to stay YES all game. Once the map has no huntables or lure
+; animals left, go back to the no-hunt farm and gather rules.
+(defrule
+	(goal hunt-present YES)
+	(game-time > 600)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-HUNT-LINE < 4)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE < 4)
+=>
+	(set-goal hunt-present NO)
+)
+
+
+; #end-if
+
+; Vents alone no longer promote hybrid logic; fish mass handles visible water.
 
 ; =====================================================
 ; *** Chapter 3: LEGACY MAP METADATA ***
@@ -446,103 +517,37 @@
 
 ; Retain legacy map-specific resource and setup rules.
 
-
-
-
-
-
-#load-if-defined GAME-SPEED-LOCKED
-(defrule
-        (true)
-=>
-        (do-nothing)
-        (disable-self)
-)
-#end-if
-
 ;*******************************
 ;*******************************
 ;*******************************
-#load-if-defined SPACE-SATELLITES-MAP
-
-(defrule
-        (true)
-=>
-        (do-nothing)
-        (disable-self)
-)
-
-#end-if
 ;*******************************
-#load-if-defined PLANETS-AND-MOONS-MAP		;Asteroids
-
-(defrule
-        (true)
-=>
-        (do-nothing)
-        (disable-self)
-)
-
-#end-if
 ;*******************************
-#load-if-defined SEARCH-AND-DESTROY-MAP		;Forced Deployment
-
-(defrule
-        (true)
-=>
-        (do-nothing)
-        (disable-self)
-)
-
-#end-if
 ;*******************************
 
 ;*******************************
-#load-if-defined TEAM-SPACE-SATELLITES-MAP
-
-(defrule
-        (true)
-=>
-        (do-nothing)
-        (disable-self)
-)
-
-#end-if
 ;*******************************
 #load-if-defined STAR-WARS-WORLD-KASHYYYK-MAP
 
-(defrule
-        (true)
-=>
-		(do-nothing)
-        (disable-self)
-)
-
 #load-if-defined DEFEND-MONUMENT
+; Set wall-build=YES
 (defrule
-        (goal wonder-attempt DEFEND)
+	(goal wonder-attempt DEFEND)
 =>
-        (set-goal wall-build YES)
-        (disable-self)
+	(set-goal wall-build YES)
+	(disable-self)
 )
 #end-if
 #end-if
 ;*******************************
-#load-if-defined STAR-WARS-WORLD-ENDOR-MAP              
-
-(defrule
-        (true)
-=>
-		(do-nothing)
-        (disable-self)
-)
+#load-if-defined STAR-WARS-WORLD-ENDOR-MAP
 
 #load-if-defined DEFEND-MONUMENT
+; Set wall-build=YES
 (defrule
-        (goal wonder-attempt DEFEND)
+	(goal wonder-attempt DEFEND)
 =>
-        (set-goal wall-build YES)
-        (disable-self)
+	(set-goal wall-build YES)
+	(disable-self)
 )
 #end-if
 #end-if
@@ -550,19 +555,13 @@
 ;*******************************
 #load-if-defined STAR-WARS-WORLD-GEDDES-MAP
 
-(defrule
-        (true)
-=>
-        (do-nothing)
-        (disable-self)
-)
-
 #load-if-defined DEFEND-MONUMENT
+; Set wall-build=YES
 (defrule
-        (goal wonder-attempt DEFEND)
+	(goal wonder-attempt DEFEND)
 =>
-        (set-goal wall-build YES)
-        (disable-self)
+	(set-goal wall-build YES)
+	(disable-self)
 )
 #end-if
 #end-if
@@ -570,19 +569,13 @@
 ;*******************************
 #load-if-defined STAR-WARS-WORLD-AEREEN-MAP
 
-(defrule
-        (true)
-=>
-        (do-nothing)
-        (disable-self)
-)
-
 #load-if-defined DEFEND-MONUMENT
+; Set wall-build=YES
 (defrule
-        (goal wonder-attempt DEFEND)
+	(goal wonder-attempt DEFEND)
 =>
-        (set-goal wall-build YES)
-        (disable-self)
+	(set-goal wall-build YES)
+	(disable-self)
 )
 #end-if
 #end-if
@@ -590,177 +583,110 @@
 ;*******************************
 #load-if-defined STAR-WARS-WORLD-KESSEL-MAP
 
-(defrule
-        (true)
-=>
-		(do-nothing)
-        (disable-self)
-)
-
 #load-if-defined DEFEND-MONUMENT
+; Set wall-build=YES
 (defrule
-        (goal wonder-attempt DEFEND)
+	(goal wonder-attempt DEFEND)
 =>
-        (set-goal wall-build YES)
-        (disable-self)
+	(set-goal wall-build YES)
+	(disable-self)
 )
 #end-if
 #end-if
 ;*******************************
 #load-if-defined STAR-WARS-WORLD-TATOOINE-MAP
 
-(defrule
-        (true)
-=>
-		(do-nothing)
-        (disable-self)
-)
-
 #load-if-defined DEFEND-MONUMENT
+; Set wall-build=YES
 (defrule
-        (goal wonder-attempt DEFEND)
+	(goal wonder-attempt DEFEND)
 =>
-        (set-goal wall-build YES)
-        (disable-self)
+	(set-goal wall-build YES)
+	(disable-self)
 )
 #end-if
 #end-if
 ;*******************************
 #load-if-defined STAR-WARS-WORLD-TATOOINE-NEW-MAP
 
-(defrule
-        (true)
-=>
-		(do-nothing)
-        (disable-self)
-)
-
 #load-if-defined DEFEND-MONUMENT
+; Set wall-build=YES
 (defrule
-        (goal wonder-attempt DEFEND)
+	(goal wonder-attempt DEFEND)
 =>
-        (set-goal wall-build YES)
-        (disable-self)
+	(set-goal wall-build YES)
+	(disable-self)
 )
 #end-if
 #end-if
 ;*******************************
 #load-if-defined STAR-WARS-WORLD-YAVIN-MAP
 
-(defrule
-        (true)
-=>
-		(do-nothing)
-        (disable-self)
-)
-
 #load-if-defined DEFEND-MONUMENT
+; Set wall-build=YES
 (defrule
-        (goal wonder-attempt DEFEND)
+	(goal wonder-attempt DEFEND)
 =>
-        (set-goal wall-build YES)
-        (disable-self)
+	(set-goal wall-build YES)
+	(disable-self)
 )
 #end-if
 #end-if
 ;*******************************
 ;*******************************
 ;*******************************
-#load-if-defined LAND-MASS-MAP
-
-(defrule
-        (true)
-=>
-        (do-nothing)
-        (disable-self)
-)
-#end-if
 ;*******************************
-#load-if-defined SPACE-MASS-MAP
-
-(defrule
-        (true)
-=>
-        (do-nothing)
-        (disable-self)
-)
-
-#end-if
 ;*******************************
 ;*******************************
 ;*******************************
 #load-if-defined STAR-WARS-WORLD-KRANT-MAP
 
-(defrule
-        (true)
-=>
-		(do-nothing)
-        (disable-self)
-)
-
 #load-if-defined DEFEND-MONUMENT
+; Set wall-build=YES
 (defrule
-        (goal wonder-attempt DEFEND)
+	(goal wonder-attempt DEFEND)
 =>
-        (set-goal wall-build YES)
-        (disable-self)
+	(set-goal wall-build YES)
+	(disable-self)
 )
 #end-if
 #end-if
 ;*******************************
 #load-if-defined STAR-WARS-WORLD-HOTH-MAP
 
-(defrule
-        (true)
-=>
-		(do-nothing)
-        (disable-self)
-)
-
 #load-if-defined DEFEND-MONUMENT
+; Set wall-build=YES
 (defrule
-        (goal wonder-attempt DEFEND)
+	(goal wonder-attempt DEFEND)
 =>
-        (set-goal wall-build YES)
-        (disable-self)
+	(set-goal wall-build YES)
+	(disable-self)
 )
 #end-if
 #end-if
 ;*******************************
 #load-if-defined STAR-WARS-WORLD-HANOON-MAP
 
-(defrule
-        (true)
-=>
-		(do-nothing)
-        (disable-self)
-)
-
 #load-if-defined DEFEND-MONUMENT
+; Set wall-build=YES
 (defrule
-        (goal wonder-attempt DEFEND)
+	(goal wonder-attempt DEFEND)
 =>
-        (set-goal wall-build YES)
-        (disable-self)
+	(set-goal wall-build YES)
+	(disable-self)
 )
 #end-if
 #end-if
 ;*******************************
 #load-if-defined STAR-WARS-WORLD-REYTHA-MAP
 
-(defrule
-        (true)
-=>
-		(do-nothing)
-        (disable-self)
-)
-
 #load-if-defined DEFEND-MONUMENT
+; Set wall-build=YES
 (defrule
-        (goal wonder-attempt DEFEND)
+	(goal wonder-attempt DEFEND)
 =>
-        (set-goal wall-build YES)
-        (disable-self)
+	(set-goal wall-build YES)
+	(disable-self)
 )
 #end-if
 #end-if
@@ -768,50 +694,13 @@
 ;*******************************
 #load-if-defined STAR-WARS-WORLD-DAGOBAH-MAP
 
-#load-if-not-defined NABOO
-#load-if-not-defined GUNGANS
-#load-if-not-defined FEDERATION
-#load-if-not-defined NEWREPUBLIC
-#load-if-not-defined IMPERIALREMNANT
-
-(defrule
-        (true)
-=>
-        (do-nothing)
-        (disable-self)
-)
-
-#end-if
-#end-if
-#end-if
-#end-if
-#end-if
-
-#load-if-defined NABOO
-#load-if-defined GUNGANS
-#load-if-defined FEDERATION
-#load-if-defined NEWREPUBLIC
-#load-if-defined IMPERIALREMNANT
-
-(defrule
-        (true)
-=>
-        (do-nothing)
-        (disable-self)
-)
-
-#end-if
-#end-if
-#end-if
-#end-if
-#end-if
-
 #load-if-defined DEFEND-MONUMENT
+; Set wall-build=YES
 (defrule
-        (goal wonder-attempt DEFEND)
+	(goal wonder-attempt DEFEND)
 =>
-        (set-goal wall-build YES)
-        (disable-self)
+	(set-goal wall-build YES)
+	(disable-self)
 )
 #end-if
 #end-if
@@ -819,19 +708,13 @@
 ;*******************************
 #load-if-defined STAR-WARS-WORLD-ZALORIIS-MAP
 
-(defrule
-        (true)
-=>
-		(do-nothing)
-        (disable-self)
-)
-
 #load-if-defined DEFEND-MONUMENT
+; Set wall-build=YES
 (defrule
-        (goal wonder-attempt DEFEND)
+	(goal wonder-attempt DEFEND)
 =>
-        (set-goal wall-build YES)
-        (disable-self)
+	(set-goal wall-build YES)
+	(disable-self)
 )
 #end-if
 #end-if
@@ -839,19 +722,13 @@
 ;*******************************
 #load-if-defined STAR-WARS-WORLD-NABOO-MAP
 
-(defrule
-        (true)
-=>
-        (do-nothing)
-        (disable-self)
-)
-
 #load-if-defined DEFEND-MONUMENT
+; Set wall-build=YES
 (defrule
-        (goal wonder-attempt DEFEND)
+	(goal wonder-attempt DEFEND)
 =>
-        (set-goal wall-build YES)
-        (disable-self)
+	(set-goal wall-build YES)
+	(disable-self)
 )
 #end-if
 #end-if
@@ -859,19 +736,13 @@
 ;*******************************
 #load-if-defined STAR-WARS-WORLD-SARAPIN-MAP
 
-(defrule
-        (true)
-=>
-        (do-nothing)
-        (disable-self)
-)
-
 #load-if-defined DEFEND-MONUMENT
+; Set wall-build=YES
 (defrule
-        (goal wonder-attempt DEFEND)
+	(goal wonder-attempt DEFEND)
 =>
-        (set-goal wall-build YES)
-        (disable-self)
+	(set-goal wall-build YES)
+	(disable-self)
 )
 #end-if
 #end-if
@@ -879,19 +750,13 @@
 ;*******************************
 #load-if-defined STAR-WARS-WORLD-EREDENN-MAP
 
-(defrule
-        (true)
-=>
-		(do-nothing)
-        (disable-self)
-)
-
 #load-if-defined DEFEND-MONUMENT
+; Set wall-build=YES
 (defrule
-        (goal wonder-attempt DEFEND)
+	(goal wonder-attempt DEFEND)
 =>
-        (set-goal wall-build YES)
-        (disable-self)
+	(set-goal wall-build YES)
+	(disable-self)
 )
 #end-if
 #end-if
@@ -899,223 +764,57 @@
 ;*******************************
 #load-if-defined STAR-WARS-WORLD-GEONOSIS-MAP
 
-(defrule
-        (true)
-=>
-		(do-nothing)
-        (disable-self)
-)
-
 #load-if-defined DEFEND-MONUMENT
+; Set wall-build=YES
 (defrule
-        (goal wonder-attempt DEFEND)
+	(goal wonder-attempt DEFEND)
 =>
-        (set-goal wall-build YES)
-        (disable-self)
+	(set-goal wall-build YES)
+	(disable-self)
 )
 #end-if
 #end-if
 ;*******************************
 #load-if-defined STAR-WARS-WORLD-MOSESPA-MAP
 
-(defrule
-        (true)
-=>
-		(do-nothing)
-        (disable-self)
-)
-
 #load-if-defined DEFEND-MONUMENT
+; Set wall-build=YES
 (defrule
-        (goal wonder-attempt DEFEND)
+	(goal wonder-attempt DEFEND)
 =>
-        (set-goal wall-build YES)
-        (disable-self)
+	(set-goal wall-build YES)
+	(disable-self)
 )
 #end-if
 #end-if
 
 ;*******************************
-#load-if-defined RAIDERS-MAP
-
-(defrule
-        (true)
-=>
-        (do-nothing)
-        (disable-self)
-)
-
-; there was a whole swarm of Raiders specific script but we want it to work on all non-CC starting maps
-
-#end-if
-;*******************************
-#load-if-defined RIVERS-MAP
-
-#load-if-not-defined NABOO
-#load-if-not-defined GUNGANS
-#load-if-not-defined FEDERATION
-#load-if-not-defined NEWREPUBLIC
-#load-if-not-defined IMPERIALREMNANT
-
-
-#end-if
-#end-if
-#end-if
-#end-if
-#end-if
-
-#load-if-defined NABOO
-#load-if-defined GUNGANS
-#load-if-defined FEDERATION
-#load-if-defined NEWREPUBLIC
-#end-if
-#end-if
-#end-if
-#end-if
-
-#end-if
-;*******************************
-#load-if-defined SWAMP-MAP
-
-#load-if-not-defined NABOO
-#load-if-not-defined GUNGANS
-#load-if-not-defined FEDERATION
-#load-if-not-defined NEWREPUBLIC
-#load-if-not-defined IMPERIALREMNANT
-
-
-#end-if
-#end-if
-#end-if
-#end-if
-#end-if
-
-#load-if-defined NABOO
-#load-if-defined GUNGANS
-#load-if-defined FEDERATION
-#load-if-defined NEWREPUBLIC
-#end-if
-#end-if
-#end-if
-#end-if
-
-#end-if
-;*******************************
-#load-if-defined TUNDRA-MAP
-
-(defrule
-        (not (goal special-map NOTWATER)) ; can't just be true as seems to be overwritten by fish logic 
-=>
-        (do-nothing)
-)
-
-#end-if
-;*******************************
-#load-if-defined DESERT-MAP
-
-(defrule
-        (true)
-=>
-        (do-nothing)
-        (disable-self)
-)
-#end-if
-;*******************************
-#load-if-defined ARENA-MAP
-
-(defrule
-        (true)
-=>
-        (do-nothing)
-        (disable-self)
-)
-#end-if
-;*******************************
-#load-if-defined FOREST-MAP
-
-(defrule
-        (true)
-=>
-        (do-nothing)
-        (disable-self)
-)
-
-#end-if
-;*******************************
-#load-if-defined FORTRESS-MAP
-
-(defrule
-        (true)
-=>
-        (do-nothing)
-        (disable-self)
-)
-#end-if
 ;*******************************
 ;*******************************
-#load-if-defined NOVA-ASSAULT-MAP
-
-(defrule
-        (true)
-=>
-        (do-nothing)
-        (disable-self)
-)
-#end-if
 ;*******************************
-#load-if-defined PRECIPICE-MAP
-
-(defrule
-        (true)
-=>
-        (do-nothing)
-        (disable-self)
-)
-#end-if
 ;*******************************
-#load-if-defined FLATS-MAP
-
-(defrule
-        (true)
-=>
-        (do-nothing)
-        (disable-self)
-)
-
-#end-if
 ;*******************************
-
+;*******************************
+;*******************************
+;*******************************
+;*******************************
+;*******************************
+;*******************************
+;*******************************
 
 ; forcible overrides to say "hey please don't go on water"
 
-#load-if-defined MOTHERLODE-MAP
-
-(defrule
-	(not (goal special-map NOTWATER))
-=>
-	(do-nothing)
-)
-
-#end-if
 ;*******************************
-#load-if-defined SAVANNAH-MAP
-
-(defrule
-	(not (goal special-map NOTWATER))
-=>
-	(do-nothing)
-)
-
-#end-if
 ;*************************************************************
-
 
 ; =====================================================
 ; *** Chapter 4: GAIA MAP MARKER OVERRIDES ***
 ; =====================================================
 ; Gaia markers select the map strategy and override the resource fallback.
+; Detection runs only in the first 8 s, then the mode is final (no per-pass rescans).
 
 (defrule
+	(not (game-time > 8)) ; map mode is settled once "Final map mode" is announced
 	(cc-players-unit-type-count 0 OBJ-LANDMAP > 0)
 =>
 	(chat-local-to-self "WAFFLE: Land map marker detected")
@@ -1124,7 +823,9 @@
 	(disable-self)
 )
 
+; Chat "WAFFLE: Hybrid map marker detected"
 (defrule
+	(not (game-time > 8)) ; map mode is settled once "Final map mode" is announced
 	(cc-players-unit-type-count 0 OBJ-HYBRIDMAP > 0)
 =>
 	(chat-local-to-self "WAFFLE: Hybrid map marker detected")
@@ -1133,7 +834,9 @@
 	(disable-self)
 )
 
+; Chat "WAFFLE: Water map marker detected"
 (defrule
+	(not (game-time > 8)) ; map mode is settled once "Final map mode" is announced
 	(cc-players-unit-type-count 0 OBJ-WATERMAP > 0)
 =>
 	(chat-local-to-self "WAFFLE: Water map marker detected")
@@ -1142,7 +845,9 @@
 	(disable-self)
 )
 
+; Chat "WAFFLE: Asteroid map marker detected"
 (defrule
+	(not (game-time > 8)) ; map mode is settled once "Final map mode" is announced
 	(cc-players-unit-type-count 0 OBJ-ASTEROIDMAP > 0)
 =>
 	(chat-local-to-self "WAFFLE: Asteroid map marker detected")
@@ -1154,19 +859,24 @@
 ; Older RMS sets may not place map objects. Any fish or aquatic carbon vent
 ; is water evidence, even below the fishing-economy thresholds. It cannot prove
 ; islands/disconnected land, so infer HYBRID only; WATER/ASTEROID need objects.
-; Keep checking for delayed resources, but never override any detected marker,
-; including an explicit LAND marker that later disappears.
+; Never override a detected marker. Like the markers, this only runs until the
+; mode is announced at 8 s; the map type does not change after that.
 (defrule
+	(not (game-time > 8)) ; map mode is settled once "Final map mode" is announced
 	(goal map-object-detected NO)
 	(goal special-map LAND)
 	(or
 		(cc-players-unit-type-count 0 GAIA-FISH-LINE > 0)
-		(or (cc-players-unit-type-count 0 6482 > 0) (cc-players-unit-type-count 0 7091 > 0))
+		(or
+			(cc-players-unit-type-count 0 6482 > 0)
+			(cc-players-unit-type-count 0 7091 > 0)
+		)
 	)
 =>
 	(set-goal special-map HYBRID)
 )
 
+; Chat "WAFFLE: Final map mode LAND" - LAND
 (defrule
 	(game-time > 8)
 	(goal special-map LAND)
@@ -1175,6 +885,7 @@
 	(disable-self)
 )
 
+; Chat "WAFFLE: Final map mode WATER" - WATER
 (defrule
 	(game-time > 8)
 	(goal special-map WATER)
@@ -1183,6 +894,7 @@
 	(disable-self)
 )
 
+; Chat "WAFFLE: Final map mode HYBRID" - HYBRID
 (defrule
 	(game-time > 8)
 	(goal special-map HYBRID)
@@ -1191,19 +903,11 @@
 	(disable-self)
 )
 
+; Chat "WAFFLE: Final map mode ASTEROID" - ASTEROID
 (defrule
 	(game-time > 8)
 	(goal special-map ASTEROID)
 =>
 	(chat-local-to-self "WAFFLE: Final map mode ASTEROID")
-	(disable-self)
-)
-
-
-(defrule
-	(game-time > 8)
-	(goal special-map NOTWATER)
-=>
-	(chat-local-to-self "WAFFLE: Final map mode NOTWATER")
 	(disable-self)
 )

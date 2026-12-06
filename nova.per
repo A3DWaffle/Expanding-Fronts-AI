@@ -4,19 +4,21 @@
 ;   Builds nova processing centers and tracks nova resource availability.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 0: SETUP
 ;	Chapter 1: PRIORITY
 ;	Chapter 2: NOVA CTR
 ;	Chapter 3: RESOURCE-FOUND
+;	Chapter 4: CIV PROCESSING TECH CATCHUP
 ;
 ; =====================================================
 ; *** Chapter 0: SETUP ***
 ; =====================================================
 
 (defrule
+	(game-time < 120) ; one-shot map scan: stop checking after 2 min
 	(cc-players-unit-type-count 0 GAIA-NOVA-LINE >= 6) ; this has several issues detailed elsewhere but does work at game start
 =>
 	(set-goal nova-found YES)
@@ -24,7 +26,7 @@
 )
 
 ; -----------------------------------------------------
-; *** Chapter 1: PRIORITY *** 
+; *** Chapter 1: PRIORITY ***
 ; -----------------------------------------------------
 ;Waffle Guide: This section is reserved for code reliant on load order. Here it is used for Zeldrake's notes.
 
@@ -45,7 +47,7 @@
 ; which is set in sn homebase
 
 ; -----------------------------------------------------
-; *** Chapter 2: NOVA CTR *** 
+; *** Chapter 2: NOVA CTR ***
 ; -----------------------------------------------------
 
 ; T1 rule: only occasionally
@@ -54,27 +56,29 @@
 		(current-age == tech-level-1)
 		(current-age == tech-level-2)
 	)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCARBON > 0)
 	(building-type-count-total BLDG-DROPNOVA < 1)
 	(building-type-count-total BLDG-TRAINTROOPER > 0)
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(can-build-with-escrow BLDG-DROPNOVA)
-	(not (goal buildpause YES))
 =>
 	(release-escrow carbon)
 	(set-goal resourcerefund cnovaproc)
 	(build BLDG-DROPNOVA)
 )
 
-; TL2 rule: build a second processor so nova pathing updates and workers can
-; reach a backup patch before TL3 is already affordable.
+; TL2 rule: a second processor only once the nearest nova is far from every drop-off
+; (first patch mined out or out of reach). Two by default was wasted carbon (tester 2026-11-25).
 (defrule
 	(current-age == tech-level-2)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCARBON > 0)
 	(building-type-count-total BLDG-DROPNOVA < 2)
+	(dropsite-min-distance nova > 7)
+	(not (dropsite-min-distance nova == 255))
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(can-build-with-escrow BLDG-DROPNOVA)
-	(not (goal buildpause YES))
 =>
 	(release-escrow carbon)
 	(set-goal resourcerefund cnovaproc)
@@ -86,131 +90,138 @@
 ; 0: Game start (ignore)
 ; 1: TL2 after 1 of each dropoff built (ignore)
 ; 2: TL3
-; 3: TL4 
+; 3: TL4
 ; 4: In TL4 for 40min
 ; 5: In TL4 for 1hr (or T3 for 1hr30m)
 ; 6: In TL4 for 1h30m
 (defrule
 	(current-age >= tech-level-3)
 	(goal camplevel 2)
-	(building-type-count-total BLDG-DROPNOVA < 4)
 	(goal nova-found YES) ; checks several things
+	(not (goal buildpause YES))
+	(building-type-count-total BLDG-DROPNOVA < 4)
 	(building-type-count-total BLDG-MAIN > 0)
 	(dropsite-min-distance nova > 7)
 	(can-build BLDG-DROPNOVA)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cnovaproc)
 	(build BLDG-DROPNOVA)
 )
 
+; Build BLDG-DROPNOVA (< 6) - TL3+
 (defrule
 	(current-age >= tech-level-3)
 	(goal camplevel 3)
-	(building-type-count-total BLDG-DROPNOVA < 6)
 	(goal nova-found YES)
+	(not (goal buildpause YES))
+	(building-type-count-total BLDG-DROPNOVA < 6)
 	(building-type-count-total BLDG-MAIN > 0)
 	(dropsite-min-distance nova > 7)
 	(can-build BLDG-DROPNOVA)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cnovaproc)
 	(build BLDG-DROPNOVA)
 )
 
+; Build BLDG-DROPNOVA (< 9) - TL3+
 (defrule
 	(current-age >= tech-level-3)
 	(goal camplevel 4)
-	(building-type-count-total BLDG-DROPNOVA < 9)
 	(goal nova-found YES)
+	(not (goal buildpause YES))
+	(building-type-count-total BLDG-DROPNOVA < 9)
 	(building-type-count-total BLDG-MAIN > 0)
 	(dropsite-min-distance nova > 7)
 	(can-build BLDG-DROPNOVA)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cnovaproc)
 	(build BLDG-DROPNOVA)
 )
 
+; Build BLDG-DROPNOVA (< 11) - TL3+
 (defrule
 	(current-age >= tech-level-3)
 	(goal camplevel 5)
-	(building-type-count-total BLDG-DROPNOVA < 11)
 	(goal nova-found YES)
+	(not (goal buildpause YES))
+	(building-type-count-total BLDG-DROPNOVA < 11)
 	(building-type-count-total BLDG-MAIN > 0)
 	(dropsite-min-distance nova > 7)
 	(can-build BLDG-DROPNOVA)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cnovaproc)
 	(build BLDG-DROPNOVA)
 )
 
+; Build BLDG-DROPNOVA - TL3+
 (defrule
 	(current-age >= tech-level-3)
+	(goal nova-found YES)
+	(not (goal buildpause YES))
 	(and
 		(goal camplevel 6)
-		(building-type-count-total BLDG-DROPNOVA < 14)  
+		(building-type-count-total BLDG-DROPNOVA < 14)
 	)
-	(goal nova-found YES)
 	(building-type-count-total BLDG-MAIN > 0)
 	(dropsite-min-distance nova > 7)
 	(can-build BLDG-DROPNOVA)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cnovaproc)
 	(build BLDG-DROPNOVA)
 )
 
+; Research rt-beamdrill-nova-mining - TL3+
 (defrule
-    ; Beamdrill Mining Nova
+	; Beamdrill Mining Nova
 	(current-age >= tech-level-3)
-	(can-research rt-beamdrill-nova-mining)
 	(or
 		(goal agingup YES)
 		(food-amount > 800)
 	)
 	(unit-type-count-total UNIT-WORKER >= 15)
+	(can-research rt-beamdrill-nova-mining)
 =>
 	(research rt-beamdrill-nova-mining)
 )
 
+; Research rt-beamdrill-nova-mining - TL3+
 (defrule
-    ; Beamdrill Mining Nova Alt
+	; Beamdrill Mining Nova Alt
 	(current-age >= tech-level-3)
 	(unit-type-count-total UNIT-WORKER >= 15)
-    (can-research-with-escrow rt-beamdrill-nova-mining)
+	(can-research-with-escrow rt-beamdrill-nova-mining)
 =>
 	(release-escrow food)
 	(release-escrow carbon)
-    (research rt-beamdrill-nova-mining)
+	(research rt-beamdrill-nova-mining)
 )
 
+; Research rt-hvy-beamdrill-nova - TL3+
 (defrule
-    ; Hvy Beamdrill Mining Nova, TL3
+	; Hvy Beamdrill Mining Nova, TL3
 	(current-age >= tech-level-3)
 	(unit-type-count-total UNIT-WORKER >= 15)
-    (can-research-with-escrow rt-hvy-beamdrill-nova)
+	(can-research-with-escrow rt-hvy-beamdrill-nova)
 =>
 	(release-escrow food)
 	(release-escrow carbon)
-    (research rt-hvy-beamdrill-nova)
+	(research rt-hvy-beamdrill-nova)
 )
 
+; Research rt-nova-fusion-extractor - TL3+
 (defrule
-    ; CF Fusion Extractor Nova, TL4
+	; CF Fusion Extractor Nova, TL4
 	(current-age >= tech-level-3)
 	(unit-type-count-total UNIT-WORKER >= 15)
-    (can-research-with-escrow rt-nova-fusion-extractor)
-	(goal importantT4research DONE)
+	(can-research-with-escrow rt-nova-fusion-extractor)
 =>
 	(release-escrow carbon)
 	(release-escrow food)
-    (research rt-nova-fusion-extractor)
+	(research rt-nova-fusion-extractor)
 )
 
 ; -----------------------------------------------------
-; *** Chapter 3: RESOURCE-FOUND *** 
+; *** Chapter 3: RESOURCE-FOUND ***
 ; --- 4a: None Found ---
 ; --- 4b: Nova Detection ---
 ; --- 4c: Tidy Up ---
@@ -229,14 +240,16 @@
 	(set-goal nova-found NO)
 )
 
+; Set nova-found=NO
 (defrule
 	(not (goal nova-found NO))
+	(game-time > 1800) ; 30min
 	(dropsite-min-distance nova == -1) ; not found
-	(game-time > 1800) ; 30min 
 =>
 	(set-goal nova-found NO)
 )
 
+; Delete buildings/units
 (defrule
 	(goal nova-found NO)
 	(building-type-count BLDG-DROPNOVA > 1)
@@ -250,7 +263,7 @@
 
 ; COMPLICATED RULES TO CHECK FOR NOVA BY MINERS
 
-; ordering is a little awkward, but bear with me here: 
+; ordering is a little awkward, but bear with me here:
 
 ; rule 1: check for nova on game start. if so, we find nova. already done above
 
@@ -268,34 +281,32 @@
 ; rule 4: if timer triggered and still no nova miners, there's no nova left on the map
 (defrule
 	(goal nova-found MAYBENOT)
+	(game-time > 3000) ; 50min
+	(goal resource-search SEARCH) ; essentially the timer going off
 	(and
 		(unit-type-count 579 == 0)
 		(unit-type-count 581 == 0)
 	)
-	(game-time > 3000) ; 50min
-	(goal resource-search SEARCH) ; essentially the timer going off
 =>
 	(set-goal nova-found NO)
-	; (chat-local-to-self "WAFFLE: No nova.")
 )
 
 ; rule 2: if timer triggered and we have no nova miners, maybe there's no nova left on the map.
 (defrule
 	(goal nova-found YES)
+	(game-time > 3000) ; 50min
+	(goal resource-search SEARCH) ; essentially the timer going off
 	(and
 		(unit-type-count 579 == 0)
 		(unit-type-count 581 == 0)
 	)
-	(game-time > 3000) ; 50min
-	(goal resource-search SEARCH) ; essentially the timer going off
 =>
 	(set-goal nova-found MAYBENOT)
-	; (chat-local-to-self "WAFFLE: maybe no nova?")
 )
 
 ; -------------------
 ; =====================================================
-; CHAPTER X: CIV PROCESSING TECH CATCHUP
+; *** Chapter 4: CIV PROCESSING TECH CATCHUP ***
 ; =====================================================
 
 (defrule
@@ -303,7 +314,6 @@
 	(current-age >= tech-level-3)
 	(unit-type-count-total UNIT-WORKER >= 15)
 	(can-research-with-escrow rt-nova-fusion-extractor)
-	(goal importantT4research DONE)
 =>
 	(release-escrow food)
 	(release-escrow carbon)

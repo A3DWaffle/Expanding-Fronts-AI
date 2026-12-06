@@ -4,7 +4,7 @@
 ;   Builds Research Centers and researches Research Center-owned techs.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 0: SETUP
@@ -16,28 +16,38 @@
 ; *** Chapter 0: SETUP ***
 ; =====================================================
 
+; TL3 builds 3 CCs (2 on WATER), so the old "more than 3 finished CCs" check left the
+; Research Center, its techs and the support-aircraft NO Airbase unbuilt all of TL3
+; (2026-12-05). It is an extra: it still waits for the finished CCs.
 (defrule
 	(current-age >= tech-level-3)
-	(building-type-count BLDG-MAIN > 3)
-	(building-type-count-total BLDG-RESCTR == 0)
-	(can-build-with-escrow BLDG-RESCTR)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(or
+		(building-type-count BLDG-MAIN >= 3)
+		(and
+			(goal special-map WATER)
+			(building-type-count BLDG-MAIN >= 2)
+		)
+	)
+	(building-type-count-total BLDG-RESCTR == 0)
+	(can-build-with-escrow BLDG-RESCTR)
 =>
 	(release-escrow carbon)
 	(build BLDG-RESCTR)
 )
 
+; Build BLDG-RESCTR - TL4
 (defrule
 	(current-age == tech-level-4)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
 	(building-type-count-total BLDG-RESCTR == 1)
 	(or
 		(military-population >= MIL_POP_A)
 		(current-age-time > 360)
 	)
 	(can-build-with-escrow BLDG-RESCTR)
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
 =>
 	(release-escrow carbon)
 	(build BLDG-RESCTR)
@@ -48,8 +58,9 @@
 ; -----------------------------------------------------
 
 (defrule
-    ; Homing Sensors
+	; Homing Sensors
 	(current-age >= tech-level-4)
+	(current-age-time > 90)
 	(not (goal enemyairsighted AIR-ALERT-LOW))
 	(can-research-with-escrow rt-homing-sensors)
 =>
@@ -58,9 +69,11 @@
 	(research rt-homing-sensors)
 )
 
+; Research rt-tracking-computer - TL3+
 (defrule
-    ; Tracking and Targeting Computers
+	; Tracking and Targeting Computers
 	(current-age >= tech-level-3)
+	(current-age-time > 90)
 	(military-population >= MIL_POP_A)
 	(can-research-with-escrow rt-tracking-computer)
 =>
@@ -69,32 +82,38 @@
 	(research rt-tracking-computer)
 )
 
+; Research rt-durasteel - TL4+
 (defrule
 	; Durasteel Reinforced Support Beams
 	(current-age >= tech-level-4)
+	(current-age-time > 90)
 	(building-type-count-total BLDG-GOVTCTR > 0)
-	(can-research-with-escrow rt-durasteel)
 	(military-population >= MIL_POP_B)
+	(can-research-with-escrow rt-durasteel)
 =>
 	(release-escrow food)
 	(release-escrow metal)
 	(research rt-durasteel)
 )
 
+; Research rt-permacite-plating - TL4+
 (defrule
-    ; Permacite Plating
+	; Permacite Plating
 	(current-age >= tech-level-4)
-	(can-research-with-escrow rt-permacite-plating)
+	(current-age-time > 90)
 	(military-population >= MIL_POP_B)
+	(can-research-with-escrow rt-permacite-plating)
 =>
 	(release-escrow metal)
 	(release-escrow food)
 	(research rt-permacite-plating)
 )
 
+; Research rt-power-calibrator - TL4+
 (defrule
-    ; Power Calibrator
+	; Power Calibrator
 	(current-age >= tech-level-4)
+	(current-age-time > 90)
 	(military-population >= MIL_POP_B)
 	(can-research-with-escrow rt-power-calibrator)
 =>
@@ -108,7 +127,7 @@
 ; Existing and queued units count, matching the original upgrade prerequisites.
 (defrule
 	(current-age >= tech-level-4)
-	(can-research-with-escrow rt-hvy-weapons-engineers)
+	(current-age-time > 90)
 	(goal special-map LAND)
 	(or
 		(and
@@ -123,15 +142,17 @@
 			(unit-type-count-total SIEGE-CANNON-LINE >= TL4-cannon-arm-p1)
 		)
 	)
+	(can-research-with-escrow rt-hvy-weapons-engineers)
 =>
 	(release-escrow food)
 	(release-escrow carbon)
 	(research rt-hvy-weapons-engineers)
 )
 
+; Research rt-hvy-weapons-engineers - TL4+ WATER
 (defrule
 	(current-age >= tech-level-4)
-	(can-research-with-escrow rt-hvy-weapons-engineers)
+	(current-age-time > 90)
 	(goal special-map WATER)
 	(or
 		(and
@@ -146,15 +167,17 @@
 			(unit-type-count-total SIEGE-CANNON-LINE >= TL4-cannon-arm-p1-water)
 		)
 	)
+	(can-research-with-escrow rt-hvy-weapons-engineers)
 =>
 	(release-escrow food)
 	(release-escrow carbon)
 	(research rt-hvy-weapons-engineers)
 )
 
+; Research rt-hvy-weapons-engineers - TL4+ ASTEROID
 (defrule
 	(current-age >= tech-level-4)
-	(can-research-with-escrow rt-hvy-weapons-engineers)
+	(current-age-time > 90)
 	(goal special-map ASTEROID)
 	(or
 		(and
@@ -169,15 +192,17 @@
 			(unit-type-count-total SIEGE-CANNON-LINE >= TL4-cannon-arm-p1-asteroid)
 		)
 	)
+	(can-research-with-escrow rt-hvy-weapons-engineers)
 =>
 	(release-escrow food)
 	(release-escrow carbon)
 	(research rt-hvy-weapons-engineers)
 )
 
+; Research rt-hvy-weapons-engineers - TL4+ HYBRID
 (defrule
 	(current-age >= tech-level-4)
-	(can-research-with-escrow rt-hvy-weapons-engineers)
+	(current-age-time > 90)
 	(goal special-map HYBRID)
 	(or
 		(and
@@ -192,6 +217,7 @@
 			(unit-type-count-total SIEGE-CANNON-LINE >= TL4-cannon-arm-p1-hybrid)
 		)
 	)
+	(can-research-with-escrow rt-hvy-weapons-engineers)
 =>
 	(release-escrow food)
 	(release-escrow carbon)
@@ -203,18 +229,21 @@
 ; -----------------------------------------------------
 
 (defrule
-    ; CF Droid Upgrades
-    (current-age >= tech-level-4)
-    (can-research-with-escrow rt-droidupg)
+	; CF Droid Upgrades
+	(current-age >= tech-level-4)
+	(current-age-time > 90)
+	(can-research-with-escrow rt-droidupg)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
-    (research rt-droidupg)
+	(research rt-droidupg)
 )
 
+; Research rt-evac - TL4+
 (defrule
-    ; RA Evacuation Protocols
+	; RA Evacuation Protocols
 	(current-age >= tech-level-4)
+	(current-age-time > 90)
 	(military-population >= MIL_POP_B)
 	(can-research-with-escrow rt-evac)
 =>
@@ -223,9 +252,11 @@
 	(research rt-evac)
 )
 
+; Research rt-fortressworlds - TL4+
 (defrule
-    ; IR Fortress Worlds
+	; IR Fortress Worlds
 	(current-age >= tech-level-4)
+	(current-age-time > 90)
 	(military-population >= MIL_POP_B)
 	(can-research-with-escrow rt-fortressworlds)
 =>
@@ -234,11 +265,13 @@
 	(research rt-fortressworlds)
 )
 
+; Research rt-adv-torpedoes - TL4+
 (defrule
-    ; FO Advanced Torpedoes
+	; FO Advanced Torpedoes
 	(current-age >= tech-level-4)
-	(can-research-with-escrow rt-adv-torpedoes)
+	(current-age-time > 90)
 	(not (goal enemyairsighted AIR-ALERT-NONE))
+	(can-research-with-escrow rt-adv-torpedoes)
 =>
 	(release-escrow carbon)
 	(release-escrow metal)
@@ -252,6 +285,7 @@
 (defrule
 	; Rotation Bearings
 	(current-age >= tech-level-3)
+	(current-age-time > 90)
 	(military-population >= MIL_POP_B)
 	(can-research-with-escrow rt-rotation-bearings)
 =>
@@ -260,11 +294,13 @@
 	(research rt-rotation-bearings)
 )
 
+; Research rt-ion-accelerator - TL3+
 (defrule
 	; Ion Accu-Accelerator
 	(current-age >= tech-level-3)
-	(can-research-with-escrow rt-ion-accelerator)
+	(current-age-time > 90)
 	(military-population >= MIL_POP_A)
+	(can-research-with-escrow rt-ion-accelerator)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)

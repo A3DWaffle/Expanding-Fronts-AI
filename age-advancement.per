@@ -4,7 +4,7 @@
 ;   Age up logic, config menu, extra cheats and treaty mode.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 0: SETUP
@@ -30,6 +30,7 @@
 	(disable-self)
 )
 
+; Set age-match-human=NO
 (defrule
 	(not (player-in-game any-human))
 =>
@@ -38,15 +39,15 @@
 )
 
 ; =====================================================
-; *** Chapter 1: TL-ADVANCE *** 
+; *** Chapter 1: TL-ADVANCE ***
 ; =====================================================
 
 (defrule
-	(can-research-with-escrow tech-level-2)
 	(shared-goal age-match-human NO) ; default config settings
 	(unit-type-count-total UNIT-WORKER > 10)
 	(building-type-count-total BLDG-DROPCHOW > 0)
 	(building-type-count-total BLDG-DROPCARBON > 0)
+	(can-research-with-escrow tech-level-2)
 =>
 	(release-escrow food)
 	(set-goal attacksonhold-auto YES)
@@ -54,23 +55,23 @@
 	(research tech-level-2)
 )
 
+; Research tech-level-3
 (defrule
-	(can-research-with-escrow tech-level-3)
 	(shared-goal age-match-human NO)
-	(current-age-time > 120)
-	(or (not (goal special-map WATER))
-		(and (building-type-count BLDG-SPACEPORT > 0) (building-type-count BLDG-WARCTR > 0)))
+	(building-type-count BLDG-WARCTR > 0)
+	(building-type-count BLDG-TRAINMECH > 0)
+	(can-research-with-escrow tech-level-3)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(set-goal agingup YES)
-	(set-goal attacksonhold-auto YES); pause attacks
+	(set-goal attacksonhold-auto YES)
 	(research tech-level-3)
 )
 
+; Research tech-level-4
 (defrule
 	(not (goal special-map WATER))
-	(can-research-with-escrow tech-level-4)
 	(shared-goal age-match-human NO)
 	(or
 		(building-type-count-total BLDG-FARM >= 25)
@@ -82,6 +83,7 @@
 			(game-time > 1680)
 		)
 	)
+	(can-research-with-escrow tech-level-4)
 =>
 	(release-escrow food)
 	(release-escrow nova)
@@ -96,7 +98,6 @@
 	(goal special-map WATER)
 	(current-age == tech-level-3)
 	(shared-goal age-match-human NO)
-	(can-research-with-escrow tech-level-4)
 	(or
 		(and
 			(game-time >= 1560)
@@ -104,6 +105,7 @@
 		)
 		(game-time >= 1680)
 	)
+	(can-research-with-escrow tech-level-4)
 =>
 	(release-escrow food)
 	(release-escrow nova)
@@ -114,24 +116,25 @@
 
 ; fun config stuff (or easy/easiest)
 (defrule
-	(can-research-with-escrow tech-level-2)
 	(shared-goal age-match-human YES)
-	(players-current-age any-human >= tech-level-2)
 	(unit-type-count-total UNIT-WORKER > 10)
 	(building-type-count-total BLDG-DROPCHOW > 0)
 	(building-type-count-total BLDG-DROPCARBON > 0)
+	(can-research-with-escrow tech-level-2)
+	(players-current-age any-human >= tech-level-2)
 =>
 	(release-escrow food)
 	(set-goal attacksonhold-auto YES)
 	(set-goal agingup YES)
 	(research tech-level-2)
 )
+; Research tech-level-3
 (defrule
-	(can-research-with-escrow tech-level-3)
 	(shared-goal age-match-human YES)
+	(building-type-count BLDG-WARCTR > 0)
+	(building-type-count BLDG-TRAINMECH > 0)
+	(can-research-with-escrow tech-level-3)
 	(players-current-age any-human >= tech-level-3)
-	(or (not (goal special-map WATER))
-		(and (building-type-count BLDG-SPACEPORT > 0) (building-type-count BLDG-WARCTR > 0)))
 =>
 	(release-escrow food)
 	(release-escrow nova)
@@ -140,9 +143,10 @@
 	(set-goal attacksonhold-auto YES)
 )
 
+; Research tech-level-4
 (defrule
-	(can-research-with-escrow tech-level-4)
 	(shared-goal age-match-human YES)
+	(can-research-with-escrow tech-level-4)
 	(players-current-age any-human >= tech-level-4)
 =>
 	(release-escrow food)
@@ -159,18 +163,21 @@
 	(set-goal agingup NO) ; convenient initial reset
 	(disable-self)
 )
+; Set agingup=NO - TL2
 (defrule
 	(current-age == tech-level-2)
 =>
 	(set-goal agingup NO)
 	(disable-self)
 )
+; Set agingup=NO - TL3
 (defrule
 	(current-age == tech-level-3)
 =>
 	(set-goal agingup NO)
 	(disable-self)
 )
+; Set agingup=NO - TL4
 (defrule
 	(current-age == tech-level-4)
 =>
@@ -179,7 +186,7 @@
 )
 
 ; =====================================================
-; *** Chapter 2: CONFIG-START *** 
+; *** Chapter 2: CONFIG-START ***
 ; =====================================================
 
 (defrule
@@ -190,10 +197,11 @@
 	(disable-self)
 )
 
-(defrule 
-	(taunt-detected any-human 85) ; I am altering the deal
+; Chat "Hello! You've accessed the AI Control Panel. ..."
+(defrule
 	(shared-goal pickingupthecall NULL)
 	(goal scn-detected NO)
+	(taunt-detected any-human 85) ; I am altering the deal
 =>
 	(set-shared-goal pickingupthecall ITSME) ; this works just fine
 	(chat-to-player every-human "Hello! You've accessed the AI Control Panel. All options here ONLY apply to Computer AI.")
@@ -203,6 +211,7 @@
 	(enable-timer t-config 5)
 )
 
+; Acknowledge taunt
 (defrule
 	(taunt-detected any-human 85)
 =>
@@ -219,6 +228,7 @@
 	(acknowledge-taunt every-human 121)
 	(acknowledge-taunt every-human 122)
 )
+; Acknowledge taunt
 (defrule
 	(taunt-detected any-human 85)
 =>
@@ -226,6 +236,7 @@
 
 )
 
+; Chat "--- DIFFICULTY --- "
 (defrule
 	(goal config-in-progress CONFIG-LISTING)
 	(timer-triggered t-config)
@@ -239,6 +250,7 @@
 	(set-goal config-in-progress 101)
 )
 
+; Chat "--- BEHAVIOUR --- "
 (defrule
 	(goal config-in-progress 101)
 	(timer-triggered t-config)
@@ -252,6 +264,7 @@
 	(set-goal config-in-progress 102)
 )
 
+; Chat "--- CHEATS --- "
 (defrule
 	(goal config-in-progress 102)
 	(timer-triggered t-config)
@@ -264,6 +277,7 @@
 	(set-goal config-in-progress CONFIG-LISTED)
 )
 
+; Chat "--- TIDY UP --- "
 (defrule
 	(goal config-in-progress CONFIG-LISTED)
 	(timer-triggered t-config)
@@ -278,6 +292,7 @@
 	(chat-to-player every-human " open the main chat menu (default Alt+T).")
 )
 
+; Set config-in-progress=CONFIG-LISTING
 (defrule
 	(goal config-in-progress CONFIG-LISTED)
 	(taunt-detected any-human 1)
@@ -287,6 +302,7 @@
 	(disable-timer t-config)
 	(enable-timer t-config 1) ; oops
 )
+; Set config-in-progress=CONFIG-CLOSE
 (defrule
 	(goal config-in-progress CONFIG-LISTED)
 	(taunt-detected any-human 2)
@@ -294,6 +310,7 @@
 	(acknowledge-taunt this-any-human 2)
 	(set-goal config-in-progress CONFIG-CLOSE)
 )
+; Chat "Resetting all behaviour to defaults."
 (defrule
 	(goal config-in-progress CONFIG-LISTED)
 	(taunt-detected any-human 100)		; reset
@@ -303,6 +320,7 @@
 	(set-goal config-in-progress CONFIG-RESET)
 )
 
+; Set customdifficulty=NULL, age-match-human=NO ...
 (defrule
 	(goal config-in-progress CONFIG-RESET)
 =>
@@ -312,6 +330,7 @@
 	(set-shared-goal resignoverride NO)
 )
 
+; Chat "Immediately expiring treaty due to reset. A n..."
 (defrule
 	(goal config-in-progress CONFIG-RESET)
 	(not (shared-goal treatytimer 1))
@@ -321,6 +340,7 @@
 	(chat-to-all "Immediately expiring treaty due to reset. A new treaty cannot be set.")
 )
 
+; Set config-in-progress=CONFIG-CLOSE
 (defrule
 	(goal config-in-progress CONFIG-RESET)
 =>
@@ -328,7 +348,7 @@
 )
 
 ; =====================================================
-; *** Chapter 3: DIFFICULTIES *** 
+; *** Chapter 3: DIFFICULTIES ***
 ; =====================================================
 
 (defrule
@@ -341,16 +361,18 @@
 	(set-goal config-in-progress CONFIG-CLOSE)
 )
 
+; Chat "Treaty Timer has elapsed. A new one cannot be..."
 (defrule
 	(goal config-in-progress CONFIG-LISTED)
-	(taunt-detected any-human 102)
 	(shared-goal treatytimer 1)
+	(taunt-detected any-human 102)
 =>
 	(acknowledge-taunt this-any-human 102)
 	(chat-to-player every-human "Treaty Timer has elapsed. A new one cannot be set.")
 	(set-goal config-in-progress CONFIG-CLOSE)
 )
 
+; Chat "Treaty Timer selected. Please select the time..."
 (defrule
 	(goal config-in-progress CONFIG-LISTED)
 	(taunt-detected any-human 102)
@@ -366,6 +388,7 @@
 	(set-goal config-in-progress CONFIG-TREATYTIME)
 )
 
+; Chat "Treaty timer set to 15 minutes."
 (defrule
 	(goal config-in-progress CONFIG-TREATYTIME)
 	(taunt-detected any-human 1)
@@ -376,6 +399,7 @@
 	(chat-to-player every-human "AI will not automatically attack after this much in-game time has elapsed since game start.")
 	(set-goal config-in-progress CONFIG-CLOSE)
 )
+; Chat "Treaty timer set to 30 minutes."
 (defrule
 	(goal config-in-progress CONFIG-TREATYTIME)
 	(taunt-detected any-human 2)
@@ -386,6 +410,7 @@
 	(chat-to-player every-human "AI will not automatically attack after this much in-game time has elapsed.")
 	(set-goal config-in-progress CONFIG-CLOSE)
 )
+; Chat "Treaty timer set to 45 minutes."
 (defrule
 	(goal config-in-progress CONFIG-TREATYTIME)
 	(taunt-detected any-human 3)
@@ -396,6 +421,7 @@
 	(chat-to-player every-human "AI will not automatically attack after this much in-game time has elapsed.")
 	(set-goal config-in-progress CONFIG-CLOSE)
 )
+; Chat "Treaty timer set to 60 minutes."
 (defrule
 	(goal config-in-progress CONFIG-TREATYTIME)
 	(taunt-detected any-human 4)
@@ -406,6 +432,7 @@
 	(chat-to-player every-human "AI will not automatically attack after this much in-game time has elapsed.")
 	(set-goal config-in-progress CONFIG-CLOSE)
 )
+; Chat "Automatic attacks disabled."
 (defrule
 	(goal config-in-progress CONFIG-TREATYTIME)
 	(taunt-detected any-human 99)
@@ -418,6 +445,7 @@
 	(set-goal config-in-progress CONFIG-CLOSE)
 )
 
+; Chat "Cheat Tech Bypass. Since the AI does not play..."
 (defrule
 	(goal config-in-progress CONFIG-LISTED)
 	(taunt-detected any-human 103)
@@ -431,6 +459,7 @@
 	(set-goal config-in-progress CONFIG-CHEATTECH)
 )
 
+; Chat "Standard requirements for cheat techs are now..."
 (defrule
 	(goal config-in-progress CONFIG-CHEATTECH)
 	(taunt-detected any-human 1)
@@ -441,6 +470,7 @@
 	(set-shared-goal purgebypass TURBO)
 	(set-goal config-in-progress CONFIG-CLOSE)
 )
+; Chat "Returning to main config list"
 (defrule
 	(goal config-in-progress CONFIG-CHEATTECH)
 	(taunt-detected any-human 2)
@@ -452,13 +482,13 @@
 )
 
 ; =====================================================
-; *** Chapter 4: TECH-LOCK *** 
+; *** Chapter 4: TECH-LOCK ***
 ; =====================================================
 
 (defrule
 	(goal config-in-progress CONFIG-LISTED)
-	(taunt-detected any-human 111)
 	(shared-goal age-match-human NO)
+	(taunt-detected any-human 111)
 =>
 	(acknowledge-taunt this-any-human 111)
 	(chat-to-player every-human "Tech Lock enabled. AI will not tech up beyond any player in the match.")
@@ -466,10 +496,11 @@
 	(set-goal config-in-progress CONFIG-CLOSE)
 )
 
+; Chat "Tech Lock disabled. AI will tech up whenever ..."
 (defrule
 	(goal config-in-progress CONFIG-LISTED)
-	(taunt-detected any-human 111)
 	(shared-goal age-match-human YES)
+	(taunt-detected any-human 111)
 =>
 	(acknowledge-taunt this-any-human 111)
 	(chat-to-player every-human "Tech Lock disabled. AI will tech up whenever available.")
@@ -478,10 +509,11 @@
 )
 
 
+; Chat "Tech Level Disable activated. AI will not tec..."
 (defrule
 	(goal config-in-progress CONFIG-LISTED)
-	(taunt-detected any-human 112)
 	(not (shared-goal age-match-human DISABLE))
+	(taunt-detected any-human 112)
 =>
 	(acknowledge-taunt this-any-human 112)
 	(chat-to-player every-human "Tech Level Disable activated. AI will not tech up at all.")
@@ -489,10 +521,11 @@
 	(set-goal config-in-progress CONFIG-CLOSE)
 )
 
+; Chat "Tech Level Disable disabled. AI will tech up ..."
 (defrule
 	(goal config-in-progress CONFIG-LISTED)
-	(taunt-detected any-human 112)
 	(shared-goal age-match-human DISABLE)
+	(taunt-detected any-human 112)
 =>
 	(acknowledge-taunt this-any-human 112)
 	(chat-to-player every-human "Tech Level Disable disabled. AI will tech up whenever available.")
@@ -500,10 +533,11 @@
 	(set-goal config-in-progress CONFIG-CLOSE)
 )
 
+; Chat "Resign toggle turned to OFF. AI will not resi..."
 (defrule
 	(goal config-in-progress CONFIG-LISTED)
-	(taunt-detected any-human 113)
 	(shared-goal resignoverride NO)
+	(taunt-detected any-human 113)
 =>
 	(acknowledge-taunt this-any-human 113)
 	(chat-to-player every-human "Resign toggle turned to OFF. AI will not resign automatically.")
@@ -511,10 +545,11 @@
 	(set-goal config-in-progress CONFIG-CLOSE)
 )
 
+; Chat "Resign toggle turned to ON. AI will resign as..."
 (defrule
 	(goal config-in-progress CONFIG-LISTED)
-	(taunt-detected any-human 113)
 	(shared-goal resignoverride YES)
+	(taunt-detected any-human 113)
 =>
 	(acknowledge-taunt this-any-human 113)
 	(chat-to-player every-human "Resign toggle turned to ON. AI will resign as per usual rules.")
@@ -523,75 +558,15 @@
 )
 
 ; =====================================================
-; *** Chapter 5: BEHAVIOURS *** 
+; *** Chapter 5: BEHAVIOURS ***
 ; =====================================================
 
-(defrule
-	(goal config-in-progress CONFIG-LISTED)
-	(taunt-detected any-human 111)
-	(shared-goal age-match-human NO)
-=>
-	(acknowledge-taunt this-any-human 111)
-	(chat-to-player every-human "Tech Lock enabled. AI will not tech up beyond any player in the match.")
-	(set-shared-goal age-match-human YES)
-	(set-goal config-in-progress CONFIG-CLOSE)
-)
-
-(defrule
-	(goal config-in-progress CONFIG-LISTED)
-	(taunt-detected any-human 111)
-	(shared-goal age-match-human YES)
-=>
-	(acknowledge-taunt this-any-human 111)
-	(chat-to-player every-human "Tech Lock disabled. AI will tech up whenever available.")
-	(set-shared-goal age-match-human NO)
-	(set-goal config-in-progress CONFIG-CLOSE)
-)
 
 
-(defrule
-	(goal config-in-progress CONFIG-LISTED)
-	(taunt-detected any-human 112)
-	(not (shared-goal age-match-human DISABLE))
-=>
-	(acknowledge-taunt this-any-human 112)
-	(chat-to-player every-human "Tech Level Disable activated. AI will not tech up at all.")
-	(set-shared-goal age-match-human DISABLE)
-	(set-goal config-in-progress CONFIG-CLOSE)
-)
 
-(defrule
-	(goal config-in-progress CONFIG-LISTED)
-	(taunt-detected any-human 112)
-	(shared-goal age-match-human DISABLE)
-=>
-	(acknowledge-taunt this-any-human 112)
-	(chat-to-player every-human "Tech Level Disable disabled. AI will tech up whenever available.")
-	(set-shared-goal age-match-human NO) ; restore normal teching
-	(set-goal config-in-progress CONFIG-CLOSE)
-)
 
-(defrule
-	(goal config-in-progress CONFIG-LISTED)
-	(taunt-detected any-human 113)
-	(shared-goal resignoverride NO)
-=>
-	(acknowledge-taunt this-any-human 113)
-	(chat-to-player every-human "Resign toggle turned to OFF. AI will not resign automatically.")
-	(set-shared-goal resignoverride YES)
-	(set-goal config-in-progress CONFIG-CLOSE)
-)
 
-(defrule
-	(goal config-in-progress CONFIG-LISTED)
-	(taunt-detected any-human 113)
-	(shared-goal resignoverride YES)
-=>
-	(acknowledge-taunt this-any-human 113)
-	(chat-to-player every-human "Resign toggle turned to ON. AI will resign as per usual rules.")
-	(set-shared-goal resignoverride NO)
-	(set-goal config-in-progress CONFIG-CLOSE)
-)
+
 
 ; =====================================================
 ; *** Chapter 6: CHEATS ***
@@ -607,6 +582,7 @@
 	(set-goal config-in-progress CONFIG-CLOSE)
 )
 
+; Acknowledge taunt
 (defrule
 	(taunt-detected any-computer 121)
 =>
@@ -614,6 +590,7 @@
 	(cc-add-resource carbon 500)
 )
 
+; Chat "Multi-resource cheat. This cheat can be sent ..."
 (defrule
 	(goal config-in-progress CONFIG-LISTED)
 	(taunt-detected any-human 122)
@@ -624,6 +601,7 @@
 	(set-goal config-in-progress CONFIG-CLOSE)
 )
 
+; Acknowledge taunt
 (defrule
 	(taunt-detected any-computer 106)
 =>
@@ -633,6 +611,7 @@
 	(cc-add-resource nova 1000)
 )
 
+; Chat "Closing config."
 (defrule ; Tidy up
 	(goal config-in-progress CONFIG-CLOSE)
 =>
@@ -653,6 +632,7 @@
 	(set-shared-goal treatytimer 1)
 	(chat-to-all "The treaty timer is now over! Prepare for battle!")
 )
+; Chat "The treaty timer is now over! Prepare for bat..."
 (defrule
 	(shared-goal treatytimer 30)
 	(game-time > 1800)
@@ -660,6 +640,7 @@
 	(set-shared-goal treatytimer 1)
 	(chat-to-all "The treaty timer is now over! Prepare for battle!")
 )
+; Chat "The treaty timer is now over! Prepare for bat..."
 (defrule
 	(shared-goal treatytimer 45)
 	(game-time > 2700)
@@ -667,6 +648,7 @@
 	(set-shared-goal treatytimer 1)
 	(chat-to-all "The treaty timer is now over! Prepare for battle!")
 )
+; Chat "The treaty timer is now over! Prepare for bat..."
 (defrule
 	(shared-goal treatytimer 60)
 	(game-time > 3600)

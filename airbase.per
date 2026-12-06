@@ -4,74 +4,98 @@
 ;   Builds Airbases, researches aircraft upgrades, and trains aircraft packages.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 1: BUILDINGS
 ;	Chapter 2: UPGRADES
-;	Chapter 3: TL3 PACKAGES
-;	Chapter 4: TL4 PACKAGES
+;	Chapter 3: TL3 AIR PACKAGES
+;	Chapter 4: TL4 AIR PACKAGES
 ;	Chapter 5: AIR TRANSPORT
 ;
 ; =====================================================
 ; *** Chapter 1: BUILDINGS ***
 ; =====================================================
 
+; Spine: AIR lineups build 2 Airbases before the 3 CCs (user 2026-12-05).
 (defrule
-	(can-build BLDG-TRAINAIR)
 	(current-age == tech-level-3)
-	(goal support-aircraft YES)
-	(building-type-count-total BLDG-TRAINAIR < 2)
-	(building-type-count-total BLDG-POWERCORE > 0)
+	(goal combat-arm AIR)
 	(metal-amount > 25)
 	(not (goal buildpause YES))
-	(not (too-many-unpowered-buildings))
 	(goal raid-build-open YES)
+	(building-type-count-total BLDG-TRAINAIR < 2)
+	(building-type-count-total BLDG-POWERCORE > 0)
+	(can-build BLDG-TRAINAIR)
+	(not (too-many-unpowered-buildings))
 =>
 	(build BLDG-TRAINAIR)
 )
 
+; Extra Airbases (the 3rd for AIR, every one for lineups whose spine is a Mech
+; Factory) wait for 3 CCs. WATER builds only 2 CCs in TL3, so it does not wait.
 (defrule
-	(can-build BLDG-TRAINAIR)
 	(current-age == tech-level-3)
+	(goal support-aircraft YES)
+	(metal-amount > 25)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
+	(building-type-count-total BLDG-TRAINAIR < 3)
+	(or
+		(building-type-count-total BLDG-MAIN >= 3)
+		(goal special-map WATER)
+	)
+	(building-type-count-total BLDG-POWERCORE > 0)
+	(can-build BLDG-TRAINAIR)
+	(not (too-many-unpowered-buildings))
+=>
+	(build BLDG-TRAINAIR)
+)
+
+; Build BLDG-TRAINAIR - TL3
+(defrule
+	(current-age == tech-level-3)
+	(metal-amount > 25)
+	(goal support-aircraft NO)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
 	(building-type-count-total BLDG-MAIN > 2)
 	(building-type-count-total BLDG-TRAINAIR == 0)
 	(building-type-count-total BLDG-RESCTR >= 1)
 	(building-type-count-total BLDG-POWERCORE > 0)
-	(metal-amount > 25)
-	(goal support-aircraft NO)
-	(not (goal buildpause YES))
+	(can-build BLDG-TRAINAIR)
 	(not (too-many-unpowered-buildings))
-	(goal raid-build-open YES)
 =>
 	(build BLDG-TRAINAIR)
 )
 
+; Build BLDG-TRAINAIR (< 4) - TL4
 (defrule
-	(can-build BLDG-TRAINAIR)
 	(current-age == tech-level-4)
 	(goal support-aircraft YES)
-	(building-type-count-total BLDG-TRAINAIR < 2)
-	(building-type-count-total BLDG-POWERCORE > 0)
 	(metal-amount > 25)
 	(not (goal buildpause YES))
-	(not (too-many-unpowered-buildings))
 	(goal raid-build-open YES)
+	(building-type-count-total BLDG-TRAINAIR < 4)
+	(building-type-count-total BLDG-POWERCORE > 0)
+	(can-build BLDG-TRAINAIR)
+	(not (too-many-unpowered-buildings))
 =>
 	(build BLDG-TRAINAIR)
 )
 
+; Build BLDG-TRAINAIR (< 6) - TL4
 (defrule
-	(can-build BLDG-TRAINAIR)
 	(current-age == tech-level-4)
 	(goal combat-arm AIR)
 	(goal support-aircraft YES)
-	(building-type-count-total BLDG-TRAINAIR < 6)
-	(building-type-count-total BLDG-POWERCORE > 0)
 	(metal-amount > 25)
 	(not (goal buildpause YES))
-	(not (too-many-unpowered-buildings))
 	(goal raid-build-open YES)
+	(building-type-count-total BLDG-TRAINAIR < 6)
+	(building-type-count-total BLDG-POWERCORE > 0)
+	(can-build BLDG-TRAINAIR)
+	(not (too-many-unpowered-buildings))
 =>
 	(build BLDG-TRAINAIR)
 )
@@ -81,13 +105,13 @@
 	(current-age == tech-level-4)
 	(not (goal combat-arm AIR))
 	(goal enemytroopersighted TROOPER-ALERT-P2)
-	(building-type-count-total BLDG-TRAINAIR < 3)
-	(can-build BLDG-TRAINAIR)
-	(building-type-count-total BLDG-POWERCORE > 0)
 	(metal-amount > 25)
 	(not (goal buildpause YES))
-	(not (too-many-unpowered-buildings))
 	(goal raid-build-open YES)
+	(building-type-count-total BLDG-TRAINAIR < 3)
+	(building-type-count-total BLDG-POWERCORE > 0)
+	(can-build BLDG-TRAINAIR)
+	(not (too-many-unpowered-buildings))
 =>
 	(build BLDG-TRAINAIR)
 )
@@ -98,43 +122,47 @@
 	(goal special-map WATER)
 	(not (goal enemyboatsighted BOAT-ALERT-NONE))
 	(not (goal enemyboatsighted BOAT-ALERT-P1))
-	(building-type-count-total BLDG-TRAINAIR < 2)
-	(can-build BLDG-TRAINAIR)
-	(building-type-count-total BLDG-POWERCORE > 0)
 	(metal-amount > 25)
 	(not (goal buildpause YES))
-	(not (too-many-unpowered-buildings))
 	(goal raid-build-open YES)
+	(building-type-count-total BLDG-TRAINAIR < 2)
+	(building-type-count-total BLDG-POWERCORE > 0)
+	(can-build BLDG-TRAINAIR)
+	(not (too-many-unpowered-buildings))
 =>
 	(build BLDG-TRAINAIR)
 )
 
+; Build BLDG-TRAINAIR (< 2) - TL3+ HYBRID
 (defrule
 	(current-age >= tech-level-3)
 	(goal special-map HYBRID)
 	(not (goal enemyboatsighted BOAT-ALERT-NONE))
 	(not (goal enemyboatsighted BOAT-ALERT-P1))
-	(building-type-count-total BLDG-TRAINAIR < 2)
-	(can-build BLDG-TRAINAIR)
-	(building-type-count-total BLDG-POWERCORE > 0)
 	(metal-amount > 25)
 	(not (goal buildpause YES))
-	(not (too-many-unpowered-buildings))
 	(goal raid-build-open YES)
+	(building-type-count-total BLDG-TRAINAIR < 2)
+	(building-type-count-total BLDG-POWERCORE > 0)
+	(can-build BLDG-TRAINAIR)
+	(not (too-many-unpowered-buildings))
 =>
 	(build BLDG-TRAINAIR)
 )
 
 ; =====================================================
-; CHAPTER 2: UPGRADES
+; *** Chapter 2: UPGRADES ***
 ; =====================================================
 
 ; --- Basic fighter upgrade ---
 (defrule
-	(can-research-with-escrow ut-fighter-2)
 	(current-age >= tech-level-4)
-	(or (goal support-aircraft YES) (goal enemytroopersighted TROOPER-ALERT-P2))
+	(or
+		(goal support-aircraft YES)
+		(goal enemytroopersighted TROOPER-ALERT-P2)
+	)
 	(unit-type-count-total UNIT-FIGHTER-LINE >= TL4-fighter-arm-p1)
+	(can-research-with-escrow ut-fighter-2)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -143,10 +171,13 @@
 
 ; --- Advanced fighter upgrade ---
 (defrule
-	(can-research-with-escrow ut-fighter-3)
 	(current-age >= tech-level-4)
-	(or (goal support-aircraft YES) (goal enemytroopersighted TROOPER-ALERT-P2))
+	(or
+		(goal support-aircraft YES)
+		(goal enemytroopersighted TROOPER-ALERT-P2)
+	)
 	(unit-type-count-total UNIT-FIGHTER-LINE >= TL4-fighter-arm-p1)
+	(can-research-with-escrow ut-fighter-3)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -155,27 +186,41 @@
 
 ; --- Enhanced bomber upgrade ---
 (defrule
-	(can-research-with-escrow ut-bomber-2)
 	(current-age >= tech-level-4)
-	(goal support-aircraft YES)	
+	(goal support-aircraft YES)
 	(unit-type-count-total UNIT-BOMBER-LINE >= TL4-bomber-arm-p1)
+	(can-research-with-escrow ut-bomber-2)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
 	(research ut-bomber-2)
 )
 
+; --- Advanced bomber upgrade ---
 (defrule
-	; Efficient Manufacturing
-	(can-research-with-escrow rt-drafted-labor)
 	(current-age >= tech-level-4)
 	(goal support-aircraft YES)
+	(unit-type-count-total UNIT-BOMBER-LINE >= TL4-bomber-arm-p1)
+	(can-research-with-escrow ut-bomber-3)
+=>
+	(release-escrow carbon)
+	(release-escrow nova)
+	(research ut-bomber-3)
+)
+
+; Research rt-drafted-labor - TL4+
+(defrule
+	; Efficient Manufacturing
+	(current-age >= tech-level-4)
+	(goal support-aircraft YES)
+	(can-research-with-escrow rt-drafted-labor)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-drafted-labor)
 )
 
+; Research rt-shield-mods - TL4+
 (defrule
 	; Shield Modifications
 	(current-age >= tech-level-4)
@@ -187,6 +232,7 @@
 	(research rt-shield-mods)
 )
 
+; Research rt-armor-plating - TL4+
 (defrule
 	; Armored Platework
 	(current-age >= tech-level-4)
@@ -202,11 +248,12 @@
 	(research rt-armor-plating)
 )
 
+; Research rt-enlarged-bomb-hold - TL3+
 (defrule
 	; Enlarged Bomb Hold
-	(can-research-with-escrow rt-enlarged-bomb-hold)
 	(current-age >= tech-level-3)
 	(unit-type-count-total UNIT-BOMBER-LINE >= TL3-bomber-arm-p1)
+	(can-research-with-escrow rt-enlarged-bomb-hold)
 	(or
 		(research-completed rt-drafted-labor)
 		(not (research-available rt-drafted-labor))
@@ -217,80 +264,89 @@
 	(research rt-enlarged-bomb-hold)
 )
 
+; Research rt-gunship-lasers - TL4+
 (defrule
 	; RP Gunship Armaments
-	(can-research-with-escrow rt-gunship-lasers)
 	(current-age >= tech-level-4)
 	(goal support-aircraft YES)
 	(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p1)
 	(research-completed rt-shield-mods)
 	(research-completed rt-drafted-labor)
+	(can-research-with-escrow rt-gunship-lasers)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
 	(research rt-gunship-lasers)
 )
 
+; Research rt-avail-awing - TL4+
 (defrule
 	; RA A-wing Upgrades
-	(can-research-with-escrow rt-avail-awing)
 	(current-age >= tech-level-4)
 	(goal support-aircraft YES)
 	(unit-type-count-total UNIT-INTERCEPTOR-LINE >= TL4-interceptor-arm-p1)
 	(research-completed rt-shield-mods)
 	(research-completed rt-drafted-labor)
+	(can-research-with-escrow rt-avail-awing)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
 	(research rt-avail-awing)
 )
 
+; Research rt-astromechs - TL4+
 (defrule
 	; RA Astromech Repairs
-	(can-research-with-escrow rt-astromechs)
 	(current-age >= tech-level-4)
 	(goal support-aircraft YES)
 	(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p1)
 	(research-completed rt-shield-mods)
 	(research-completed rt-drafted-labor)
+	(can-research-with-escrow rt-astromechs)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
 	(research rt-astromechs)
 )
 
+; Research rt-lighter-material
 (defrule
 	; RN Advanced Engines
-	(can-research-with-escrow rt-lighter-material)
 	(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p1)
 	(research-completed rt-shield-mods)
 	(research-completed rt-drafted-labor)
+	(can-research-with-escrow rt-lighter-material)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-lighter-material)
 )
 
+; Research rt-bunkerbusters - TL4+
 (defrule
 	; RS Bunkerbusters
-	(can-research-with-escrow rt-bunkerbusters)
 	(current-age >= tech-level-4)
 	(goal support-aircraft YES)
 	(unit-type-count-total UNIT-BOMBER-LINE >= TL4-bomber-arm-p1)
 	(research-completed rt-enlarged-bomb-hold)
+	(can-research-with-escrow rt-bunkerbusters)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
 	(research rt-bunkerbusters)
 )
 
+; Research ut-newclassmod - TL4+
 (defrule
-	; NR New Class Modernization
-	(can-research-with-escrow ut-newclassmod)
+	; NR New Class Modernization: any air unit, not only Attackers (2026-12-05)
 	(current-age >= tech-level-4)
 	(goal support-aircraft YES)
-	(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p1)
+	(or
+		(unit-type-count UNIT-ATTACKER-LINE >= 1)
+		(unit-type-count UNIT-FIGHTER-LINE >= 1)
+	)
 	(research-completed rt-shield-mods)
+	(can-research-with-escrow ut-newclassmod)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -298,7 +354,7 @@
 )
 
 ; =====================================================
-; CHAPTER 3: TECH 3 AIR PACKAGES
+; *** Chapter 3: TL3 AIR PACKAGES ***
 ; =====================================================
 
 ; TL3 mech counters get the next Airbase slot until their bounded target is met.
@@ -308,6 +364,7 @@
 	(set-goal t3-bomber-priority NO)
 )
 
+; Set t3-bomber-priority=YES - TL3 LAND
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map LAND)
@@ -318,16 +375,24 @@
 	(set-goal t3-bomber-priority YES)
 )
 
+; Set t3-bomber-priority=YES - TL3 LAND
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map LAND)
-	(or (goal enemymechsighted MECH-ALERT-P2) (or (goal enemymechsighted MECH-ALERT-P3) (goal enemymechsighted MECH-ALERT-P4)))
+	(or
+		(goal enemymechsighted MECH-ALERT-P2)
+		(or
+			(goal enemymechsighted MECH-ALERT-P3)
+			(goal enemymechsighted MECH-ALERT-P4)
+		)
+	)
 	(unit-type-count-total UNIT-BOMBER-LINE < TL3-bomber-arm-p2)
 	(can-train UNIT-BOMBER-LINE)
 =>
 	(set-goal t3-bomber-priority YES)
 )
 
+; Set t3-bomber-priority=YES - TL3 WATER
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
@@ -338,16 +403,24 @@
 	(set-goal t3-bomber-priority YES)
 )
 
+; Set t3-bomber-priority=YES - TL3 WATER
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
-	(or (goal enemymechsighted MECH-ALERT-P2) (or (goal enemymechsighted MECH-ALERT-P3) (goal enemymechsighted MECH-ALERT-P4)))
+	(or
+		(goal enemymechsighted MECH-ALERT-P2)
+		(or
+			(goal enemymechsighted MECH-ALERT-P3)
+			(goal enemymechsighted MECH-ALERT-P4)
+		)
+	)
 	(unit-type-count-total UNIT-BOMBER-LINE < TL3-bomber-arm-p2-water)
 	(can-train UNIT-BOMBER-LINE)
 =>
 	(set-goal t3-bomber-priority YES)
 )
 
+; Set t3-bomber-priority=YES - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
@@ -358,16 +431,24 @@
 	(set-goal t3-bomber-priority YES)
 )
 
+; Set t3-bomber-priority=YES - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
-	(or (goal enemymechsighted MECH-ALERT-P2) (or (goal enemymechsighted MECH-ALERT-P3) (goal enemymechsighted MECH-ALERT-P4)))
+	(or
+		(goal enemymechsighted MECH-ALERT-P2)
+		(or
+			(goal enemymechsighted MECH-ALERT-P3)
+			(goal enemymechsighted MECH-ALERT-P4)
+		)
+	)
 	(unit-type-count-total UNIT-BOMBER-LINE < TL3-bomber-arm-p2-hybrid)
 	(can-train UNIT-BOMBER-LINE)
 =>
 	(set-goal t3-bomber-priority YES)
 )
 
+; Set t3-bomber-priority=YES - TL3 ASTEROID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
@@ -378,10 +459,17 @@
 	(set-goal t3-bomber-priority YES)
 )
 
+; Set t3-bomber-priority=YES - TL3 ASTEROID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
-	(or (goal enemymechsighted MECH-ALERT-P2) (or (goal enemymechsighted MECH-ALERT-P3) (goal enemymechsighted MECH-ALERT-P4)))
+	(or
+		(goal enemymechsighted MECH-ALERT-P2)
+		(or
+			(goal enemymechsighted MECH-ALERT-P3)
+			(goal enemymechsighted MECH-ALERT-P4)
+		)
+	)
 	(unit-type-count-total UNIT-BOMBER-LINE < TL3-bomber-arm-p2-asteroid)
 	(can-train UNIT-BOMBER-LINE)
 =>
@@ -403,6 +491,7 @@
 	(train UNIT-BOMBER-LINE)
 )
 
+; Train UNIT-BOMBER-LINE (< TL3-bomber-arm-p1-water) - TL3 WATER
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
@@ -413,6 +502,7 @@
 	(train UNIT-BOMBER-LINE)
 )
 
+; Train UNIT-BOMBER-LINE (< TL3-bomber-arm-p1-asteroid) - TL3 ASTEROID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
@@ -423,6 +513,7 @@
 	(train UNIT-BOMBER-LINE)
 )
 
+; Train UNIT-BOMBER-LINE (< TL3-bomber-arm-p1-hybrid) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
@@ -437,41 +528,64 @@
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map LAND)
-	(or (goal enemymechsighted MECH-ALERT-P2)
-		(or (goal enemymechsighted MECH-ALERT-P3) (goal enemymechsighted MECH-ALERT-P4)))
+	(or
+		(goal enemymechsighted MECH-ALERT-P2)
+		(or
+			(goal enemymechsighted MECH-ALERT-P3)
+			(goal enemymechsighted MECH-ALERT-P4)
+		)
+	)
 	(unit-type-count-total UNIT-BOMBER-LINE < TL3-bomber-arm-p2)
 	(can-train UNIT-BOMBER-LINE)
 =>
 	(train UNIT-BOMBER-LINE)
 )
 
+; Train UNIT-BOMBER-LINE (< TL3-bomber-arm-p2-water) - TL3 WATER
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
-	(or (goal enemymechsighted MECH-ALERT-P2)
-		(or (goal enemymechsighted MECH-ALERT-P3) (goal enemymechsighted MECH-ALERT-P4)))
+	(or
+		(goal enemymechsighted MECH-ALERT-P2)
+		(or
+			(goal enemymechsighted MECH-ALERT-P3)
+			(goal enemymechsighted MECH-ALERT-P4)
+		)
+	)
 	(unit-type-count-total UNIT-BOMBER-LINE < TL3-bomber-arm-p2-water)
 	(can-train UNIT-BOMBER-LINE)
 =>
 	(train UNIT-BOMBER-LINE)
 )
 
+; Train UNIT-BOMBER-LINE (< TL3-bomber-arm-p2-asteroid) - TL3 ASTEROID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
-	(or (goal enemymechsighted MECH-ALERT-P2)
-		(or (goal enemymechsighted MECH-ALERT-P3) (goal enemymechsighted MECH-ALERT-P4)))
+	(or
+		(goal enemymechsighted MECH-ALERT-P2)
+		(or
+			(goal enemymechsighted MECH-ALERT-P3)
+			(goal enemymechsighted MECH-ALERT-P4)
+		)
+	)
 	(unit-type-count-total UNIT-BOMBER-LINE < TL3-bomber-arm-p2-asteroid)
 	(can-train UNIT-BOMBER-LINE)
 =>
 	(train UNIT-BOMBER-LINE)
 )
 
+; Train UNIT-BOMBER-LINE (< TL3-bomber-arm-p2-hybrid) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
-	(or (goal enemymechsighted MECH-ALERT-P2)
-		(or (goal enemymechsighted MECH-ALERT-P3) (goal enemymechsighted MECH-ALERT-P4)))
+	(or
+		(goal enemymechsighted MECH-ALERT-P2)
+		(or
+			(goal enemymechsighted MECH-ALERT-P3)
+			(goal enemymechsighted MECH-ALERT-P4)
+		)
+	)
 	(unit-type-count-total UNIT-BOMBER-LINE < TL3-bomber-arm-p2-hybrid)
 	(can-train UNIT-BOMBER-LINE)
 =>
@@ -482,111 +596,150 @@
 ; FIGHTERS
 ; -----------------------
 
+; Consume the reinforcement demand computed by combat-arm.
+(defrule
+	(current-age == tech-level-3)
+	(goal support-aircraft YES)
+	(goal tl3-mobile-priority MOBILE-RESERVE)
+	(goal t3-bomber-priority NO)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+; TL3 body: aircraft support YES selects Fighters in every lineup.
+(defrule
+	(current-age == tech-level-3)
+	(goal support-aircraft YES)
+	(goal t3-bomber-priority NO)
+	(unit-type-count-total UNIT-FIGHTER-LINE < land-wave-rush)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
 ; --- TL3 fighter core p1 ---
 
 ; A small TL3 core floor makes the normal wave composition checks attainable.
 ; Retain larger existing packages and keep small-cap games on their old targets.
 #load-if-not-defined POPULATION-CAP-25
 #load-if-not-defined POPULATION-CAP-50
+; Train UNIT-FIGHTER-LINE (< 8) - TL3
 (defrule
 	(current-age == tech-level-3)
 	(goal combat-arm AIR)
+	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
 	(unit-type-count-total UNIT-FIGHTER-LINE < 8)
 	(can-train UNIT-FIGHTER-LINE)
-	(goal t3-bomber-priority NO)
 =>
 	(train UNIT-FIGHTER-LINE)
 )
 #end-if
 #end-if
 
+; Train UNIT-FIGHTER-LINE (< TL3-fighter-arm-p1) - TL3 LAND
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map LAND)
+	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
 	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p1)
 	(can-train UNIT-FIGHTER-LINE)
-	(goal t3-bomber-priority NO)
 =>
 	(train UNIT-FIGHTER-LINE)
 )
 
+; Train UNIT-FIGHTER-LINE (< TL3-fighter-arm-p1-water) - TL3 WATER
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map WATER)
+	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
 	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p1-water)
 	(can-train UNIT-FIGHTER-LINE)
-	(goal t3-bomber-priority NO)
 =>
 	(train UNIT-FIGHTER-LINE)
 )
 
+; Train UNIT-FIGHTER-LINE (< TL3-fighter-arm-p1-asteroid) - TL3 ASTEROID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
+	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
 	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p1-asteroid)
 	(can-train UNIT-FIGHTER-LINE)
-	(goal t3-bomber-priority NO)
 =>
 	(train UNIT-FIGHTER-LINE)
 )
 
+; Train UNIT-FIGHTER-LINE (< TL3-fighter-arm-p1-hybrid) - TL3 HYBRID
 (defrule
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
+	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
 	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p1-hybrid)
 	(can-train UNIT-FIGHTER-LINE)
-	(goal t3-bomber-priority NO)
 =>
 	(train UNIT-FIGHTER-LINE)
 )
 
 ; --- TL3 fighter core p2 ---
 (defrule
-	(can-train UNIT-FIGHTER-LINE)
 	(current-age == tech-level-3)
 	(goal special-map LAND)
 	(not (goal passiveage YES))
-	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p2)
 	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p2)
+	(can-train UNIT-FIGHTER-LINE)
 =>
 	(train UNIT-FIGHTER-LINE)
 )
 
+; Train UNIT-FIGHTER-LINE (< TL3-fighter-arm-p2-water) - TL3 WATER
 (defrule
-	(can-train UNIT-FIGHTER-LINE)
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(not (goal passiveage YES))
-	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p2-water)
 	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p2-water)
+	(can-train UNIT-FIGHTER-LINE)
 =>
 	(train UNIT-FIGHTER-LINE)
 )
 
+; Train UNIT-FIGHTER-LINE (< TL3-fighter-arm-p2-asteroid) - TL3 ASTEROID
 (defrule
-	(can-train UNIT-FIGHTER-LINE)
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
 	(not (goal passiveage YES))
-	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p2-asteroid)
 	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p2-asteroid)
+	(can-train UNIT-FIGHTER-LINE)
 =>
 	(train UNIT-FIGHTER-LINE)
 )
 
+; Train UNIT-FIGHTER-LINE (< TL3-fighter-arm-p2-hybrid) - TL3 HYBRID
 (defrule
-	(can-train UNIT-FIGHTER-LINE)
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(not (goal passiveage YES))
-	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p2-hybrid)
 	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p2-hybrid)
+	(can-train UNIT-FIGHTER-LINE)
 =>
 	(train UNIT-FIGHTER-LINE)
 )
 
 ; =====================================================
-; CHAPTER 4: TL4 AIR PACKAGES
+; *** Chapter 4: TL4 AIR PACKAGES ***
 ; =====================================================
 
 ; Heavy Repeater/Mountie sightings prioritize the AIR Fighter counter package.
@@ -598,6 +751,7 @@
 	(set-goal t4-fighter-priority NO)
 )
 
+; Set t4-fighter-priority=YES - TL4
 (defrule
 	(current-age == tech-level-4)
 	(goal combat-arm AIR)
@@ -614,14 +768,15 @@
 	(current-age == tech-level-4)
 	(not (goal combat-arm AIR))
 	(goal enemytroopersighted TROOPER-ALERT-P2)
-	(players-unit-type-count any-enemy UNIT-MOUNTED-LINE >= 20)
 	(unit-type-count-total UNIT-FIGHTER-LINE < TL4-fighter-arm-p4)
 	(can-train UNIT-FIGHTER-LINE)
+	(players-unit-type-count any-enemy UNIT-MOUNTED-LINE >= 20)
 =>
 	(set-goal t4-fighter-priority YES)
 	(train UNIT-FIGHTER-LINE)
 )
 
+; Train UNIT-FIGHTER-LINE (< TL4-fighter-arm-p3) - TL4
 (defrule
 	(current-age == tech-level-4)
 	(not (goal combat-arm AIR))
@@ -642,10 +797,10 @@
 	(current-age == tech-level-4)
 	(goal support-aircraft YES)
 	(goal enemyairsighted AIR-ALERT-DANGER)
-	(unit-type-count-total UNIT-INTERCEPTOR-LINE < TL4-interceptor-detect-air-alert-danger-p3)
-	(can-train UNIT-INTERCEPTOR-LINE)
 	(goal t4-fighter-priority NO)
 	(not (goal combat-arm AIR))
+	(unit-type-count-total UNIT-INTERCEPTOR-LINE < TL4-interceptor-detect-air-alert-danger-p3)
+	(can-train UNIT-INTERCEPTOR-LINE)
 =>
 	(train UNIT-INTERCEPTOR-LINE)
 )
@@ -655,10 +810,10 @@
 	(current-age == tech-level-4)
 	(goal support-aircraft YES)
 	(goal enemyairsighted AIR-ALERT-DANGER)
-	(unit-type-count-total UNIT-INTERCEPTOR-LINE < TL4-interceptor-air-danger)
-	(can-train UNIT-INTERCEPTOR-LINE)
 	(goal t4-fighter-priority NO)
 	(goal combat-arm AIR)
+	(unit-type-count-total UNIT-INTERCEPTOR-LINE < TL4-interceptor-air-danger)
+	(can-train UNIT-INTERCEPTOR-LINE)
 =>
 	(train UNIT-INTERCEPTOR-LINE)
 )
@@ -679,6 +834,7 @@
 	(train UNIT-FIGHTER-LINE)
 )
 
+; Train UNIT-FIGHTER-LINE (< TL4-fighter-arm-p4) - TL4
 (defrule
 	(current-age == tech-level-4)
 	(goal combat-arm AIR)
@@ -697,42 +853,95 @@
 (defrule
 	(current-age == tech-level-4)
 	(goal support-aircraft YES)
+	(goal t4-fighter-priority NO)
 	(unit-type-count-total UNIT-ATTACKER-LINE < TL4-attacker-arm-p1)
 	(can-train UNIT-ATTACKER-LINE)
-	(goal t4-fighter-priority NO)
 =>
 	(train UNIT-ATTACKER-LINE)
 )
 
+; Train UNIT-ATTACKER-LINE (< TL4-attacker-arm-p2) - TL4
 (defrule
 	(current-age == tech-level-4)
 	(goal support-aircraft YES)
+	(goal t4-fighter-priority NO)
 	(unit-type-count-total UNIT-ATTACKER-LINE < TL4-attacker-arm-p2)
+	(or
+		(research-completed ut-newclassmod)
+		(not (research-available ut-newclassmod))
+	)
 	(can-train UNIT-ATTACKER-LINE)
-	(goal t4-fighter-priority NO)
 =>
 	(train UNIT-ATTACKER-LINE)
 )
 
+; Train UNIT-ATTACKER-LINE (< TL4-attacker-arm-p3) - TL4
 (defrule
 	(current-age == tech-level-4)
 	(goal support-aircraft YES)
+	(goal t4-fighter-priority NO)
 	(unit-type-count-total UNIT-ATTACKER-LINE < TL4-attacker-arm-p3)
+	(or
+		(research-completed ut-newclassmod)
+		(not (research-available ut-newclassmod))
+	)
+	(building-type-count-total BLDG-TRAINAIR >= 3)
 	(can-train UNIT-ATTACKER-LINE)
-	(goal t4-fighter-priority NO)
 =>
 	(train UNIT-ATTACKER-LINE)
 )
 
+; Train UNIT-ATTACKER-LINE (< TL4-attacker-arm-p4) - TL4
 (defrule
 	(current-age == tech-level-4)
 	(goal support-aircraft YES)
-	(unit-type-count-total UNIT-ATTACKER-LINE < TL4-attacker-arm-p4)
-	(can-train UNIT-ATTACKER-LINE)
 	(goal t4-fighter-priority NO)
+	(unit-type-count-total UNIT-ATTACKER-LINE < TL4-attacker-arm-p4)
+	(or
+		(research-completed ut-newclassmod)
+		(not (research-available ut-newclassmod))
+	)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-ATTACKER-LINE)
 =>
 	(train UNIT-ATTACKER-LINE)
 )
+
+; Extended package: TL4-attacker-arm P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(goal support-aircraft YES)
+	(goal t4-fighter-priority NO)
+	(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p4)
+	(unit-type-count-total UNIT-ATTACKER-LINE < TL4-attacker-arm-p5)
+	(or
+		(research-completed ut-newclassmod)
+		(not (research-available ut-newclassmod))
+	)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-ATTACKER-LINE)
+=>
+	(train UNIT-ATTACKER-LINE)
+)
+
+; Train UNIT-ATTACKER-LINE (TL4-attacker-arm p5..p6) - TL4
+(defrule
+	(current-age == tech-level-4)
+	(goal support-aircraft YES)
+	(goal t4-fighter-priority NO)
+	(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p5)
+	(unit-type-count-total UNIT-ATTACKER-LINE < TL4-attacker-arm-p6)
+	(or
+		(research-completed ut-newclassmod)
+		(not (research-available ut-newclassmod))
+	)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-ATTACKER-LINE)
+=>
+	(train UNIT-ATTACKER-LINE)
+)
+
 
 ; -----------------------
 ; INTERCEPTOR SUPPORT
@@ -744,12 +953,14 @@
 	(current-age == tech-level-4)
 	(goal support-aircraft YES)
 	(goal enemyairsighted AIR-ALERT-LOW)
+	(goal t4-fighter-priority NO)
+	(not (goal combat-arm AIR))
 	(unit-type-count-total UNIT-INTERCEPTOR-LINE < TL4-interceptor-detect-air-alert-low-p1)
 	(can-train UNIT-INTERCEPTOR-LINE)
-	(goal t4-fighter-priority NO)
-	(or (unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p2)
-		(not (can-train UNIT-ATTACKER-LINE)))
-	(not (goal combat-arm AIR))
+	(or
+		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p2)
+		(not (can-train UNIT-ATTACKER-LINE))
+	)
 =>
 	(train UNIT-INTERCEPTOR-LINE)
 )
@@ -759,12 +970,14 @@
 	(current-age == tech-level-4)
 	(goal support-aircraft YES)
 	(goal enemyairsighted AIR-ALERT-LOW)
+	(goal t4-fighter-priority NO)
+	(goal combat-arm AIR)
 	(unit-type-count-total UNIT-INTERCEPTOR-LINE < TL4-interceptor-air-low)
 	(can-train UNIT-INTERCEPTOR-LINE)
-	(goal t4-fighter-priority NO)
-	(or (unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p2)
-		(not (can-train UNIT-ATTACKER-LINE)))
-	(goal combat-arm AIR)
+	(or
+		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p2)
+		(not (can-train UNIT-ATTACKER-LINE))
+	)
 =>
 	(train UNIT-INTERCEPTOR-LINE)
 )
@@ -774,12 +987,14 @@
 	(current-age == tech-level-4)
 	(goal support-aircraft YES)
 	(goal enemyairsighted AIR-ALERT-GUARD)
+	(goal t4-fighter-priority NO)
+	(not (goal combat-arm AIR))
 	(unit-type-count-total UNIT-INTERCEPTOR-LINE < TL4-interceptor-detect-air-alert-guard-p2)
 	(can-train UNIT-INTERCEPTOR-LINE)
-	(goal t4-fighter-priority NO)
-	(or (unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p2)
-		(not (can-train UNIT-ATTACKER-LINE)))
-	(not (goal combat-arm AIR))
+	(or
+		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p2)
+		(not (can-train UNIT-ATTACKER-LINE))
+	)
 =>
 	(train UNIT-INTERCEPTOR-LINE)
 )
@@ -789,16 +1004,17 @@
 	(current-age == tech-level-4)
 	(goal support-aircraft YES)
 	(goal enemyairsighted AIR-ALERT-GUARD)
+	(goal t4-fighter-priority NO)
+	(goal combat-arm AIR)
 	(unit-type-count-total UNIT-INTERCEPTOR-LINE < TL4-interceptor-air-guard)
 	(can-train UNIT-INTERCEPTOR-LINE)
-	(goal t4-fighter-priority NO)
-	(or (unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p2)
-		(not (can-train UNIT-ATTACKER-LINE)))
-	(goal combat-arm AIR)
+	(or
+		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p2)
+		(not (can-train UNIT-ATTACKER-LINE))
+	)
 =>
 	(train UNIT-INTERCEPTOR-LINE)
 )
-
 
 ; -----------------------
 ;  BOMBERS
@@ -807,22 +1023,32 @@
 ; Bombers supplement the fleet when multiple enemy combat boats are seen.
 (defrule
 	(current-age >= tech-level-3)
-	(or (goal special-map WATER) (goal special-map HYBRID))
+	(or
+		(goal special-map WATER)
+		(goal special-map HYBRID)
+	)
 	(not (goal enemyboatsighted BOAT-ALERT-NONE))
 	(not (goal enemyboatsighted BOAT-ALERT-P1))
-	(unit-type-count-total UNIT-BOMBER-LINE < TL3-bomber-arm-p2-water)
 	(goal t4-fighter-priority NO)
+	(unit-type-count-total UNIT-BOMBER-LINE < TL3-bomber-arm-p2-water)
 	(can-train UNIT-BOMBER-LINE)
 =>
 	(train UNIT-BOMBER-LINE)
 )
 
+; Train UNIT-BOMBER-LINE (< TL4-bomber-supp-p2) - TL4
 (defrule
 	(current-age == tech-level-4)
-	(or (goal special-map WATER) (goal special-map HYBRID))
-	(or (goal enemyboatsighted BOAT-ALERT-P3) (goal enemyboatsighted BOAT-ALERT-P4))
-	(unit-type-count-total UNIT-BOMBER-LINE < TL4-bomber-supp-p2)
+	(or
+		(goal special-map WATER)
+		(goal special-map HYBRID)
+	)
+	(or
+		(goal enemyboatsighted BOAT-ALERT-P3)
+		(goal enemyboatsighted BOAT-ALERT-P4)
+	)
 	(goal t4-fighter-priority NO)
+	(unit-type-count-total UNIT-BOMBER-LINE < TL4-bomber-supp-p2)
 	(can-train UNIT-BOMBER-LINE)
 =>
 	(train UNIT-BOMBER-LINE)
@@ -836,13 +1062,13 @@
 		(goal combat-arm AIR)
 		(goal enemymechsighted MECH-ALERT-P2)
 	)
+	(goal t4-fighter-priority NO)
 	(or
 		(unit-type-count-total UNIT-FIGHTER-LINE >= TL4-fighter-arm-p2)
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p2)
 	)
 	(unit-type-count-total UNIT-BOMBER-LINE < TL4-bomber-supp-p1)
 	(can-train UNIT-BOMBER-LINE)
-	(goal t4-fighter-priority NO)
 =>
 	(train UNIT-BOMBER-LINE)
 )
@@ -855,13 +1081,13 @@
 		(goal combat-arm AIR)
 		(goal enemymechsighted MECH-ALERT-P3)
 	)
+	(goal t4-fighter-priority NO)
 	(or
 		(unit-type-count-total UNIT-FIGHTER-LINE >= TL4-fighter-arm-p3)
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p3)
 	)
 	(unit-type-count-total UNIT-BOMBER-LINE < TL4-bomber-supp-p2)
 	(can-train UNIT-BOMBER-LINE)
-	(goal t4-fighter-priority NO)
 =>
 	(train UNIT-BOMBER-LINE)
 )
@@ -874,13 +1100,13 @@
 		(goal combat-arm AIR)
 		(goal enemymechsighted MECH-ALERT-P4)
 	)
+	(goal t4-fighter-priority NO)
 	(or
 		(unit-type-count-total UNIT-FIGHTER-LINE >= TL4-fighter-arm-p4)
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p4)
 	)
 	(unit-type-count-total UNIT-BOMBER-LINE < TL4-bomber-supp-p3)
 	(can-train UNIT-BOMBER-LINE)
-	(goal t4-fighter-priority NO)
 =>
 	(train UNIT-BOMBER-LINE)
 )
@@ -893,9 +1119,732 @@
 (defrule
 	(current-age == tech-level-4)
 	(goal support-aircraft YES)
-	(military-population >= MIL_POP_A)
 	(goal combat-arm AIR)
+	(military-population >= MIL_POP_A)
 	(unit-type-count-total UNIT-FIGHTER-LINE < TL4-fighter-arm-p1)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+; Train UNIT-FIGHTER-LINE (< TL4-fighter-arm-p2) - TL4
+(defrule
+	(current-age == tech-level-4)
+	(goal support-aircraft YES)
+	(goal combat-arm AIR)
+	(military-population >= MIL_POP_A)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL4-fighter-arm-p2)
+	(research-completed ut-fighter-2)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+; Higher Fighter/Bomber packages follow the existing main-body requests.
+; Attackers retain their P1-P6 queue priority; original counter caps still run first.
+
+
+; Extended package: TL3-bomber-arm P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(or
+		(goal enemymechsighted MECH-ALERT-P2)
+		(or
+			(goal enemymechsighted MECH-ALERT-P3)
+			(goal enemymechsighted MECH-ALERT-P4)
+		)
+	)
+	(unit-type-count-total UNIT-BOMBER-LINE >= TL3-bomber-arm-p2)
+	(unit-type-count-total UNIT-BOMBER-LINE < TL3-bomber-arm-p5)
+	(can-train UNIT-BOMBER-LINE)
+=>
+	(train UNIT-BOMBER-LINE)
+)
+
+; Train UNIT-BOMBER-LINE (TL3-bomber-arm p5..p6) - TL3 LAND
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(or
+		(goal enemymechsighted MECH-ALERT-P2)
+		(or
+			(goal enemymechsighted MECH-ALERT-P3)
+			(goal enemymechsighted MECH-ALERT-P4)
+		)
+	)
+	(unit-type-count-total UNIT-BOMBER-LINE >= TL3-bomber-arm-p5)
+	(unit-type-count-total UNIT-BOMBER-LINE < TL3-bomber-arm-p6)
+	(can-train UNIT-BOMBER-LINE)
+=>
+	(train UNIT-BOMBER-LINE)
+)
+
+
+; Extended package: TL3-bomber-arm-water P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(or
+		(goal enemymechsighted MECH-ALERT-P2)
+		(or
+			(goal enemymechsighted MECH-ALERT-P3)
+			(goal enemymechsighted MECH-ALERT-P4)
+		)
+	)
+	(unit-type-count-total UNIT-BOMBER-LINE >= TL3-bomber-arm-p2-water)
+	(unit-type-count-total UNIT-BOMBER-LINE < TL3-bomber-arm-p5-water)
+	(can-train UNIT-BOMBER-LINE)
+=>
+	(train UNIT-BOMBER-LINE)
+)
+
+; Train UNIT-BOMBER-LINE (TL3-bomber-arm p5-water..p6-water) - TL3 WATER
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(or
+		(goal enemymechsighted MECH-ALERT-P2)
+		(or
+			(goal enemymechsighted MECH-ALERT-P3)
+			(goal enemymechsighted MECH-ALERT-P4)
+		)
+	)
+	(unit-type-count-total UNIT-BOMBER-LINE >= TL3-bomber-arm-p5-water)
+	(unit-type-count-total UNIT-BOMBER-LINE < TL3-bomber-arm-p6-water)
+	(can-train UNIT-BOMBER-LINE)
+=>
+	(train UNIT-BOMBER-LINE)
+)
+
+
+; Extended package: TL3-bomber-arm-asteroid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map ASTEROID)
+	(or
+		(goal enemymechsighted MECH-ALERT-P2)
+		(or
+			(goal enemymechsighted MECH-ALERT-P3)
+			(goal enemymechsighted MECH-ALERT-P4)
+		)
+	)
+	(unit-type-count-total UNIT-BOMBER-LINE >= TL3-bomber-arm-p2-asteroid)
+	(unit-type-count-total UNIT-BOMBER-LINE < TL3-bomber-arm-p5-asteroid)
+	(can-train UNIT-BOMBER-LINE)
+=>
+	(train UNIT-BOMBER-LINE)
+)
+
+; Train UNIT-BOMBER-LINE (TL3-bomber-arm p5-asteroid..p6-asteroid) - TL3 ASTEROID
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map ASTEROID)
+	(or
+		(goal enemymechsighted MECH-ALERT-P2)
+		(or
+			(goal enemymechsighted MECH-ALERT-P3)
+			(goal enemymechsighted MECH-ALERT-P4)
+		)
+	)
+	(unit-type-count-total UNIT-BOMBER-LINE >= TL3-bomber-arm-p5-asteroid)
+	(unit-type-count-total UNIT-BOMBER-LINE < TL3-bomber-arm-p6-asteroid)
+	(can-train UNIT-BOMBER-LINE)
+=>
+	(train UNIT-BOMBER-LINE)
+)
+
+
+; Extended package: TL3-bomber-arm-hybrid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(or
+		(goal enemymechsighted MECH-ALERT-P2)
+		(or
+			(goal enemymechsighted MECH-ALERT-P3)
+			(goal enemymechsighted MECH-ALERT-P4)
+		)
+	)
+	(unit-type-count-total UNIT-BOMBER-LINE >= TL3-bomber-arm-p2-hybrid)
+	(unit-type-count-total UNIT-BOMBER-LINE < TL3-bomber-arm-p5-hybrid)
+	(can-train UNIT-BOMBER-LINE)
+=>
+	(train UNIT-BOMBER-LINE)
+)
+
+; Train UNIT-BOMBER-LINE (TL3-bomber-arm p5-hybrid..p6-hybrid) - TL3 HYBRID
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(or
+		(goal enemymechsighted MECH-ALERT-P2)
+		(or
+			(goal enemymechsighted MECH-ALERT-P3)
+			(goal enemymechsighted MECH-ALERT-P4)
+		)
+	)
+	(unit-type-count-total UNIT-BOMBER-LINE >= TL3-bomber-arm-p5-hybrid)
+	(unit-type-count-total UNIT-BOMBER-LINE < TL3-bomber-arm-p6-hybrid)
+	(can-train UNIT-BOMBER-LINE)
+=>
+	(train UNIT-BOMBER-LINE)
+)
+
+
+; Extended package: TL3-fighter-arm P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL3-fighter-arm-p1)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p5)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+; Train UNIT-FIGHTER-LINE (TL3-fighter-arm p5..p6) - TL3 LAND
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL3-fighter-arm-p5)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p6)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+
+; Extended package: TL3-fighter-arm-water P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL3-fighter-arm-p1-water)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p5-water)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+; Train UNIT-FIGHTER-LINE (TL3-fighter-arm p5-water..p6-water) - TL3 WATER
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL3-fighter-arm-p5-water)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p6-water)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+
+; Extended package: TL3-fighter-arm-asteroid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map ASTEROID)
+	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL3-fighter-arm-p1-asteroid)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p5-asteroid)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+; Train UNIT-FIGHTER-LINE (TL3-fighter-arm p5-asteroid..p6-asteroid) - TL3 ASTEROID
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map ASTEROID)
+	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL3-fighter-arm-p5-asteroid)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p6-asteroid)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+
+; Extended package: TL3-fighter-arm-hybrid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL3-fighter-arm-p1-hybrid)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p5-hybrid)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+; Train UNIT-FIGHTER-LINE (TL3-fighter-arm p5-hybrid..p6-hybrid) - TL3 HYBRID
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL3-fighter-arm-p5-hybrid)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p6-hybrid)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+
+; Extended package: TL3-fighter-arm P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(not (goal passiveage YES))
+	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL3-fighter-arm-p2)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p5)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+; Train UNIT-FIGHTER-LINE (TL3-fighter-arm p5..p6) - TL3 LAND
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(not (goal passiveage YES))
+	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL3-fighter-arm-p5)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p6)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+
+; Extended package: TL3-fighter-arm-water P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(not (goal passiveage YES))
+	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL3-fighter-arm-p2-water)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p5-water)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+; Train UNIT-FIGHTER-LINE (TL3-fighter-arm p5-water..p6-water) - TL3 WATER
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(not (goal passiveage YES))
+	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL3-fighter-arm-p5-water)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p6-water)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+
+; Extended package: TL3-fighter-arm-asteroid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map ASTEROID)
+	(not (goal passiveage YES))
+	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL3-fighter-arm-p2-asteroid)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p5-asteroid)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+; Train UNIT-FIGHTER-LINE (TL3-fighter-arm p5-asteroid..p6-asteroid) - TL3 ASTEROID
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map ASTEROID)
+	(not (goal passiveage YES))
+	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL3-fighter-arm-p5-asteroid)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p6-asteroid)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+
+; Extended package: TL3-fighter-arm-hybrid P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(not (goal passiveage YES))
+	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL3-fighter-arm-p2-hybrid)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p5-hybrid)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+; Train UNIT-FIGHTER-LINE (TL3-fighter-arm p5-hybrid..p6-hybrid) - TL3 HYBRID
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(not (goal passiveage YES))
+	(goal t3-bomber-priority NO)
+	(goal support-aircraft YES)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL3-fighter-arm-p5-hybrid)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p6-hybrid)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+
+; Extended package: TL4-fighter-arm P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(not (goal combat-arm AIR))
+	(goal enemytroopersighted TROOPER-ALERT-P2)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL4-fighter-arm-p4)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL4-fighter-arm-p5)
+	(can-train UNIT-FIGHTER-LINE)
+	(players-unit-type-count any-enemy UNIT-MOUNTED-LINE >= 20)
+=>
+	(set-goal t4-fighter-priority YES)
+	(train UNIT-FIGHTER-LINE)
+)
+
+; Train UNIT-FIGHTER-LINE (TL4-fighter-arm p5..p6) - TL4
+(defrule
+	(current-age == tech-level-4)
+	(not (goal combat-arm AIR))
+	(goal enemytroopersighted TROOPER-ALERT-P2)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL4-fighter-arm-p5)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL4-fighter-arm-p6)
+	(can-train UNIT-FIGHTER-LINE)
+	(players-unit-type-count any-enemy UNIT-MOUNTED-LINE >= 20)
+=>
+	(set-goal t4-fighter-priority YES)
+	(train UNIT-FIGHTER-LINE)
+)
+
+
+; Extended package: TL4-fighter-arm P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(not (goal combat-arm AIR))
+	(goal enemytroopersighted TROOPER-ALERT-P2)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL4-fighter-arm-p3)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL4-fighter-arm-p5)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(set-goal t4-fighter-priority YES)
+	(train UNIT-FIGHTER-LINE)
+)
+
+; Train UNIT-FIGHTER-LINE (TL4-fighter-arm p5..p6) - TL4
+(defrule
+	(current-age == tech-level-4)
+	(not (goal combat-arm AIR))
+	(goal enemytroopersighted TROOPER-ALERT-P2)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL4-fighter-arm-p5)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL4-fighter-arm-p6)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(set-goal t4-fighter-priority YES)
+	(train UNIT-FIGHTER-LINE)
+)
+
+
+; Extended package: TL4-fighter-arm P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(goal combat-arm AIR)
+	(goal support-aircraft YES)
+	(goal enemytroopersighted TROOPER-ALERT-P2)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL4-fighter-arm-p4)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL4-fighter-arm-p5)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+; Train UNIT-FIGHTER-LINE (TL4-fighter-arm p5..p6) - TL4
+(defrule
+	(current-age == tech-level-4)
+	(goal combat-arm AIR)
+	(goal support-aircraft YES)
+	(goal enemytroopersighted TROOPER-ALERT-P2)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL4-fighter-arm-p5)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL4-fighter-arm-p6)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+
+; Extended package: TL3-bomber-arm-water P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age >= tech-level-3)
+	(or
+		(goal special-map WATER)
+		(goal special-map HYBRID)
+	)
+	(not (goal enemyboatsighted BOAT-ALERT-NONE))
+	(not (goal enemyboatsighted BOAT-ALERT-P1))
+	(goal t4-fighter-priority NO)
+	(current-age <= tech-level-4)
+	(unit-type-count-total UNIT-BOMBER-LINE >= TL3-bomber-arm-p2-water)
+	(unit-type-count-total UNIT-BOMBER-LINE < TL3-bomber-arm-p5-water)
+	(can-train UNIT-BOMBER-LINE)
+=>
+	(train UNIT-BOMBER-LINE)
+)
+
+; Train UNIT-BOMBER-LINE (TL3-bomber-arm p5-water..p6-water) - TL3+ TL4-
+(defrule
+	(current-age >= tech-level-3)
+	(or
+		(goal special-map WATER)
+		(goal special-map HYBRID)
+	)
+	(not (goal enemyboatsighted BOAT-ALERT-NONE))
+	(not (goal enemyboatsighted BOAT-ALERT-P1))
+	(goal t4-fighter-priority NO)
+	(current-age <= tech-level-4)
+	(unit-type-count-total UNIT-BOMBER-LINE >= TL3-bomber-arm-p5-water)
+	(unit-type-count-total UNIT-BOMBER-LINE < TL3-bomber-arm-p6-water)
+	(can-train UNIT-BOMBER-LINE)
+=>
+	(train UNIT-BOMBER-LINE)
+)
+
+
+; Extended package: TL4-bomber-supp P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(or
+		(goal special-map WATER)
+		(goal special-map HYBRID)
+	)
+	(or
+		(goal enemyboatsighted BOAT-ALERT-P3)
+		(goal enemyboatsighted BOAT-ALERT-P4)
+	)
+	(goal t4-fighter-priority NO)
+	(unit-type-count-total UNIT-BOMBER-LINE >= TL4-bomber-supp-p2)
+	(unit-type-count-total UNIT-BOMBER-LINE < TL4-bomber-supp-p5)
+	(can-train UNIT-BOMBER-LINE)
+=>
+	(train UNIT-BOMBER-LINE)
+)
+
+; Train UNIT-BOMBER-LINE (TL4-bomber-supp p5..p6) - TL4
+(defrule
+	(current-age == tech-level-4)
+	(or
+		(goal special-map WATER)
+		(goal special-map HYBRID)
+	)
+	(or
+		(goal enemyboatsighted BOAT-ALERT-P3)
+		(goal enemyboatsighted BOAT-ALERT-P4)
+	)
+	(goal t4-fighter-priority NO)
+	(unit-type-count-total UNIT-BOMBER-LINE >= TL4-bomber-supp-p5)
+	(unit-type-count-total UNIT-BOMBER-LINE < TL4-bomber-supp-p6)
+	(can-train UNIT-BOMBER-LINE)
+=>
+	(train UNIT-BOMBER-LINE)
+)
+
+
+; Extended package: TL4-bomber-supp P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(goal support-aircraft YES)
+	(or
+		(goal combat-arm AIR)
+		(goal enemymechsighted MECH-ALERT-P2)
+	)
+	(goal t4-fighter-priority NO)
+	(or
+		(unit-type-count-total UNIT-FIGHTER-LINE >= TL4-fighter-arm-p4)
+		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p4)
+	)
+	(unit-type-count-total UNIT-BOMBER-LINE >= TL4-bomber-supp-p1)
+	(unit-type-count-total UNIT-BOMBER-LINE < TL4-bomber-supp-p5)
+	(can-train UNIT-BOMBER-LINE)
+=>
+	(train UNIT-BOMBER-LINE)
+)
+
+; Train UNIT-BOMBER-LINE (TL4-bomber-supp p5..p6) - TL4
+(defrule
+	(current-age == tech-level-4)
+	(goal support-aircraft YES)
+	(or
+		(goal combat-arm AIR)
+		(goal enemymechsighted MECH-ALERT-P2)
+	)
+	(goal t4-fighter-priority NO)
+	(or
+		(unit-type-count-total UNIT-FIGHTER-LINE >= TL4-fighter-arm-p5)
+		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p5)
+	)
+	(unit-type-count-total UNIT-BOMBER-LINE >= TL4-bomber-supp-p5)
+	(unit-type-count-total UNIT-BOMBER-LINE < TL4-bomber-supp-p6)
+	(can-train UNIT-BOMBER-LINE)
+=>
+	(train UNIT-BOMBER-LINE)
+)
+
+
+; Extended package: TL4-bomber-supp P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(goal support-aircraft YES)
+	(or
+		(goal combat-arm AIR)
+		(goal enemymechsighted MECH-ALERT-P3)
+	)
+	(goal t4-fighter-priority NO)
+	(or
+		(unit-type-count-total UNIT-FIGHTER-LINE >= TL4-fighter-arm-p4)
+		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p4)
+	)
+	(unit-type-count-total UNIT-BOMBER-LINE >= TL4-bomber-supp-p2)
+	(unit-type-count-total UNIT-BOMBER-LINE < TL4-bomber-supp-p5)
+	(can-train UNIT-BOMBER-LINE)
+=>
+	(train UNIT-BOMBER-LINE)
+)
+
+; Train UNIT-BOMBER-LINE (TL4-bomber-supp p5..p6) - TL4
+(defrule
+	(current-age == tech-level-4)
+	(goal support-aircraft YES)
+	(or
+		(goal combat-arm AIR)
+		(goal enemymechsighted MECH-ALERT-P3)
+	)
+	(goal t4-fighter-priority NO)
+	(or
+		(unit-type-count-total UNIT-FIGHTER-LINE >= TL4-fighter-arm-p5)
+		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p5)
+	)
+	(unit-type-count-total UNIT-BOMBER-LINE >= TL4-bomber-supp-p5)
+	(unit-type-count-total UNIT-BOMBER-LINE < TL4-bomber-supp-p6)
+	(can-train UNIT-BOMBER-LINE)
+=>
+	(train UNIT-BOMBER-LINE)
+)
+
+
+; Extended package: TL4-bomber-supp P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(goal support-aircraft YES)
+	(or
+		(goal combat-arm AIR)
+		(goal enemymechsighted MECH-ALERT-P4)
+	)
+	(goal t4-fighter-priority NO)
+	(or
+		(unit-type-count-total UNIT-FIGHTER-LINE >= TL4-fighter-arm-p4)
+		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p4)
+	)
+	(unit-type-count-total UNIT-BOMBER-LINE >= TL4-bomber-supp-p3)
+	(unit-type-count-total UNIT-BOMBER-LINE < TL4-bomber-supp-p5)
+	(can-train UNIT-BOMBER-LINE)
+=>
+	(train UNIT-BOMBER-LINE)
+)
+
+; Train UNIT-BOMBER-LINE (TL4-bomber-supp p5..p6) - TL4
+(defrule
+	(current-age == tech-level-4)
+	(goal support-aircraft YES)
+	(or
+		(goal combat-arm AIR)
+		(goal enemymechsighted MECH-ALERT-P4)
+	)
+	(goal t4-fighter-priority NO)
+	(or
+		(unit-type-count-total UNIT-FIGHTER-LINE >= TL4-fighter-arm-p5)
+		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p5)
+	)
+	(unit-type-count-total UNIT-BOMBER-LINE >= TL4-bomber-supp-p5)
+	(unit-type-count-total UNIT-BOMBER-LINE < TL4-bomber-supp-p6)
+	(can-train UNIT-BOMBER-LINE)
+=>
+	(train UNIT-BOMBER-LINE)
+)
+
+
+; Extended package: TL4-fighter-arm P5/P6 (125% / 150% of P4).
+
+(defrule
+	(current-age == tech-level-4)
+	(goal support-aircraft YES)
+	(goal combat-arm AIR)
+	(military-population >= MIL_POP_A)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL4-fighter-arm-p2)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL4-fighter-arm-p3)
+	(research-completed ut-fighter-2)
+	(building-type-count-total BLDG-TRAINAIR >= 3)
 	(can-train UNIT-FIGHTER-LINE)
 =>
 	(train UNIT-FIGHTER-LINE)
@@ -904,16 +1853,34 @@
 (defrule
 	(current-age == tech-level-4)
 	(goal support-aircraft YES)
-	(military-population >= MIL_POP_A)
 	(goal combat-arm AIR)
-	(unit-type-count-total UNIT-FIGHTER-LINE < TL4-fighter-arm-p2)
+	(military-population >= MIL_POP_A)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL4-fighter-arm-p3)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL4-fighter-arm-p5)
+	(research-completed ut-fighter-2)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+; Train UNIT-FIGHTER-LINE (TL4-fighter-arm p5..p6) - TL4
+(defrule
+	(current-age == tech-level-4)
+	(goal support-aircraft YES)
+	(goal combat-arm AIR)
+	(military-population >= MIL_POP_A)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL4-fighter-arm-p5)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL4-fighter-arm-p6)
+	(research-completed ut-fighter-2)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
 	(can-train UNIT-FIGHTER-LINE)
 =>
 	(train UNIT-FIGHTER-LINE)
 )
 
 ; =====================================================
-; CHAPTER 5: AIR TRANSPORT
+; *** Chapter 5: AIR TRANSPORT ***
 ; =====================================================
 
 ; --- Maintain map-start Air Transport ---
@@ -942,25 +1909,147 @@
 	(goal special-map WATER)
 	(goal support-airlift YES)
 	(unit-type-count-total UNIT-AIRLIFT-LINE < 2)
-	(can-train UNIT-AIRLIFT-LINE)
 	(military-population >= MIL_POP_A)
 	(soldier-count > 0)
+	(can-train UNIT-AIRLIFT-LINE)
 =>
 	(train UNIT-AIRLIFT-LINE)
 )
 
 #load-if-not-defined POPULATION-CAP-25
 #load-if-not-defined POPULATION-CAP-50
+; Train UNIT-AIRLIFT-LINE (< 3) - TL4 WATER
 (defrule
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-airlift YES)
 	(unit-type-count-total UNIT-AIRLIFT-LINE < 3)
-	(can-train UNIT-AIRLIFT-LINE)
 	(military-population >= MIL_POP_A)
 	(soldier-count > 0)
+	(can-train UNIT-AIRLIFT-LINE)
 =>
 	(train UNIT-AIRLIFT-LINE)
 )
 #end-if
 #end-if
+
+; Selected TL3 mobile body: higher packages apply in every lineup.
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(goal support-aircraft YES)
+	(not (goal passiveage YES))
+	(goal t3-bomber-priority NO)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= land-wave-rush)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p5)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+; Train UNIT-FIGHTER-LINE (TL3-fighter-arm p5..p6) - TL3 LAND
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(goal support-aircraft YES)
+	(not (goal passiveage YES))
+	(goal t3-bomber-priority NO)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL3-fighter-arm-p5)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p6)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+; Train UNIT-FIGHTER-LINE (land-wave-rush..TL3-fighter-arm-p5-hybrid) - TL3 HYBRID
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal support-aircraft YES)
+	(not (goal passiveage YES))
+	(goal t3-bomber-priority NO)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= land-wave-rush)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p5-hybrid)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+; Train UNIT-FIGHTER-LINE (TL3-fighter-arm p5-hybrid..p6-hybrid) - TL3 HYBRID
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map HYBRID)
+	(goal support-aircraft YES)
+	(not (goal passiveage YES))
+	(goal t3-bomber-priority NO)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL3-fighter-arm-p5-hybrid)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p6-hybrid)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+; Train UNIT-FIGHTER-LINE (land-wave-rush..TL3-fighter-arm-p5-water) - TL3 WATER
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal support-aircraft YES)
+	(not (goal passiveage YES))
+	(goal t3-bomber-priority NO)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= land-wave-rush)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p5-water)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+; Train UNIT-FIGHTER-LINE (TL3-fighter-arm p5-water..p6-water) - TL3 WATER
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map WATER)
+	(goal support-aircraft YES)
+	(not (goal passiveage YES))
+	(goal t3-bomber-priority NO)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL3-fighter-arm-p5-water)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p6-water)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+; Train UNIT-FIGHTER-LINE (land-wave-rush..TL3-fighter-arm-p5-asteroid) - TL3 ASTEROID
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map ASTEROID)
+	(goal support-aircraft YES)
+	(not (goal passiveage YES))
+	(goal t3-bomber-priority NO)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= land-wave-rush)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p5-asteroid)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)
+
+; Train UNIT-FIGHTER-LINE (TL3-fighter-arm p5-asteroid..p6-asteroid) - TL3 ASTEROID
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map ASTEROID)
+	(goal support-aircraft YES)
+	(not (goal passiveage YES))
+	(goal t3-bomber-priority NO)
+	(unit-type-count-total UNIT-FIGHTER-LINE >= TL3-fighter-arm-p5-asteroid)
+	(unit-type-count-total UNIT-FIGHTER-LINE < TL3-fighter-arm-p6-asteroid)
+	(building-type-count-total BLDG-TRAINAIR >= 4)
+	(can-train UNIT-FIGHTER-LINE)
+=>
+	(train UNIT-FIGHTER-LINE)
+)

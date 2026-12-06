@@ -6,12 +6,13 @@
 ;   gamedata_x2 copy uses bare load names.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 0: SETUP
 ;	Chapter 1: NORMAL OPERATION
-;	Chapter 2: SPECIAL MODES
+;	Chapter 2: MONUMENT RACE
+;	Chapter 3: DEFEND THE MONUMENT
 ;
 ; =====================================================
 ; *** Chapter 0: SETUP ***
@@ -34,7 +35,9 @@
 (load "/Computer Prototype/map-loads") 				; map detection, including marker objects, asteroid, and fish checks
 (load "/Computer Prototype/building-count")   		; shared builder counts and Command Center targets
 
-; NORMAL OPERATION
+; -----------------------------------------------------
+; *** Chapter 1: NORMAL OPERATION ***
+; -----------------------------------------------------
 ;     Used when neither DEFEND-MONUMENT nor MONUMENT-RACE is active.
 ;     Deathmatch behavior is handled by the normal random-map modules.
 ;     Standard monument construction remains disabled in random maps.
@@ -87,7 +90,7 @@
 
 (load "/Computer Prototype/troop-center")			; Troop Centers, troop upgrades, and troop packages
 (load "/Computer Prototype/shipyard")				; Shipyards, naval upgrades, and naval packages
-    
+
 (load "/Computer Prototype/mech-factory")    		; Mech Factories, mech upgrades, and mech packages
 (load "/Computer Prototype/jedi-temple")  			; Jedi Temple, Jedi units, and holocron collector pacing
 
@@ -117,14 +120,16 @@
 #end-if
 #end-if
 
-
-
-; SPECIAL MODE 1: MONUMENT RACE
+; -----------------------------------------------------
+; *** Chapter 2: MONUMENT RACE ***
+; -----------------------------------------------------
 #load-if-defined MONUMENT-RACE
 
 (load "/Computer Prototype/init-goals")				; shared goal and strategic-number initialization
 
 (load "/Computer Prototype/wonder-rush")			; main Monument Race economy, build, and wonder-rush logic
+
+(load "/Computer Prototype/combat-arm") ; shared mobile plan; Race role selection is excluded
 
 (load "/Computer Prototype/attack")					; attack orchestration reused by Monument Race
 
@@ -133,10 +138,11 @@
 
 (load "/Computer Prototype/spaceport")				; trade and tribute support
 
-
 #end-if
 
-; SPECIAL MODE 2: DEFEND THE MONUMENT
+; -----------------------------------------------------
+; *** Chapter 3: DEFEND THE MONUMENT ***
+; -----------------------------------------------------
 #load-if-defined DEFEND-MONUMENT
 
 ; Defend the Monument reuses normal economy and production files, then layers
@@ -156,18 +162,18 @@
 ; Build Government Centers before wonder-kill so Monument Defense starts its
 ; monument infrastructure before later economy/production rules compete.
 (defrule
-	(can-build BLDG-GOVTCTR)
-	(building-type-count-total BLDG-GOVTCTR < 3)
 	(not (goal special-map WATER))
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-GOVTCTR < 3)
+	(can-build BLDG-GOVTCTR)
 =>
 	(build BLDG-GOVTCTR)
 )
 
 (load "/Computer Prototype/troop-center")
-(load "/Computer Prototype/shipyard")       
-(load "/Computer Prototype/mech-factory")    
-(load "/Computer Prototype/jedi-temple")  
+(load "/Computer Prototype/shipyard")
+(load "/Computer Prototype/mech-factory")
+(load "/Computer Prototype/jedi-temple")
 (load "/Computer Prototype/airbase")
 (load "/Computer Prototype/heavy-weapons")
 
@@ -183,10 +189,8 @@
 (load "/Computer Prototype/supplement")
 
 (load "/Computer Prototype/food")					; food processing; carbon is loaded earlier in this branch
-(load "/Computer Prototype/nova")                   
+(load "/Computer Prototype/nova")
 (load "/Computer Prototype/ore")
-
-
 
 (load "/Computer Prototype/fishboat")				; legacy fishboat-name file for advanced infantry support
 (load "/Computer Prototype/warboat")				; legacy warboat-name file for late-game utility hooks

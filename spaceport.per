@@ -4,7 +4,7 @@
 ;   Builds Spaceports and handles trade, tribute, and cargo growth.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 0: SETUP
@@ -22,16 +22,20 @@
 ; =====================================================
 
 (defrule
-    (current-age >= tech-level-2)
-    (building-type-count-total BLDG-SPACEPORT == 0)
-    (can-build-with-escrow BLDG-SPACEPORT)
+	(current-age >= tech-level-3)
 	(not (goal buildpause YES))
-	(or (goal special-map WATER) (goal raid-build-open YES))
+	(or
+		(goal special-map WATER)
+		(goal raid-build-open YES)
+	)
+	(building-type-count-total BLDG-SPACEPORT == 0)
+	(can-build-with-escrow BLDG-SPACEPORT)
 =>
-    (release-escrow carbon)
-    (build BLDG-SPACEPORT)
+	(release-escrow carbon)
+	(build BLDG-SPACEPORT)
 )
 
+; Set tradestatus=ALLOW
 (defrule
 	(player-in-game any-ally)
 =>
@@ -43,46 +47,47 @@
 ; *** Chapter 2: TRADE ***
 ; =====================================================
 
-; these are in their own unitlines now to stop RS / BS from spamming them 
+; these are in their own unitlines now to stop RS / BS from spamming them
 (defrule
-        (goal tradestatus ALLOW)
-        (building-type-count BLDG-SPACEPORT > 0)
-        (players-building-type-count any-ally BLDG-SPACEPORT > 0)
-        (unit-type-count-total UNIT-CARGO-GROUND-LINE <= TL4-max-cargo-ground)
-        (can-train UNIT-CARGO-GROUND-LINE)
-		(or
-			(carbon-amount > 250)
-			(not (current-age == tech-level-2)) ; do not waste your carbon on these when you need buildings!
-		)
+	(goal tradestatus ALLOW)
+	(or
+		(carbon-amount > 250)
+		(not (current-age == tech-level-2)) ; do not waste your carbon on these when you need buildings!
+	)
+	(building-type-count BLDG-SPACEPORT > 0)
+	(unit-type-count-total UNIT-CARGO-GROUND-LINE <= TL4-max-cargo-ground)
+	(can-train UNIT-CARGO-GROUND-LINE)
+	(players-building-type-count any-ally BLDG-SPACEPORT > 0)
 =>
-        (train UNIT-CARGO-GROUND-LINE)
+	(train UNIT-CARGO-GROUND-LINE)
 )
 
+; Train UNIT-CARGO-AIR-LINE (< TL4-max-cargo-air)
 (defrule
-        (goal tradestatus ALLOW)
-        (building-type-count BLDG-SPACEPORT > 0)
-        (players-building-type-count any-ally BLDG-SPACEPORT > 0)
-        (unit-type-count-total UNIT-CARGO-AIR-LINE <= TL4-max-cargo-air)
-        (can-train UNIT-CARGO-AIR-LINE)
-		(nova-amount < 1000)
-		(not (population > stop-junk-threshold))
+	(goal tradestatus ALLOW)
+	(nova-amount < 1000)
+	(building-type-count BLDG-SPACEPORT > 0)
+	(unit-type-count-total UNIT-CARGO-AIR-LINE <= TL4-max-cargo-air)
+	(not (population > stop-junk-threshold))
+	(can-train UNIT-CARGO-AIR-LINE)
+	(players-building-type-count any-ally BLDG-SPACEPORT > 0)
 =>
-        (train UNIT-CARGO-AIR-LINE)
+	(train UNIT-CARGO-AIR-LINE)
 )
 
 ; Once workers are marked as safely surplus, extend trading toward the full
 ; late-game cap from the population file instead of stopping at the first wave.
 (defrule
-        (goal tradestatus ALLOW)
-        (building-type-count BLDG-SPACEPORT > 0)
-        (players-building-type-count any-ally BLDG-SPACEPORT > 0)
-        (unit-type-count-total UNIT-CARGO-AIR-LINE <= late-max-cargo-air) ; higher amount
-        (can-train UNIT-CARGO-AIR-LINE)
-		(population > stop-junk-threshold-lower)
-		(nova-amount < 2000) ; no need to train even more once you have this much nova
-		(goal lategameworker YES)
+	(goal tradestatus ALLOW)
+	(nova-amount < 2000) ; no need to train even more once you have this much nova
+	(goal lategameworker YES)
+	(building-type-count BLDG-SPACEPORT > 0)
+	(unit-type-count-total UNIT-CARGO-AIR-LINE <= late-max-cargo-air) ; higher amount
+	(population > stop-junk-threshold-lower)
+	(can-train UNIT-CARGO-AIR-LINE)
+	(players-building-type-count any-ally BLDG-SPACEPORT > 0)
 =>
-        (train UNIT-CARGO-AIR-LINE)
+	(train UNIT-CARGO-AIR-LINE)
 )
 
 ; TRADING
@@ -99,6 +104,7 @@
 	(sell-commodity carbon)
 )
 
+; Trade at market
 (defrule
 	(food-amount > 3000)
 	(food-amount > 300)
@@ -108,6 +114,7 @@
 	(sell-commodity food)
 )
 
+; Trade at market
 (defrule
 	(metal-amount > 3000)
 	(metal-amount > 10000)
@@ -117,6 +124,7 @@
 	(sell-commodity metal)
 )
 
+; Trade at market
 (defrule
 	(nova-amount > 3000)
 	(food-amount < 300)
@@ -125,6 +133,7 @@
 	(buy-commodity food)
 )
 
+; Trade at market
 (defrule
 	(nova-amount > 3000)
 	(carbon-amount < 300)
@@ -137,10 +146,10 @@
 
 (defrule
 	(current-age == tech-level-2)
-	(research-available tech-level-3)
-	(not (can-research-with-escrow tech-level-3))
 	(nova-amount > 400) ; escrow tends to be very little at this point in time
 	(food-amount < 1000)
+	(research-available tech-level-3)
+	(not (can-research-with-escrow tech-level-3))
 	(can-buy-commodity food)
 =>
 	(buy-commodity food)
@@ -159,6 +168,7 @@
 	(sell-commodity carbon)
 )
 
+; Trade at market
 (defrule
 	(food-amount > 3000)
 	(food-amount > 1000)
@@ -168,6 +178,7 @@
 	(sell-commodity food)
 )
 
+; Trade at market
 (defrule
 	(metal-amount > 3000)
 	(metal-amount > 10000)
@@ -178,6 +189,7 @@
 )
 
 #load-if-not-defined MONUMENT-RACE
+; Trade at market
 (defrule
 	(nova-amount > 3000)
 	(food-amount < 1000)
@@ -187,6 +199,7 @@
 )
 #end-if
 
+; Trade at market
 (defrule
 	(nova-amount > 3000)
 	(carbon-amount < 1000)
@@ -218,6 +231,7 @@
 	(sell-commodity carbon)
 )
 
+; Trade at market - TL4
 (defrule
 	(current-age == tech-level-4)
 	(carbon-amount > 7000)
@@ -231,6 +245,7 @@
 	(sell-commodity carbon)
 )
 
+; Trade at market - TL4
 (defrule
 	(current-age == tech-level-4)
 	(food-amount > 5000)
@@ -244,6 +259,7 @@
 	(sell-commodity food)
 )
 
+; Trade at market - TL4
 (defrule
 	(current-age == tech-level-4)
 	(food-amount > 3500)
@@ -255,6 +271,7 @@
 	(sell-commodity food)
 )
 
+; Trade at market
 (defrule
 	(carbon-amount > 3000)
 	(carbon-amount > 5000)
@@ -264,6 +281,7 @@
 	(sell-commodity carbon)
 )
 
+; Trade at market
 (defrule
 	(food-amount > 3000)
 	(food-amount > 5000)
@@ -273,6 +291,7 @@
 	(sell-commodity food)
 )
 
+; Trade at market
 (defrule
 	(metal-amount > 3000)
 	(metal-amount > 20000)
@@ -297,6 +316,7 @@
 	(buy-commodity food)
 )
 
+; Trade at market - TL4
 (defrule
 	(current-age == tech-level-4)
 	(food-amount < 300)
@@ -328,11 +348,11 @@
 
 (defrule
 	(current-age == tech-level-4)
+	(nova-amount > 1000)
 	(and
 		(escrow-amount metal < 500)
 		(metal-amount < 500)
 	)
-	(nova-amount > 1000)
 	(can-buy-commodity metal)
 =>
 	(buy-commodity metal)
@@ -345,8 +365,8 @@
 	(nova-amount > 1500)
 	(food-amount > 1500)
 	(carbon-amount > 1500)
-	(can-buy-commodity metal)
 	(metal-amount < 600)
+	(can-buy-commodity metal)
 =>
 	(buy-commodity metal)
 )
@@ -362,15 +382,16 @@
 
 #load-if-defined MONUMENT-RACE
 
+; Chat "No, you can't have my resources! These are fo..."
 (defrule
 	(or
 		(taunt-detected any-ally 3)
 		(or
-		(taunt-detected any-ally 4)
-		(or
-		(taunt-detected any-ally 5)
-		(taunt-detected any-ally 6)
-		)
+			(taunt-detected any-ally 4)
+			(or
+				(taunt-detected any-ally 5)
+				(taunt-detected any-ally 6)
+			)
 		)
 	)
 =>
@@ -386,18 +407,18 @@
 ; FROM HUMANS
 
 (defrule
+	(goal scn-detected NO)
+	(building-type-count BLDG-SPACEPORT < 1)
 	(or
 		(taunt-detected any-human-ally 3)
 		(or
-		(taunt-detected any-human-ally 4)
-		(or
-		(taunt-detected any-human-ally 5)
-		(taunt-detected any-human-ally 6)
-		)
+			(taunt-detected any-human-ally 4)
+			(or
+				(taunt-detected any-human-ally 5)
+				(taunt-detected any-human-ally 6)
+			)
 		)
 	)
-	(building-type-count BLDG-SPACEPORT < 1)
-	(goal scn-detected NO)
 =>
 	(acknowledge-taunt this-any-human-ally 3)
 	(acknowledge-taunt this-any-human-ally 4)
@@ -406,60 +427,26 @@
 	(chat-to-player-using-id this-any-human-ally 22164) ;"39 Commander, I have no spaceport."
 )
 
-(defrule
-	(taunt-detected any-human-ally 3)
-	(building-type-count BLDG-SPACEPORT < 1)
-	(false)
-=>
-	(acknowledge-taunt this-any-human-ally 3)
-	(chat-to-player-using-id this-any-human-ally 22164) ;"39 Commander, I have no spaceport."
-)
-(defrule
-	(taunt-detected any-human-ally 4)
-	(building-type-count BLDG-SPACEPORT < 1)
-	(false)
-=>
-	(acknowledge-taunt this-any-human-ally 3)
-	(chat-to-player-using-id this-any-human-ally 22164) ;"39 Commander, I have no spaceport."
-)
-(defrule
-	(taunt-detected any-human-ally 5)
-	(building-type-count BLDG-SPACEPORT < 1)
-	(false)
-=>
-	(acknowledge-taunt this-any-human-ally 3)
-	(chat-to-player-using-id this-any-human-ally 22164) ;"39 Commander, I have no spaceport."
-)
-(defrule
-	(taunt-detected any-human-ally 6)
-	(building-type-count BLDG-SPACEPORT < 1)
-	(false)
-=>
-	(acknowledge-taunt this-any-human-ally 3)
-	(chat-to-player-using-id this-any-human-ally 22164) ;"39 Commander, I have no spaceport."
-)
-
-
-
 ; FOOD
 (defrule
-	(taunt-detected any-human-ally 3)
-	(building-type-count BLDG-SPACEPORT > 0)
-	(not (research-completed rt-galactic-banking))
 	(goal scn-detected NO)
 	(food-amount > 3000)
+	(building-type-count BLDG-SPACEPORT > 0)
+	(not (research-completed rt-galactic-banking))
+	(taunt-detected any-human-ally 3)
 =>
 	(acknowledge-taunt this-any-human-ally 3)
 	(chat-to-player this-any-human-ally "Commander, I have not yet researched the tribute fee techs.")
 	(tribute-to-player this-any-human-ally food 100)
 )
 
+; Chat "Acknowledged, Commander! Put this food to goo..."
 (defrule
-	(taunt-detected any-human-ally 3)
-	(building-type-count BLDG-SPACEPORT > 0)
-	(research-completed rt-galactic-banking)
 	(goal scn-detected NO)
 	(food-amount > 3000)
+	(building-type-count BLDG-SPACEPORT > 0)
+	(research-completed rt-galactic-banking)
+	(taunt-detected any-human-ally 3)
 =>
 	(acknowledge-taunt this-any-human-ally 3)
 	(chat-to-player this-any-human-ally "Acknowledged, Commander! Put this food to good use.")
@@ -468,23 +455,24 @@
 
 ; CARBON
 (defrule
-	(taunt-detected any-human-ally 4)
-	(building-type-count BLDG-SPACEPORT > 0)
-	(not (research-completed rt-galactic-banking))
 	(goal scn-detected NO)
 	(carbon-amount > 3000)
+	(building-type-count BLDG-SPACEPORT > 0)
+	(not (research-completed rt-galactic-banking))
+	(taunt-detected any-human-ally 4)
 =>
 	(acknowledge-taunt this-any-human-ally 4)
 	(chat-to-player this-any-human-ally "Commander, I have not yet researched the tribute fee techs.")
 	(tribute-to-player this-any-human-ally carbon 100)
 )
 
+; Chat "Acknowledged, Commander! Make good use of thi..."
 (defrule
-	(taunt-detected any-human-ally 4)
-	(building-type-count BLDG-SPACEPORT > 0)
-	(research-completed rt-galactic-banking)
 	(goal scn-detected NO)
 	(carbon-amount > 3000)
+	(building-type-count BLDG-SPACEPORT > 0)
+	(research-completed rt-galactic-banking)
+	(taunt-detected any-human-ally 4)
 =>
 	(acknowledge-taunt this-any-human-ally 4)
 	(chat-to-player this-any-human-ally "Acknowledged, Commander! Make good use of this carbon.")
@@ -493,23 +481,24 @@
 
 ; NOVA
 (defrule
-	(taunt-detected any-human-ally 5)
-	(building-type-count BLDG-SPACEPORT > 0)
-	(not (research-completed rt-galactic-banking))
 	(goal scn-detected NO)
 	(nova-amount > 3000)
+	(building-type-count BLDG-SPACEPORT > 0)
+	(not (research-completed rt-galactic-banking))
+	(taunt-detected any-human-ally 5)
 =>
 	(acknowledge-taunt this-any-human-ally 5)
 	(chat-to-player this-any-human-ally "Commander, I have not yet researched the tribute fee techs.")
 	(tribute-to-player this-any-human-ally nova 100)
 )
 
+; Chat "Acknowledged, Commander! Spend this nova wise..."
 (defrule
-	(taunt-detected any-human-ally 5)
-	(building-type-count BLDG-SPACEPORT > 0)
-	(research-completed rt-galactic-banking)
 	(goal scn-detected NO)
 	(nova-amount > 3000)
+	(building-type-count BLDG-SPACEPORT > 0)
+	(research-completed rt-galactic-banking)
+	(taunt-detected any-human-ally 5)
 =>
 	(acknowledge-taunt this-any-human-ally 5)
 	(chat-to-player this-any-human-ally "Acknowledged, Commander! Spend this nova wisely.")
@@ -518,23 +507,24 @@
 
 ; ORE / METAL
 (defrule
-	(taunt-detected any-human-ally 6)
-	(building-type-count BLDG-SPACEPORT > 0)
-	(not (research-completed rt-galactic-banking))
 	(goal scn-detected NO)
 	(metal-amount > 3000)
+	(building-type-count BLDG-SPACEPORT > 0)
+	(not (research-completed rt-galactic-banking))
+	(taunt-detected any-human-ally 6)
 =>
 	(acknowledge-taunt this-any-human-ally 6)
 	(chat-to-player this-any-human-ally "Commander, I have not yet researched the tribute fee techs.")
 	(tribute-to-player this-any-human-ally metal 100)
 )
 
+; Chat "Acknowledged, Commander! Reinforce your posit..."
 (defrule
-	(taunt-detected any-human-ally 6)
-	(building-type-count BLDG-SPACEPORT > 0)
-	(research-completed rt-galactic-banking)
 	(goal scn-detected NO)
 	(metal-amount > 3000)
+	(building-type-count BLDG-SPACEPORT > 0)
+	(research-completed rt-galactic-banking)
+	(taunt-detected any-human-ally 6)
 =>
 	(acknowledge-taunt this-any-human-ally 6)
 	(chat-to-player this-any-human-ally "Acknowledged, Commander! Reinforce your position with this ore.")
@@ -548,40 +538,39 @@
 ; ASKING FOR IT
 (defrule
 	(current-age > tech-level-2)
-	(players-current-age any-computer-ally == tech-level-4)
 	(food-amount < 50)
 	(timer-triggered t-tribute)
+	(players-current-age any-computer-ally == tech-level-4)
 =>
 	(chat-to-player every-computer "3")
 )
 
 ; GIVING IT
 (defrule
-	(taunt-detected any-computer-ally 3)
-	(research-completed rt-galactic-banking)
 	(food-amount > 3000)
 	(food-amount > 1000)
+	(research-completed rt-galactic-banking)
+	(taunt-detected any-computer-ally 3)
 =>
 	(tribute-to-player this-any-computer-ally food 500)
-	; (chat-local-to-self "WAFFLE: Giving food to ally AI")
 )
+; Tribute to this-any-computer-ally
 (defrule
-	(taunt-detected any-computer-ally 3)
-	(research-completed rt-galactic-banking)
 	(food-amount > 3000)
 	(food-amount > 500)
+	(research-completed rt-galactic-banking)
+	(taunt-detected any-computer-ally 3)
 =>
 	(tribute-to-player this-any-computer-ally food 200)
-	; (chat-local-to-self "WAFFLE: Giving food to ally AI")
 )
+; Tribute to this-any-computer-ally
 (defrule
-	(taunt-detected any-computer-ally 3)
-	(research-completed rt-galactic-banking)
 	(food-amount > 3000)
 	(food-amount > 200)
+	(research-completed rt-galactic-banking)
+	(taunt-detected any-computer-ally 3)
 =>
 	(tribute-to-player this-any-computer-ally food 100)
-	; (chat-local-to-self "WAFFLE: Giving food to ally AI")
 )
 
 ; TAUNT CLEAR
@@ -596,40 +585,39 @@
 ; ASKING FOR IT
 (defrule
 	(current-age > tech-level-2)
-	(players-current-age any-computer-ally == tech-level-4)
 	(carbon-amount < 50)
 	(timer-triggered t-tribute)
+	(players-current-age any-computer-ally == tech-level-4)
 =>
 	(chat-to-player every-computer "4")
 )
 
 ; GIVING IT
 (defrule
-	(taunt-detected any-computer-ally 4)
-	(research-completed rt-galactic-banking)
 	(carbon-amount > 3000)
 	(carbon-amount > 1000)
+	(research-completed rt-galactic-banking)
+	(taunt-detected any-computer-ally 4)
 =>
 	(tribute-to-player this-any-computer-ally carbon 500)
-	; (chat-local-to-self "WAFFLE: Giving carbon to ally AI")
 )
+; Tribute to this-any-computer-ally
 (defrule
-	(taunt-detected any-computer-ally 4)
-	(research-completed rt-galactic-banking)
 	(carbon-amount > 3000)
 	(carbon-amount > 500)
+	(research-completed rt-galactic-banking)
+	(taunt-detected any-computer-ally 4)
 =>
 	(tribute-to-player this-any-computer-ally carbon 200)
-	; (chat-local-to-self "WAFFLE: Giving carbon to ally AI")
 )
+; Tribute to this-any-computer-ally
 (defrule
-	(taunt-detected any-computer-ally 4)
-	(research-completed rt-galactic-banking)
 	(carbon-amount > 3000)
 	(carbon-amount > 250)
+	(research-completed rt-galactic-banking)
+	(taunt-detected any-computer-ally 4)
 =>
 	(tribute-to-player this-any-computer-ally carbon 100)
-	; (chat-local-to-self "WAFFLE: Giving carbon to ally AI")
 )
 
 ; TAUNT CLEAR
@@ -643,40 +631,39 @@
 ; ASKING FOR IT
 (defrule
 	(current-age > tech-level-2)
-	(players-current-age any-computer-ally == tech-level-4)
 	(nova-amount < 50)
 	(timer-triggered t-tribute)
+	(players-current-age any-computer-ally == tech-level-4)
 =>
 	(chat-to-player every-computer "5")
 )
 
 ; GIVING IT
 (defrule
-	(taunt-detected any-computer-ally 5)
-	(research-completed rt-galactic-banking)
 	(nova-amount > 3000)
 	(nova-amount > 1000)
+	(research-completed rt-galactic-banking)
+	(taunt-detected any-computer-ally 5)
 =>
 	(tribute-to-player this-any-computer-ally nova 500)
-	; (chat-local-to-self "WAFFLE: Giving nova to ally AI")
 )
+; Tribute to this-any-computer-ally
 (defrule
-	(taunt-detected any-computer-ally 5)
-	(research-completed rt-galactic-banking)
 	(nova-amount > 3000)
 	(nova-amount > 500)
+	(research-completed rt-galactic-banking)
+	(taunt-detected any-computer-ally 5)
 =>
 	(tribute-to-player this-any-computer-ally nova 200)
-	; (chat-local-to-self "WAFFLE: Giving nova to ally AI")
 )
+; Tribute to this-any-computer-ally
 (defrule
-	(taunt-detected any-computer-ally 5)
-	(research-completed rt-galactic-banking)
 	(nova-amount > 3000)
 	(nova-amount > 200)
+	(research-completed rt-galactic-banking)
+	(taunt-detected any-computer-ally 5)
 =>
 	(tribute-to-player this-any-computer-ally nova 100)
-	; (chat-local-to-self "WAFFLE: Giving nova to ally AI")
 )
 
 ; TAUNT CLEAR
@@ -690,21 +677,20 @@
 ; ASKING FOR IT
 (defrule
 	(current-age > tech-level-2)
-	(players-current-age any-computer-ally == tech-level-4)
 	(metal-amount < 50)
 	(timer-triggered t-tribute)
+	(players-current-age any-computer-ally == tech-level-4)
 =>
 	(chat-to-player every-computer "6")
 )
 ; GIVING IT
 (defrule
-	(taunt-detected any-computer-ally 6)
-	(research-completed rt-galactic-banking)
 	(metal-amount > 3000)
 	(metal-amount > 200)
+	(research-completed rt-galactic-banking)
+	(taunt-detected any-computer-ally 6)
 =>
 	(tribute-to-player this-any-computer-ally metal 100)
-	; (chat-local-to-self "WAFFLE: Giving ore to ally AI")
 )
 ; TAUNT CLEAR
 (defrule
@@ -713,28 +699,19 @@
 	(acknowledge-taunt this-any-computer-ally 6)
 )
 
-; several IDs clobbered: 
-; (chat-to-player-using-id this-any-ally 22076)
-; (chat-to-player-using-id this-any-ally 22077)
-; (chat-to-player-using-id this-any-ally 22078)
-; (chat-to-player-using-id this-any-ally 22079)
-; (chat-to-player-using-id this-any-ally 22163)    ;"39 I'm sorry - our storehouses are depleted."
-; (chat-to-player-using-id every-ally 22122)      ;3
-; (chat-to-player-using-id every-ally 22123)      ;4
-; (chat-to-player-using-id every-ally 22124)      ;5
-; (chat-to-player-using-id every-ally 22125)      ;6
+; several IDs clobbered:
 
 
 
 ; timer rules, nothing to see here
 
 (defrule
-		(current-age >= tech-level-3)
-		(building-type-count BLDG-SPACEPORT > 0)
-		(goal scn-detected NO)
+	(current-age >= tech-level-3)
+	(goal scn-detected NO)
+	(building-type-count BLDG-SPACEPORT > 0)
 =>
-		(enable-timer t-tribute 60)
-		(disable-self)
+	(enable-timer t-tribute 60)
+	(disable-self)
 )
 ; turn off in scenario
 (defrule
@@ -746,68 +723,76 @@
 
 
 
+; Start timer t-tribute
 (defrule
-		(player-number 1)
-		(timer-triggered t-tribute)
+	(player-number 1)
+	(timer-triggered t-tribute)
 =>
-        (disable-timer t-tribute)
-        (enable-timer t-tribute 61)
+	(disable-timer t-tribute)
+	(enable-timer t-tribute 61)
 )
 
+; Start timer t-tribute
 (defrule
-		(player-number 2)
-		(timer-triggered t-tribute)
+	(player-number 2)
+	(timer-triggered t-tribute)
 =>
-        (disable-timer t-tribute)
-        (enable-timer t-tribute 62)
+	(disable-timer t-tribute)
+	(enable-timer t-tribute 62)
 )
 
+; Start timer t-tribute
 (defrule
-		(player-number 3)
-		(timer-triggered t-tribute)
+	(player-number 3)
+	(timer-triggered t-tribute)
 =>
-        (disable-timer t-tribute)
-        (enable-timer t-tribute 63)
+	(disable-timer t-tribute)
+	(enable-timer t-tribute 63)
 )
 
+; Start timer t-tribute
 (defrule
-		(player-number 4)
-		(timer-triggered t-tribute)
+	(player-number 4)
+	(timer-triggered t-tribute)
 =>
-        (disable-timer t-tribute)
-        (enable-timer t-tribute 64)
+	(disable-timer t-tribute)
+	(enable-timer t-tribute 64)
 )
 
+; Start timer t-tribute
 (defrule
-		(player-number 5)
-		(timer-triggered t-tribute)
+	(player-number 5)
+	(timer-triggered t-tribute)
 =>
-        (disable-timer t-tribute)
-        (enable-timer t-tribute 65)
+	(disable-timer t-tribute)
+	(enable-timer t-tribute 65)
 )
 
+; Start timer t-tribute
 (defrule
-		(player-number 6)
-		(timer-triggered t-tribute)
+	(player-number 6)
+	(timer-triggered t-tribute)
 =>
-        (disable-timer t-tribute)
-        (enable-timer t-tribute 66)
+	(disable-timer t-tribute)
+	(enable-timer t-tribute 66)
 )
 
+; Start timer t-tribute
 (defrule
-		(player-number 7)
-		(timer-triggered t-tribute)
+	(player-number 7)
+	(timer-triggered t-tribute)
 =>
-        (disable-timer t-tribute)
-        (enable-timer t-tribute 67)
+	(disable-timer t-tribute)
+	(enable-timer t-tribute 67)
 )
 
+; Start timer t-tribute
 (defrule
-		(player-number 8)
-		(timer-triggered t-tribute)
+	(player-number 8)
+	(timer-triggered t-tribute)
 =>
-        (disable-timer t-tribute)
-        (enable-timer t-tribute 68)
+	(disable-timer t-tribute)
+	(enable-timer t-tribute 68)
 )
 
 ; =====================================================
@@ -817,50 +802,52 @@
 (defrule
 	; Holonet Transceiver
 	(current-age >= tech-level-2)
-	(player-in-game any-ally)
 	(research-completed rt-upgraded-motivator)
 	(can-research-with-escrow rt-holonet)
+	(player-in-game any-ally)
 =>
 	(release-escrow nova)
 	(research rt-holonet)
 )
 
+; Research rt-hutt-endorsement - TL3+
 (defrule
 	; Hutt Endorsement
-	(player-in-game any-ally)
 	(current-age >= tech-level-3)
-	(can-research-with-escrow rt-hutt-endorsement)
-	(goal importantT4research DONE)
 	(military-population >= MIL_POP_B)
+	(can-research-with-escrow rt-hutt-endorsement)
+	(player-in-game any-ally)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-hutt-endorsement)
 )
 
+; Research rt-galactic-banking - TL4+
 (defrule
 	; Galactic Banking
-	(player-in-game any-ally)
 	(current-age >= tech-level-4)
-	(can-research-with-escrow rt-galactic-banking)
-	(goal importantT4research DONE)
 	(military-population >= MIL_POP_B)
+	(can-research-with-escrow rt-galactic-banking)
+	(player-in-game any-ally)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-galactic-banking)
 )
 
+; Research rt-galactic-trade-comm - TL3+
 (defrule
 	; Galactic Trade Commission
 	(current-age >= tech-level-3)
 	(can-research-with-escrow rt-galactic-trade-comm)
-=>      
+=>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-galactic-trade-comm)
 )
 
+; Research rt-neimoidian-endorse - TL2+ TL3+
 (defrule
 	; TF Neimoidian Endorsement
 	(current-age >= tech-level-2)
@@ -872,6 +859,7 @@
 	(research rt-neimoidian-endorse)
 )
 
+; Research rt-insider-trading - TL3+
 (defrule
 	; TF Insider Trading
 	(current-age >= tech-level-3)
@@ -882,6 +870,7 @@
 	(research rt-insider-trading)
 )
 
+; Research rt-market-control - TL3+
 (defrule
 	; TF Market Control
 	(current-age >= tech-level-3)
@@ -892,6 +881,7 @@
 	(research rt-market-control)
 )
 
+; Research rt-altered-bargains - TL3+
 (defrule
 	; GE Altered Bargains
 	(goal get-mad DOOMSDAY)
@@ -903,6 +893,7 @@
 	(research rt-altered-bargains)
 )
 
+; Research rt-confalli - TL4+
 (defrule
 	; CF Confederacy Alliance
 	(current-age >= tech-level-4)
@@ -915,38 +906,38 @@
 	(research rt-confalli)
 )
 
+; Research rt-piracy - TL3+ TL4+
 (defrule
 	; ZC Piracy
 	(current-age >= tech-level-3)
 	(current-age >= tech-level-4)
 	(can-research-with-escrow rt-piracy)
 	(player-in-game any-ally)
-	(goal importantT3research DONE)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
 	(research rt-piracy)
 )
 
-(defrule        
+; Research rt-supplylines - TL3+
+(defrule
 	; RS Supply Lines
 	(current-age >= tech-level-3)
 	(can-research-with-escrow rt-supplylines)
 	(player-in-game any-ally)
-	(goal importantT4research DONE)
 =>
 	(release-escrow metal)
 	(release-escrow nova)
 	(research rt-supplylines)
 )
 
+; Research rt-cloakedsmug - TL4
 (defrule
 	; BS Cloaked Smuggling
 	(current-age == tech-level-4)
 	(unit-type-count-total UNIT-CARGO-GROUND-LINE > 0)
 	(can-research-with-escrow rt-cloakedsmug)
-	(player-in-game any-ally) 
-	(goal importantT4research DONE)
+	(player-in-game any-ally)
 =>
 	(release-escrow food)
 	(release-escrow nova)
