@@ -4,7 +4,7 @@
 ;   Builds food processing centers and manages hunt, berry, and food-dropoff expansion.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 0: SETUP
@@ -29,14 +29,15 @@
 		(goal berries-present PLENTY)
 	)
 	(goal hunt-present NO)
+	(not (goal savetheanimals YES))
+	(not (goal buildpause YES))
+	(building-type-count-total BLDG-DROPCHOW == 0)
 	(not (dropsite-min-distance food == -1))
 	(dropsite-min-distance food > 2)
-	(building-type-count-total BLDG-DROPCHOW == 0)
-	(not (goal savetheanimals YES))
 	(can-build BLDG-DROPCHOW)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cfoodproc)
+	(set-goal food-proc-wanted YES)
 	(build BLDG-DROPCHOW)
 )
 
@@ -46,22 +47,24 @@
 	(game-time > 120)
 	(current-age == tech-level-1)
 	(goal hunt-present YES)
-	(building-type-count-total BLDG-DROPCARBON > 0)
-	(building-type-count-total BLDG-DROPCHOW == 0)
-	(not (dropsite-min-distance food == -1))
-	(dropsite-min-distance food > 1)
-	(can-build-with-escrow BLDG-DROPCHOW)
 	(or
 		(not (goal savetheanimals YES))
 		(goal allowgarbage LOWLUREFOOD)
 	)
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-DROPCARBON > 0)
+	(building-type-count-total BLDG-DROPCHOW == 0)
+	(not (dropsite-min-distance food == -1))
+	(dropsite-min-distance food > 1)
+	(can-build-with-escrow BLDG-DROPCHOW)
 =>
 	(release-escrow carbon)
 	(set-goal resourcerefund cfoodproc)
+	(set-goal food-proc-wanted YES)
 	(build BLDG-DROPCHOW)
 )
 
+; Build BLDG-DROPCHOW
 (defrule
 	(game-time > 300)
 	(or
@@ -69,15 +72,16 @@
 		(goal berries-present PLENTY)
 	)
 	(goal hunt-present YES)
-	(not (unit-type-count GAIA-ANIMAL-LURE-LINE > 0))
+	(goal lure-phase NO)
+	(not (goal savetheanimals YES))
+	(not (goal buildpause YES))
+	(building-type-count-total BLDG-DROPCHOW == 0)
 	(not (dropsite-min-distance food == -1))
 	(dropsite-min-distance food > 2)
-	(building-type-count-total BLDG-DROPCHOW == 0)
-	(not (goal savetheanimals YES))
 	(can-build BLDG-DROPCHOW)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cfoodproc)
+	(set-goal food-proc-wanted YES)
 	(build BLDG-DROPCHOW)
 )
 
@@ -88,59 +92,64 @@
 	(current-age == tech-level-1)
 	(food-amount < 120)
 	(carbon-amount > 150)
+	(not (goal buildpause YES))
 	(unit-type-count-total UNIT-WORKER > 10)
 	(building-type-count-total BLDG-DROPCHOW == 0)
 	(not (dropsite-min-distance food == -1))
 	(dropsite-min-distance food > 2)
 	(can-build BLDG-DROPCHOW)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cfoodproc)
+	(set-goal food-proc-wanted YES)
 	(build BLDG-DROPCHOW)
 )
 
+; Build BLDG-DROPCHOW
 (defrule
 	(game-time > 120)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCHOW == 0)
 	(dropsite-min-distance food == -1)
 	(can-build BLDG-DROPCHOW)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cfoodproc)
+	(set-goal food-proc-wanted YES)
 	(build BLDG-DROPCHOW)
 )
 
 ; If berries are missing, fall back to a timed first food processor.
 (defrule
 	(game-time > 90)
-	(building-type-count-total BLDG-DROPCHOW == 0)
-	(not (dropsite-min-distance food == -1))
-	(dropsite-min-distance food > 2)
-	(can-build BLDG-DROPCHOW)
 	(goal hunt-present NO)
 	(or
 		(not (goal savetheanimals YES))
 		(game-time > 240)
 	)
 	(not (goal buildpause YES))
+	(building-type-count-total BLDG-DROPCHOW == 0)
+	(not (dropsite-min-distance food == -1))
+	(dropsite-min-distance food > 2)
+	(can-build BLDG-DROPCHOW)
 =>
 	(set-goal resourcerefund cfoodproc)
+	(set-goal food-proc-wanted YES)
 	(build BLDG-DROPCHOW)
 )
 
 ; If hunt exists, let workers live off the first kills before dropping a food processor.
 (defrule
 	(game-time > 360)
+	(goal hunt-present YES)
+	(goal lure-phase NO)
+	(not (goal savetheanimals YES))
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCHOW == 0)
 	(not (dropsite-min-distance food == -1))
 	(dropsite-min-distance food > 2)
 	(can-build BLDG-DROPCHOW)
-	(goal hunt-present YES)
-	(not (unit-type-count GAIA-ANIMAL-LURE-LINE > 0))
-	(not (goal savetheanimals YES))
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cfoodproc)
+	(set-goal food-proc-wanted YES)
 	(build BLDG-DROPCHOW)
 )
 
@@ -161,6 +170,7 @@
 	(set-goal hunt-food-phase WAITING)
 )
 
+; Set hunt-food-phase=ALLOW
 (defrule
 	(goal hunt-food-phase WAITING)
 	(timer-triggered t-huntfood)
@@ -177,14 +187,14 @@
 	(current-age == tech-level-1)
 	(goal hunt-present YES)
 	(goal hunt-food-phase ALLOW)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCHOW < 2)
 	(building-type-count-total BLDG-DROPCHOW > 0)
 	(building-type-count-total BLDG-TRAINTROOPER > 0)
 	(building-type-count-total BLDG-POWERCORE > 0)
+	(building-type-count BLDG-MAIN > 0)
 	(dropsite-min-distance food > 5)
 	(can-build BLDG-DROPCHOW)
-	(building-type-count BLDG-MAIN > 0)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cfoodproc)
 	(build BLDG-DROPCHOW)
@@ -200,11 +210,11 @@
 	(current-age == tech-level-1)
 	(food-amount < 250)
 	(carbon-amount > 350)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCHOW < 2)
 	(building-type-count-total BLDG-DROPCHOW > 0)
 	(dropsite-min-distance food > 4)
 	(can-build BLDG-DROPCHOW)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cfoodproc)
 	(build BLDG-DROPCHOW)
@@ -217,16 +227,17 @@
 	(goal hunt-present YES)
 	(food-amount < 350)
 	(carbon-amount > 300)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCHOW < 3)
 	(building-type-count-total BLDG-DROPCHOW > 0)
 	(dropsite-min-distance food > 5)
 	(can-build BLDG-DROPCHOW)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cfoodproc)
 	(build BLDG-DROPCHOW)
 )
 
+; Build BLDG-DROPCHOW (< 2) - Defensive
 (defrule
 	(or
 		(current-age == tech-level-1)
@@ -234,23 +245,24 @@
 	)
 	(goal openingstyle STYLE-DEFENSIVE)
 	(current-age-time > 300)
-	(building-type-count-total BLDG-DROPCHOW < 2)
-	(building-type-count-total BLDG-TRAINTROOPER > 0)
-	(building-type-count-total BLDG-POWERCORE > 0)
-	(building-type-count-total BLDG-DROPMETAL > 0)
 	(or
 		(goal berries-present YES)
 		(goal berries-present PLENTY)
 	)
+	(not (goal buildpause YES))
+	(building-type-count-total BLDG-DROPCHOW < 2)
+	(building-type-count-total BLDG-TRAINTROOPER > 0)
+	(building-type-count-total BLDG-POWERCORE > 0)
+	(building-type-count-total BLDG-DROPMETAL > 0)
+	(building-type-count BLDG-MAIN > 0)
 	(dropsite-min-distance food > 8)
 	(can-build BLDG-DROPCHOW)
-	(building-type-count BLDG-MAIN > 0)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cfoodproc)
 	(build BLDG-DROPCHOW)
 )
 
+; Build BLDG-DROPCHOW (< 2)
 (defrule
 	(or
 		(current-age == tech-level-1)
@@ -258,18 +270,18 @@
 	)
 	(not (goal openingstyle STYLE-DEFENSIVE))
 	(current-age-time > 300)
-	(building-type-count-total BLDG-DROPCHOW < 2)
-	(building-type-count-total BLDG-TRAINTROOPER > 0)
-	(building-type-count-total BLDG-POWERCORE > 0)
-	(building-type-count-total BLDG-DROPNOVA > 0)
 	(or
 		(goal berries-present YES)
 		(goal berries-present PLENTY)
 	)
+	(not (goal buildpause YES))
+	(building-type-count-total BLDG-DROPCHOW < 2)
+	(building-type-count-total BLDG-TRAINTROOPER > 0)
+	(building-type-count-total BLDG-POWERCORE > 0)
+	(building-type-count-total BLDG-DROPNOVA > 0)
+	(building-type-count BLDG-MAIN > 0)
 	(dropsite-min-distance food > 8)
 	(can-build BLDG-DROPCHOW)
-	(building-type-count BLDG-MAIN > 0)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cfoodproc)
 	(build BLDG-DROPCHOW)
@@ -281,35 +293,36 @@
 	(current-age == tech-level-2)
 	(current-age-time > 120)
 	(goal hunt-present YES)
+	(goal openingstyle STYLE-DEFENSIVE)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCHOW < 2)
 	(building-type-count-total BLDG-DROPCHOW > 0)
 	(building-type-count-total BLDG-TRAINTROOPER > 0)
 	(building-type-count-total BLDG-POWERCORE > 0)
-	(goal openingstyle STYLE-DEFENSIVE)
 	(building-type-count-total BLDG-DROPMETAL > 0)
+	(building-type-count BLDG-MAIN > 0)
 	(dropsite-min-distance food > 5)
 	(can-build BLDG-DROPCHOW)
-	(building-type-count BLDG-MAIN > 0)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cfoodproc)
 	(build BLDG-DROPCHOW)
 )
 
+; Build BLDG-DROPCHOW (0..2) - TL2
 (defrule
 	(current-age == tech-level-2)
 	(current-age-time > 120)
 	(goal hunt-present YES)
+	(not (goal openingstyle STYLE-DEFENSIVE))
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCHOW < 2)
 	(building-type-count-total BLDG-DROPCHOW > 0)
 	(building-type-count-total BLDG-TRAINTROOPER > 0)
 	(building-type-count-total BLDG-POWERCORE > 0)
-	(not (goal openingstyle STYLE-DEFENSIVE))
 	(building-type-count-total BLDG-DROPNOVA > 0)
+	(building-type-count BLDG-MAIN > 0)
 	(dropsite-min-distance food > 5)
 	(can-build BLDG-DROPCHOW)
-	(building-type-count BLDG-MAIN > 0)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cfoodproc)
 	(build BLDG-DROPCHOW)
@@ -321,59 +334,62 @@
 	(current-age == tech-level-2)
 	(current-age-time > 360)
 	(goal hunt-present YES)
+	(goal openingstyle STYLE-DEFENSIVE)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCHOW < 3)
 	(building-type-count-total BLDG-DROPCHOW >= 2)
-	(goal openingstyle STYLE-DEFENSIVE)
 	(building-type-count-total BLDG-DROPMETAL > 0)
+	(building-type-count BLDG-MAIN > 0)
 	(dropsite-min-distance food > 8)
 	(can-build BLDG-DROPCHOW)
-	(building-type-count BLDG-MAIN > 0)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cfoodproc)
 	(build BLDG-DROPCHOW)
 )
 
+; Build BLDG-DROPCHOW (2..3) - TL2
 (defrule
 	(current-age == tech-level-2)
 	(current-age-time > 360)
 	(goal hunt-present YES)
+	(not (goal openingstyle STYLE-DEFENSIVE))
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCHOW < 3)
 	(building-type-count-total BLDG-DROPCHOW >= 2)
-	(not (goal openingstyle STYLE-DEFENSIVE))
 	(building-type-count-total BLDG-DROPNOVA > 0)
+	(building-type-count BLDG-MAIN > 0)
 	(dropsite-min-distance food > 8)
 	(can-build BLDG-DROPCHOW)
-	(building-type-count BLDG-MAIN > 0)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cfoodproc)
 	(build BLDG-DROPCHOW)
 )
 
+; Build BLDG-DROPCHOW (< 4) - TL3
 (defrule
 	(not (goal special-map WATER))
 	(current-age == tech-level-3)
 	(current-age-time > 300)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCHOW < 4)
+	(building-type-count BLDG-MAIN > 0)
 	(dropsite-min-distance food > 6)
 	(can-build BLDG-DROPCHOW)
-	(building-type-count BLDG-MAIN > 0)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cfoodproc)
 	(build BLDG-DROPCHOW)
 )
 
+; Build BLDG-DROPCHOW (< 5) - TL4
 (defrule
 	(not (goal special-map WATER))
 	(current-age == tech-level-4)
 	(current-age-time > 600)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCHOW < 5)
+	(building-type-count BLDG-MAIN > 0)
 	(dropsite-min-distance food > 8)
 	(can-build BLDG-DROPCHOW)
-	(building-type-count BLDG-MAIN > 0)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cfoodproc)
 	(build BLDG-DROPCHOW)
@@ -383,79 +399,82 @@
 
 (defrule
 	(current-age == tech-level-1)
-	(building-type-count-total BLDG-TRAINTROOPER > 0)
-	(building-type-count-total BLDG-POWERCORE > 0)
 	(current-age-time > 300)
-	(building-type-count-total BLDG-DROPCHOW < 2)
 	(goal berries-present PLENTY)
 	(goal openingstyle STYLE-DEFENSIVE)
+	(not (goal buildpause YES))
+	(building-type-count-total BLDG-TRAINTROOPER > 0)
+	(building-type-count-total BLDG-POWERCORE > 0)
+	(building-type-count-total BLDG-DROPCHOW < 2)
 	(building-type-count-total BLDG-DROPMETAL > 0)
+	(building-type-count BLDG-MAIN > 0)
 	(can-build BLDG-DROPCHOW)
 	(dropsite-min-distance food > 8)
-	(building-type-count BLDG-MAIN > 0)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cfoodproc)
 	(build BLDG-DROPCHOW)
 )
 
+; Build BLDG-DROPCHOW (< 2) - TL1
 (defrule
 	(current-age == tech-level-1)
+	(current-age-time > 300)
+	(goal berries-present PLENTY)
+	(not (goal openingstyle STYLE-DEFENSIVE))
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-TRAINTROOPER > 0)
 	(building-type-count-total BLDG-POWERCORE > 0)
-	(current-age-time > 300)
 	(building-type-count-total BLDG-DROPCHOW < 2)
-	(goal berries-present PLENTY)
-	(not (goal openingstyle STYLE-DEFENSIVE))
 	(building-type-count-total BLDG-DROPNOVA > 0)
+	(building-type-count BLDG-MAIN > 0)
 	(can-build BLDG-DROPCHOW)
 	(dropsite-min-distance food > 8)
-	(building-type-count BLDG-MAIN > 0)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cfoodproc)
 	(build BLDG-DROPCHOW)
 )
 
+; Build BLDG-DROPCHOW (< 3) - TL2 Defensive
 (defrule
 	(current-age == tech-level-2)
-	(building-type-count-total BLDG-DROPCHOW < 3)
-	(or
-		(and
-			(building-type-count-total BLDG-TRAINTROOPER > 0)
-			(building-type-count-total BLDG-POWERCORE > 0 )
-		)
-		(carbon-amount > 400)
-	)
 	(goal openingstyle STYLE-DEFENSIVE)
-	(building-type-count-total BLDG-DROPMETAL > 0)
 	(goal berries-present PLENTY)
+	(not (goal buildpause YES))
+	(building-type-count-total BLDG-DROPCHOW < 3)
+	(or
+		(and
+			(building-type-count-total BLDG-TRAINTROOPER > 0)
+			(building-type-count-total BLDG-POWERCORE > 0)
+		)
+		(carbon-amount > 400)
+	)
+	(building-type-count-total BLDG-DROPMETAL > 0)
+	(building-type-count BLDG-MAIN > 0)
 	(dropsite-min-distance food > 9)
 	(can-build BLDG-DROPCHOW)
-	(building-type-count BLDG-MAIN > 0)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cfoodproc)
 	(build BLDG-DROPCHOW)
 )
 
+; Build BLDG-DROPCHOW (< 3) - TL2
 (defrule
 	(current-age == tech-level-2)
+	(not (goal openingstyle STYLE-DEFENSIVE))
+	(goal berries-present PLENTY)
+	(not (goal buildpause YES))
 	(building-type-count-total BLDG-DROPCHOW < 3)
 	(or
 		(and
 			(building-type-count-total BLDG-TRAINTROOPER > 0)
-			(building-type-count-total BLDG-POWERCORE > 0 )
+			(building-type-count-total BLDG-POWERCORE > 0)
 		)
 		(carbon-amount > 400)
 	)
-	(not (goal openingstyle STYLE-DEFENSIVE))
 	(building-type-count-total BLDG-DROPNOVA > 0)
-	(goal berries-present PLENTY)
+	(building-type-count BLDG-MAIN > 0)
 	(dropsite-min-distance food > 9)
 	(can-build BLDG-DROPCHOW)
-	(building-type-count BLDG-MAIN > 0)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cfoodproc)
 	(build BLDG-DROPCHOW)
@@ -475,7 +494,8 @@
 	(research rt-irrigation)
 )
 
-(defrule 
+; Research rt-harvesting - TL3+
+(defrule
 	(current-age >= tech-level-3)
 	(unit-type-count-total UNIT-WORKER >= 15)
 	(can-research-with-escrow rt-harvesting)
@@ -485,6 +505,7 @@
 	(research rt-harvesting)
 )
 
+; Research rt-adv-harvesting - TL3+
 (defrule
 	(current-age >= tech-level-3)
 	(unit-type-count-total UNIT-WORKER >= 15)
@@ -499,13 +520,132 @@
 ; *** Chapter 5: DROP-OFF DISTANCES ***
 ; =====================================================
 
+; FIRST FOOD PROC: closest-first ladder (8, 11, 14, 17, 20). The engine places it as
+; close to sn-mill-max-distance as it can, so the old 20 on any map with huntables
+; sent it far out past nearby berries. Widen one step every 15 s that a build was
+; wanted but nothing was placed. Nursery (savetheanimals) logic keeps its own values.
 (defrule
 	(true)
 =>
-	(set-strategic-number sn-mill-max-distance 12)
+	(set-strategic-number sn-mill-max-distance 8)
+	(set-goal food-ladder 0)
+	(set-goal carbon-proc-wanted NO)
+	(set-goal food-proc-wanted NO)
+	(enable-timer t-proc-ladder 15)
 	(disable-self)
 )
 
+(defrule
+	(timer-triggered t-proc-ladder)
+	(goal food-proc-wanted YES)
+	(goal food-ladder 3)
+	(building-type-count-total BLDG-DROPCHOW == 0)
+	(not (goal savetheanimals YES))
+	(not (goal savetheanimals WAITING))
+=>
+	(set-goal food-ladder 4)
+	(set-goal food-proc-wanted NO)
+)
+
+(defrule
+	(timer-triggered t-proc-ladder)
+	(goal food-proc-wanted YES)
+	(goal food-ladder 2)
+	(building-type-count-total BLDG-DROPCHOW == 0)
+	(not (goal savetheanimals YES))
+	(not (goal savetheanimals WAITING))
+=>
+	(set-goal food-ladder 3)
+	(set-goal food-proc-wanted NO)
+)
+
+(defrule
+	(timer-triggered t-proc-ladder)
+	(goal food-proc-wanted YES)
+	(goal food-ladder 1)
+	(building-type-count-total BLDG-DROPCHOW == 0)
+	(not (goal savetheanimals YES))
+	(not (goal savetheanimals WAITING))
+=>
+	(set-goal food-ladder 2)
+	(set-goal food-proc-wanted NO)
+)
+
+(defrule
+	(timer-triggered t-proc-ladder)
+	(goal food-proc-wanted YES)
+	(goal food-ladder 0)
+	(building-type-count-total BLDG-DROPCHOW == 0)
+	(not (goal savetheanimals YES))
+	(not (goal savetheanimals WAITING))
+=>
+	(set-goal food-ladder 1)
+	(set-goal food-proc-wanted NO)
+)
+
+(defrule
+	(goal food-ladder 0)
+	(building-type-count-total BLDG-DROPCHOW == 0)
+	(not (goal savetheanimals YES))
+	(not (goal savetheanimals WAITING))
+	(not (strategic-number sn-mill-max-distance == 8))
+=>
+	(set-strategic-number sn-mill-max-distance 8)
+)
+
+(defrule
+	(goal food-ladder 1)
+	(building-type-count-total BLDG-DROPCHOW == 0)
+	(not (goal savetheanimals YES))
+	(not (goal savetheanimals WAITING))
+	(not (strategic-number sn-mill-max-distance == 11))
+=>
+	(set-strategic-number sn-mill-max-distance 11)
+)
+
+(defrule
+	(goal food-ladder 2)
+	(building-type-count-total BLDG-DROPCHOW == 0)
+	(not (goal savetheanimals YES))
+	(not (goal savetheanimals WAITING))
+	(not (strategic-number sn-mill-max-distance == 14))
+=>
+	(set-strategic-number sn-mill-max-distance 14)
+)
+
+(defrule
+	(goal food-ladder 3)
+	(building-type-count-total BLDG-DROPCHOW == 0)
+	(not (goal savetheanimals YES))
+	(not (goal savetheanimals WAITING))
+	(not (strategic-number sn-mill-max-distance == 17))
+=>
+	(set-strategic-number sn-mill-max-distance 17)
+)
+
+(defrule
+	(goal food-ladder 4)
+	(building-type-count-total BLDG-DROPCHOW == 0)
+	(not (goal savetheanimals YES))
+	(not (goal savetheanimals WAITING))
+	(not (strategic-number sn-mill-max-distance == 20))
+=>
+	(set-strategic-number sn-mill-max-distance 20)
+)
+
+; Ladder window: clear both wanted flags and re-arm. Runs after both ladders' steps
+; (carbon in sn-homebase, food above); first-Processor build rules set them again.
+(defrule
+	(timer-triggered t-proc-ladder)
+=>
+	(set-goal carbon-proc-wanted NO)
+	(set-goal food-proc-wanted NO)
+	(disable-timer t-proc-ladder)
+	(enable-timer t-proc-ladder 15)
+)
+
+
+; SN sn-mill-max-distance=16
 (defrule
 	(building-type-count-total BLDG-DROPCHOW > 0)
 =>
@@ -513,41 +653,46 @@
 	(disable-self)
 )
 
+; SN sn-mill-max-distance=32
 (defrule
-	(building-type-count-total BLDG-DROPCHOW > 0)
 	(goal hunt-present YES)
+	(building-type-count-total BLDG-DROPCHOW > 0)
 =>
 	(set-strategic-number sn-mill-max-distance 32)
 	(disable-self)
 )
 
+; SN sn-mill-max-distance=18
 (defrule
-	(building-type-count-total BLDG-DROPCHOW >= 2) 
+	(building-type-count-total BLDG-DROPCHOW >= 2)
 =>
 	(set-strategic-number sn-mill-max-distance 18)
 	(disable-self)
 )
 
+; SN sn-mill-max-distance=36
 (defrule
-	(building-type-count-total BLDG-DROPCHOW >= 2)
 	(goal hunt-present YES)
+	(building-type-count-total BLDG-DROPCHOW >= 2)
 =>
 	(set-strategic-number sn-mill-max-distance 36)
 	(disable-self)
 )
 
+; SN sn-mill-max-distance=20
 (defrule
-	(building-type-count-total BLDG-DROPCHOW > 0)
 	(goal berries-present PLENTY)
+	(building-type-count-total BLDG-DROPCHOW > 0)
 =>
 	(set-strategic-number sn-mill-max-distance 20)
 	(disable-self)
 )
 
 
+; SN sn-mill-max-distance=30
 (defrule
-	(building-type-count-total BLDG-DROPCHOW >= 2) 
 	(goal berries-present PLENTY)
+	(building-type-count-total BLDG-DROPCHOW >= 2)
 =>
 	(set-strategic-number sn-mill-max-distance 30)
 	(disable-self)
@@ -558,21 +703,22 @@
 (defrule
 	(current-age == tech-level-1)
 	(goal hunt-present YES)
-	(building-type-count-total BLDG-DROPCHOW == 1)
 	(not (goal savetheanimals YES))
 	(not (goal savetheanimals WAITING))
 	(not (strategic-number sn-mill-max-distance == 20))
+	(building-type-count-total BLDG-DROPCHOW == 1)
 =>
 	(set-strategic-number sn-mill-max-distance 20)
 )
 
+; SN sn-mill-max-distance=24 - TL1
 (defrule
 	(current-age == tech-level-1)
 	(goal hunt-present YES)
-	(building-type-count-total BLDG-DROPCHOW >= 2)
 	(not (goal savetheanimals YES))
 	(not (goal savetheanimals WAITING))
 	(not (strategic-number sn-mill-max-distance == 24))
+	(building-type-count-total BLDG-DROPCHOW >= 2)
 =>
 	(set-strategic-number sn-mill-max-distance 24)
 )
@@ -581,11 +727,11 @@
 (defrule
 	(goal special-map WATER)
 	(current-age >= tech-level-3)
+	(not (goal buildpause YES))
 	(building-type-count BLDG-MAIN > 0)
 	(building-type-count-total BLDG-DROPCHOW == 1)
 	(dropsite-min-distance food > 8)
 	(can-build BLDG-DROPCHOW)
-	(not (goal buildpause YES))
 =>
 	(set-goal resourcerefund cfoodproc)
 	(build BLDG-DROPCHOW)

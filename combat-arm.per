@@ -1,16 +1,20 @@
+; Role selection is skipped for Monument Race; its controller supplies the role.
+#load-if-not-defined MONUMENT-RACE
 ; =====================================================
 ; FILE: combat-arm
 ; PURPOSE:
 ;   Selects core combat arm and support package for modern production logic.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 0: SETUP
 ;	Chapter 1: MAP SUPPORT FLAGS
-;	Chapter 3: SUPPORT FALLBACKS
+;	Chapter 2: LINEUP ANNOUNCEMENTS
+;	Chapter 3: LINEUP TEMPLATE (EXAMPLE ONLY)
 ;	Chapter 4: CIV MATRICES
+;	Chapter 5: TL3 MOBILE PLAN
 ;
 ; =====================================================
 ; *** Chapter 0: SETUP ***
@@ -24,6 +28,7 @@
 	(disable-self)
 )
 
+; Set support-aircraft=YES - ASTEROID
 (defrule
 	(goal special-map ASTEROID)
 =>
@@ -46,6 +51,7 @@
 	(disable-self)
 )
 
+; Chat "WAFFLE: Water map support: air and sealift en..." - WATER
 (defrule
 	(goal special-map WATER)
 =>
@@ -70,6 +76,7 @@
 	(disable-self)
 )
 
+; SN sn-task-ungrouped-soldiers=1 - WATER
 (defrule
 	(goal special-map WATER)
 	(goal support-sealift YES)
@@ -78,43 +85,209 @@
 	(set-strategic-number sn-task-ungrouped-soldiers 1)
 )
 
-; =====================================================
-; *** Chapter 3: SUPPORT FALLBACKS ***
-; =====================================================
-	
+; -----------------------------------------------------
+; *** Chapter 2: LINEUP ANNOUNCEMENTS ***
+; -----------------------------------------------------
+
+; Startup lineup/support announcements; one shot after selection settles.
 (defrule
-	(false) ; This is an example rule to be copy/pasted.
+	(game-time > 2)
+	(goal combat-arm TROOP)
 =>
-	; There are 6 lineups, select only one. Special thanks to LuckyLlama for helping me with these.
-	(set-goal combat-arm TROOP) 		; This lineup priotizes Repeaters/Grenadiers.
-	(set-goal combat-arm TROOP/HW) 		; This lineup priotizes Repeaters/Artillery.
-	(set-goal combat-arm STRIKE/HW) 	; This lineup priotizes Strike Mechs/Artillery.
-	(set-goal combat-arm MECHBALL) 		; This lineup priotizes Mech Destroyers/Artillery.
-	(set-goal combat-arm DEATHBALL) 	; This lineup priotizes Mech Destroyers/Assault Mechs.
-	(set-goal combat-arm AIR) 			; This lineup priotizes Attackers/Mounted Units.
-	; A-mechs and Art can never be in same line-up. It's OP.
-
-	; Mainline
-	; (set-goal support-artillery YES/NO)
-	; (set-goal support-assault-mech YES/NO)
-
-	; Troop Center
-	; (set-goal support-repeater YES/NO)
-	; (set-goal support-grenadiers YES/NO)
-	; (set-goal support-mounted YES/NO)
-
-	; Mech Factory
-	; (set-goal support-strike YES/NO)
-	; (set-goal support-destroyer YES/NO)
-	; (set-goal support-apc YES/NO)
-
-	; Extras
-	; (set-goal support-sam YES/NO)
-	; (set-goal support-aircraft YES/NO)
-	; (set-goal support-uu YES/NO)
-	; (set-goal support-masters YES/NO)
+	(chat-to-all "WAFFLE: Main lineup TROOP")
 	(disable-self)
 )
+
+; Chat "WAFFLE: Main lineup TROOP/HW"
+(defrule
+	(game-time > 2)
+	(goal combat-arm TROOP/HW)
+=>
+	(chat-to-all "WAFFLE: Main lineup TROOP/HW")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Main lineup STRIKE/HW"
+(defrule
+	(game-time > 2)
+	(goal combat-arm STRIKE/HW)
+=>
+	(chat-to-all "WAFFLE: Main lineup STRIKE/HW")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Main lineup MECHBALL"
+(defrule
+	(game-time > 2)
+	(goal combat-arm MECHBALL)
+=>
+	(chat-to-all "WAFFLE: Main lineup MECHBALL")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Main lineup DEATHBALL"
+(defrule
+	(game-time > 2)
+	(goal combat-arm DEATHBALL)
+=>
+	(chat-to-all "WAFFLE: Main lineup DEATHBALL")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Main lineup AIR"
+(defrule
+	(game-time > 2)
+	(goal combat-arm AIR)
+=>
+	(chat-to-all "WAFFLE: Main lineup AIR")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Main lineup SEA"
+(defrule
+	(game-time > 2)
+	(goal combat-arm SEA)
+=>
+	(chat-to-all "WAFFLE: Main lineup SEA")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Support AIRCRAFT"
+(defrule
+	(game-time > 2)
+	(goal support-aircraft YES)
+=>
+	(chat-to-all "WAFFLE: Support AIRCRAFT")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Support ARTILLERY"
+(defrule
+	(game-time > 2)
+	(goal support-artillery YES)
+=>
+	(chat-to-all "WAFFLE: Support ARTILLERY")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Support ASSAULT-MECH"
+(defrule
+	(game-time > 2)
+	(goal support-assault-mech YES)
+=>
+	(chat-to-all "WAFFLE: Support ASSAULT-MECH")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Support GRENADIERS"
+(defrule
+	(game-time > 2)
+	(goal support-grenadiers YES)
+=>
+	(chat-to-all "WAFFLE: Support GRENADIERS")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Support MASTERS"
+(defrule
+	(game-time > 2)
+	(goal support-masters YES)
+=>
+	(chat-to-all "WAFFLE: Support MASTERS")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Support UU"
+(defrule
+	(game-time > 2)
+	(goal support-uu YES)
+=>
+	(chat-to-all "WAFFLE: Support UU")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Support MOUNTED"
+(defrule
+	(game-time > 2)
+	(goal support-mounted YES)
+=>
+	(chat-to-all "WAFFLE: Support MOUNTED")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Support ACKLAY"
+(defrule
+	(game-time > 2)
+	(goal support-acklay YES)
+=>
+	(chat-to-all "WAFFLE: Support ACKLAY")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Support SEA"
+(defrule
+	(game-time > 2)
+	(goal support-sea YES)
+=>
+	(chat-to-all "WAFFLE: Support SEA")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Support SEALIFT"
+(defrule
+	(game-time > 2)
+	(goal support-sealift YES)
+=>
+	(chat-to-all "WAFFLE: Support SEALIFT")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Support AIRLIFT"
+(defrule
+	(game-time > 2)
+	(goal support-airlift YES)
+=>
+	(chat-to-all "WAFFLE: Support AIRLIFT")
+	(disable-self)
+)
+
+; =====================================================
+; *** Chapter 3: LINEUP TEMPLATE (EXAMPLE ONLY) ***
+; =====================================================
+
+; (defrule
+; 	(false) ; This is an example rule to be copy/pasted.
+; =>
+; 	; There are 6 lineups, select only one. Special thanks to LuckyLlama for helping me with these.
+; 	(set-goal combat-arm TROOP) 		; This lineup priotizes Repeaters/Grenadiers.
+; 	(set-goal combat-arm TROOP/HW) 		; This lineup priotizes Repeaters/Artillery.
+; 	(set-goal combat-arm STRIKE/HW) 	; This lineup priotizes Strike Mechs/Artillery.
+; 	(set-goal combat-arm MECHBALL) 		; This lineup priotizes Mech Destroyers/Artillery.
+; 	(set-goal combat-arm DEATHBALL) 	; This lineup priotizes Mech Destroyers/Assault Mechs.
+; 	(set-goal combat-arm AIR) 			; This lineup priotizes Attackers/Mounted Units.
+; 	; A-mechs and Art can never be in same line-up. It's OP.
+;
+; 	; Mainline
+; 	; (set-goal support-artillery YES/NO)
+; 	; (set-goal support-assault-mech YES/NO)
+;
+; 	; Troop Center
+; 	; (set-goal support-repeater YES/NO)
+; 	; (set-goal support-grenadiers YES/NO)
+; 	; (set-goal support-mounted YES/NO)
+;
+; 	; Mech Factory
+; 	; (set-goal support-strike YES/NO)
+; 	; (set-goal support-destroyer YES/NO)
+; 	; (set-goal support-apc YES/NO)
+;
+; 	; Extras
+; 	; (set-goal support-sam YES/NO)
+; 	; (set-goal support-aircraft YES/NO)
+; 	; (set-goal support-uu YES/NO)
+; 	; (set-goal support-masters YES/NO)
+; 	(disable-self)
+; )
 
 ; =====================================================
 ; *** Chapter 4: CIV MATRICES ***
@@ -122,6 +295,7 @@
 
 #load-if-defined EMPIRE
 
+; Set combat-arm=TROOP/HW, support-repeater=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number <= 25)
@@ -146,6 +320,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=MECHBALL, support-destroyer=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 25)
@@ -170,6 +345,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=STRIKE/HW, support-strike=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 50)
@@ -192,6 +368,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=DEATHBALL, support-destroyer=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 75)
@@ -220,6 +397,7 @@
 
 #load-if-defined REBEL
 
+; Set combat-arm=TROOP, support-grenadiers=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number <= 50)
@@ -243,6 +421,7 @@
 	(set-goal support-masters YES)
 )
 
+; Set combat-arm=AIR, support-aircraft=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 50)
@@ -271,6 +450,7 @@
 
 #load-if-defined NABOO
 
+; Set combat-arm=DEATHBALL, support-destroyer=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number <= 65)
@@ -294,6 +474,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=AIR, support-aircraft=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 65)
@@ -320,9 +501,9 @@
 
 #end-if
 
-
 #load-if-defined GUNGANS
 
+; Set combat-arm=MECHBALL, support-destroyer=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number <= 33)
@@ -347,6 +528,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=STRIKE/HW, support-strike=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 33)
@@ -372,6 +554,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=DEATHBALL, support-destroyer=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 66)
@@ -397,10 +580,10 @@
 )
 
 #end-if
-
 
 #load-if-defined FEDERATION
 
+; Set combat-arm=STRIKE/HW, support-strike=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number <= 33)
@@ -418,13 +601,14 @@
 	(set-goal support-destroyer YES)
 	(set-goal support-apc NO)
 	; Extras
-	(set-goal support-sam YES) 
+	(set-goal support-sam YES)
 	(set-goal support-aircraft NO)
 	(set-goal support-uu YES)
 	(set-goal support-masters NO)
 	(disable-self)
 )
 
+; Set combat-arm=MECHBALL, support-destroyer=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 33)
@@ -450,6 +634,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=DEATHBALL, support-destroyer=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 66)
@@ -476,9 +661,9 @@
 
 #end-if
 
-
 #load-if-defined WOOKIEES
 
+; Set combat-arm=TROOP, support-repeater=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number <= 33)
@@ -503,6 +688,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=TROOP/HW, support-repeater=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 33)
@@ -528,6 +714,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=AIR, support-aircraft=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 66)
@@ -554,9 +741,9 @@
 
 #end-if
 
-
 #load-if-defined REPUBLIC
 
+; Set combat-arm=TROOP, support-repeater=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number <= 50)
@@ -581,6 +768,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=AIR, support-aircraft=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 50)
@@ -607,9 +795,9 @@
 
 #end-if
 
-
 #load-if-defined CONFEDERACY
 
+; Set combat-arm=TROOP, support-repeater=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number <= 40)
@@ -634,6 +822,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=MECHBALL, support-destroyer=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 40)
@@ -659,6 +848,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=STRIKE/HW, support-strike=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 65)
@@ -682,6 +872,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=TROOP/HW, support-repeater=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 85)
@@ -708,9 +899,9 @@
 
 #end-if
 
-
 #load-if-defined ZANN
 
+; Set combat-arm=MECHBALL, support-destroyer=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number <= 33)
@@ -735,6 +926,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=STRIKE/HW, support-strike=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 33)
@@ -760,6 +952,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=DEATHBALL, support-strike=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 66)
@@ -786,9 +979,9 @@
 
 #end-if
 
-
 #load-if-defined GEONOSIANS
 
+; Set combat-arm=TROOP/HW, support-repeater=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number <= 20)
@@ -813,6 +1006,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=MECHBALL, support-destroyer=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 20)
@@ -839,6 +1033,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=DEATHBALL, support-destroyer=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 45)
@@ -865,6 +1060,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=STRIKE/HW, support-strike=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 65)
@@ -890,6 +1086,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=AIR, support-aircraft=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 85)
@@ -917,9 +1114,9 @@
 
 #end-if
 
-
 #load-if-defined FIRSTORDER
 
+; Set combat-arm=TROOP, support-repeater=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number <= 25)
@@ -944,6 +1141,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=MECHBALL, support-destroyer=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 25)
@@ -969,6 +1167,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=DEATHBALL, support-destroyer=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 50)
@@ -994,6 +1193,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=TROOP/HW, support-repeater=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 75)
@@ -1020,9 +1220,9 @@
 
 #end-if
 
-
 #load-if-defined RESISTANCE
 
+; Set combat-arm=TROOP/HW, support-repeater=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number <= 25)
@@ -1047,6 +1247,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=MECHBALL, support-destroyer=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 25)
@@ -1072,6 +1273,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=STRIKE/HW, support-strike=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 50)
@@ -1097,6 +1299,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=AIR, support-aircraft=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 75)
@@ -1123,9 +1326,9 @@
 
 #end-if
 
-
 #load-if-defined IMPERIALREMNANT
 
+; Set combat-arm=MECHBALL, support-destroyer=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number <= 33)
@@ -1150,6 +1353,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=STRIKE/HW, support-strike=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 33)
@@ -1175,6 +1379,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=DEATHBALL, support-destroyer=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 66)
@@ -1201,9 +1406,9 @@
 
 #end-if
 
-
 #load-if-defined NEWREPUBLIC
 
+; Set combat-arm=TROOP, support-repeater=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number <= 16)
@@ -1228,6 +1433,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=TROOP/HW, support-repeater=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 16)
@@ -1253,6 +1459,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=MECHBALL, support-destroyer=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 33)
@@ -1278,6 +1485,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=DEATHBALL, support-destroyer=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 50)
@@ -1303,6 +1511,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=STRIKE/HW, support-strike=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 67)
@@ -1328,6 +1537,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=AIR, support-aircraft=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 84)
@@ -1345,7 +1555,7 @@
 	(set-goal support-strike YES)
 	(set-goal support-destroyer NO)
 	(set-goal support-apc NO)
-; Extras
+	; Extras
 	(set-goal support-sam NO)
 	(set-goal support-uu YES)
 	(set-goal support-masters YES)
@@ -1356,6 +1566,7 @@
 
 #load-if-defined BLACKSUN
 
+; Set combat-arm=TROOP, support-repeater=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number <= 50)
@@ -1380,6 +1591,7 @@
 	(disable-self)
 )
 
+; Set combat-arm=TROOP/HW, support-repeater=YES ...
 (defrule
 	(goal combat-arm NOTICE)
 	(random-number > 50)
@@ -1402,3 +1614,1191 @@
 )
 
 #end-if
+
+#end-if
+
+; -----------------------------------------------------
+; *** Chapter 5: TL3 MOBILE PLAN ***
+; -----------------------------------------------------
+
+; TL3 MOBILE PLAN: compute once after role selection.
+; Readiness counts completed units; demand includes queued units.
+; Demand: NO = covered, YES = opening floor, MOBILE-RESERVE = reinforcement shortfall.
+(defrule
+	(true)
+=>
+	(set-goal tl3-mobile-core-ready YES)
+	(set-goal tl3-mobile-priority NO)
+)
+
+; Set tl3-mobile-core-ready=NO - TL3
+(defrule
+	(current-age == tech-level-3)
+=>
+	(set-goal tl3-mobile-core-ready NO)
+)
+
+; Set tl3-mobile-priority=YES - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(unit-type-count-total UNIT-MECH1-LINE < land-wave-rush)
+		)
+		(and
+			(goal support-aircraft YES)
+			(unit-type-count-total UNIT-FIGHTER-LINE < land-wave-rush)
+		)
+	)
+=>
+	(set-goal tl3-mobile-priority YES)
+)
+
+; Set tl3-mobile-core-ready=YES - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count <= 0)
+				(unit-type-count UNIT-MECH1-LINE >= land-core-spare-0)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count <= 0)
+				(unit-type-count UNIT-FIGHTER-LINE >= land-core-spare-0)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-core-ready YES)
+)
+
+; Set tl3-mobile-priority=MOBILE-RESERVE - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count <= 0)
+				(unit-type-count-total UNIT-MECH1-LINE < land-core-spare-0)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count <= 0)
+				(unit-type-count-total UNIT-FIGHTER-LINE < land-core-spare-0)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-priority MOBILE-RESERVE)
+)
+
+; Set tl3-mobile-core-ready=YES - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 0)
+				(and
+					(attack-soldier-count <= 1)
+					(unit-type-count UNIT-MECH1-LINE >= land-core-spare-1)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 0)
+				(and
+					(attack-air-count <= 1)
+					(unit-type-count UNIT-FIGHTER-LINE >= land-core-spare-1)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-core-ready YES)
+)
+
+; Set tl3-mobile-priority=MOBILE-RESERVE - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 0)
+				(and
+					(attack-soldier-count <= 1)
+					(unit-type-count-total UNIT-MECH1-LINE < land-core-spare-1)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 0)
+				(and
+					(attack-air-count <= 1)
+					(unit-type-count-total UNIT-FIGHTER-LINE < land-core-spare-1)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-priority MOBILE-RESERVE)
+)
+
+; Set tl3-mobile-core-ready=YES - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 1)
+				(and
+					(attack-soldier-count <= 2)
+					(unit-type-count UNIT-MECH1-LINE >= land-core-spare-2)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 1)
+				(and
+					(attack-air-count <= 2)
+					(unit-type-count UNIT-FIGHTER-LINE >= land-core-spare-2)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-core-ready YES)
+)
+
+; Set tl3-mobile-priority=MOBILE-RESERVE - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 1)
+				(and
+					(attack-soldier-count <= 2)
+					(unit-type-count-total UNIT-MECH1-LINE < land-core-spare-2)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 1)
+				(and
+					(attack-air-count <= 2)
+					(unit-type-count-total UNIT-FIGHTER-LINE < land-core-spare-2)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-priority MOBILE-RESERVE)
+)
+
+; Set tl3-mobile-core-ready=YES - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 2)
+				(and
+					(attack-soldier-count <= 3)
+					(unit-type-count UNIT-MECH1-LINE >= land-core-spare-3)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 2)
+				(and
+					(attack-air-count <= 3)
+					(unit-type-count UNIT-FIGHTER-LINE >= land-core-spare-3)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-core-ready YES)
+)
+
+; Set tl3-mobile-priority=MOBILE-RESERVE - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 2)
+				(and
+					(attack-soldier-count <= 3)
+					(unit-type-count-total UNIT-MECH1-LINE < land-core-spare-3)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 2)
+				(and
+					(attack-air-count <= 3)
+					(unit-type-count-total UNIT-FIGHTER-LINE < land-core-spare-3)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-priority MOBILE-RESERVE)
+)
+
+; Set tl3-mobile-core-ready=YES - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 3)
+				(and
+					(attack-soldier-count <= 4)
+					(unit-type-count UNIT-MECH1-LINE >= land-core-spare-4)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 3)
+				(and
+					(attack-air-count <= 4)
+					(unit-type-count UNIT-FIGHTER-LINE >= land-core-spare-4)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-core-ready YES)
+)
+
+; Set tl3-mobile-priority=MOBILE-RESERVE - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 3)
+				(and
+					(attack-soldier-count <= 4)
+					(unit-type-count-total UNIT-MECH1-LINE < land-core-spare-4)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 3)
+				(and
+					(attack-air-count <= 4)
+					(unit-type-count-total UNIT-FIGHTER-LINE < land-core-spare-4)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-priority MOBILE-RESERVE)
+)
+
+; Set tl3-mobile-core-ready=YES - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 4)
+				(and
+					(attack-soldier-count <= 8)
+					(unit-type-count UNIT-MECH1-LINE >= land-core-spare-8)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 4)
+				(and
+					(attack-air-count <= 8)
+					(unit-type-count UNIT-FIGHTER-LINE >= land-core-spare-8)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-core-ready YES)
+)
+
+; Set tl3-mobile-priority=MOBILE-RESERVE - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 4)
+				(and
+					(attack-soldier-count <= 8)
+					(unit-type-count-total UNIT-MECH1-LINE < land-core-spare-8)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 4)
+				(and
+					(attack-air-count <= 8)
+					(unit-type-count-total UNIT-FIGHTER-LINE < land-core-spare-8)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-priority MOBILE-RESERVE)
+)
+
+; Set tl3-mobile-core-ready=YES - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 8)
+				(and
+					(attack-soldier-count <= 12)
+					(unit-type-count UNIT-MECH1-LINE >= land-core-spare-12)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 8)
+				(and
+					(attack-air-count <= 12)
+					(unit-type-count UNIT-FIGHTER-LINE >= land-core-spare-12)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-core-ready YES)
+)
+
+; Set tl3-mobile-priority=MOBILE-RESERVE - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 8)
+				(and
+					(attack-soldier-count <= 12)
+					(unit-type-count-total UNIT-MECH1-LINE < land-core-spare-12)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 8)
+				(and
+					(attack-air-count <= 12)
+					(unit-type-count-total UNIT-FIGHTER-LINE < land-core-spare-12)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-priority MOBILE-RESERVE)
+)
+
+; Set tl3-mobile-core-ready=YES - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 12)
+				(and
+					(attack-soldier-count <= 16)
+					(unit-type-count UNIT-MECH1-LINE >= land-core-spare-16)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 12)
+				(and
+					(attack-air-count <= 16)
+					(unit-type-count UNIT-FIGHTER-LINE >= land-core-spare-16)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-core-ready YES)
+)
+
+; Set tl3-mobile-priority=MOBILE-RESERVE - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 12)
+				(and
+					(attack-soldier-count <= 16)
+					(unit-type-count-total UNIT-MECH1-LINE < land-core-spare-16)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 12)
+				(and
+					(attack-air-count <= 16)
+					(unit-type-count-total UNIT-FIGHTER-LINE < land-core-spare-16)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-priority MOBILE-RESERVE)
+)
+
+; Set tl3-mobile-core-ready=YES - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 16)
+				(and
+					(attack-soldier-count <= 24)
+					(unit-type-count UNIT-MECH1-LINE >= land-core-spare-24)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 16)
+				(and
+					(attack-air-count <= 24)
+					(unit-type-count UNIT-FIGHTER-LINE >= land-core-spare-24)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-core-ready YES)
+)
+
+; Set tl3-mobile-priority=MOBILE-RESERVE - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 16)
+				(and
+					(attack-soldier-count <= 24)
+					(unit-type-count-total UNIT-MECH1-LINE < land-core-spare-24)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 16)
+				(and
+					(attack-air-count <= 24)
+					(unit-type-count-total UNIT-FIGHTER-LINE < land-core-spare-24)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-priority MOBILE-RESERVE)
+)
+
+; Set tl3-mobile-core-ready=YES - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 24)
+				(and
+					(attack-soldier-count <= 32)
+					(unit-type-count UNIT-MECH1-LINE >= land-core-spare-32)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 24)
+				(and
+					(attack-air-count <= 32)
+					(unit-type-count UNIT-FIGHTER-LINE >= land-core-spare-32)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-core-ready YES)
+)
+
+; Set tl3-mobile-priority=MOBILE-RESERVE - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 24)
+				(and
+					(attack-soldier-count <= 32)
+					(unit-type-count-total UNIT-MECH1-LINE < land-core-spare-32)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 24)
+				(and
+					(attack-air-count <= 32)
+					(unit-type-count-total UNIT-FIGHTER-LINE < land-core-spare-32)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-priority MOBILE-RESERVE)
+)
+
+; Set tl3-mobile-core-ready=YES - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 32)
+				(and
+					(attack-soldier-count <= 48)
+					(unit-type-count UNIT-MECH1-LINE >= land-core-spare-48)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 32)
+				(and
+					(attack-air-count <= 48)
+					(unit-type-count UNIT-FIGHTER-LINE >= land-core-spare-48)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-core-ready YES)
+)
+
+; Set tl3-mobile-priority=MOBILE-RESERVE - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 32)
+				(and
+					(attack-soldier-count <= 48)
+					(unit-type-count-total UNIT-MECH1-LINE < land-core-spare-48)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 32)
+				(and
+					(attack-air-count <= 48)
+					(unit-type-count-total UNIT-FIGHTER-LINE < land-core-spare-48)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-priority MOBILE-RESERVE)
+)
+
+; Set tl3-mobile-core-ready=YES - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 48)
+				(and
+					(attack-soldier-count <= 64)
+					(unit-type-count UNIT-MECH1-LINE >= land-core-spare-64)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 48)
+				(and
+					(attack-air-count <= 64)
+					(unit-type-count UNIT-FIGHTER-LINE >= land-core-spare-64)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-core-ready YES)
+)
+
+; Set tl3-mobile-priority=MOBILE-RESERVE - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 48)
+				(and
+					(attack-soldier-count <= 64)
+					(unit-type-count-total UNIT-MECH1-LINE < land-core-spare-64)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 48)
+				(and
+					(attack-air-count <= 64)
+					(unit-type-count-total UNIT-FIGHTER-LINE < land-core-spare-64)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-priority MOBILE-RESERVE)
+)
+
+; Set tl3-mobile-core-ready=YES - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 64)
+				(and
+					(attack-soldier-count <= 96)
+					(unit-type-count UNIT-MECH1-LINE >= land-core-spare-96)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 64)
+				(and
+					(attack-air-count <= 96)
+					(unit-type-count UNIT-FIGHTER-LINE >= land-core-spare-96)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-core-ready YES)
+)
+
+; Set tl3-mobile-priority=MOBILE-RESERVE - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 64)
+				(and
+					(attack-soldier-count <= 96)
+					(unit-type-count-total UNIT-MECH1-LINE < land-core-spare-96)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 64)
+				(and
+					(attack-air-count <= 96)
+					(unit-type-count-total UNIT-FIGHTER-LINE < land-core-spare-96)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-priority MOBILE-RESERVE)
+)
+
+; Set tl3-mobile-core-ready=YES - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 96)
+				(and
+					(attack-soldier-count <= 128)
+					(unit-type-count UNIT-MECH1-LINE >= land-core-spare-128)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 96)
+				(and
+					(attack-air-count <= 128)
+					(unit-type-count UNIT-FIGHTER-LINE >= land-core-spare-128)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-core-ready YES)
+)
+
+; Set tl3-mobile-priority=MOBILE-RESERVE - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 96)
+				(and
+					(attack-soldier-count <= 128)
+					(unit-type-count-total UNIT-MECH1-LINE < land-core-spare-128)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 96)
+				(and
+					(attack-air-count <= 128)
+					(unit-type-count-total UNIT-FIGHTER-LINE < land-core-spare-128)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-priority MOBILE-RESERVE)
+)
+
+; Set tl3-mobile-core-ready=YES - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 128)
+				(and
+					(attack-soldier-count <= 192)
+					(unit-type-count UNIT-MECH1-LINE >= land-core-spare-192)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 128)
+				(and
+					(attack-air-count <= 192)
+					(unit-type-count UNIT-FIGHTER-LINE >= land-core-spare-192)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-core-ready YES)
+)
+
+; Set tl3-mobile-priority=MOBILE-RESERVE - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 128)
+				(and
+					(attack-soldier-count <= 192)
+					(unit-type-count-total UNIT-MECH1-LINE < land-core-spare-192)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 128)
+				(and
+					(attack-air-count <= 192)
+					(unit-type-count-total UNIT-FIGHTER-LINE < land-core-spare-192)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-priority MOBILE-RESERVE)
+)
+
+; Set tl3-mobile-core-ready=YES - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 192)
+				(and
+					(attack-soldier-count <= 256)
+					(unit-type-count UNIT-MECH1-LINE >= land-core-spare-256)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 192)
+				(and
+					(attack-air-count <= 256)
+					(unit-type-count UNIT-FIGHTER-LINE >= land-core-spare-256)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-core-ready YES)
+)
+
+; Set tl3-mobile-priority=MOBILE-RESERVE - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 192)
+				(and
+					(attack-soldier-count <= 256)
+					(unit-type-count-total UNIT-MECH1-LINE < land-core-spare-256)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 192)
+				(and
+					(attack-air-count <= 256)
+					(unit-type-count-total UNIT-FIGHTER-LINE < land-core-spare-256)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-priority MOBILE-RESERVE)
+)
+
+; Set tl3-mobile-core-ready=YES - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 256)
+				(and
+					(attack-soldier-count <= 384)
+					(unit-type-count UNIT-MECH1-LINE >= land-core-spare-384)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 256)
+				(and
+					(attack-air-count <= 384)
+					(unit-type-count UNIT-FIGHTER-LINE >= land-core-spare-384)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-core-ready YES)
+)
+
+; Set tl3-mobile-priority=MOBILE-RESERVE - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 256)
+				(and
+					(attack-soldier-count <= 384)
+					(unit-type-count-total UNIT-MECH1-LINE < land-core-spare-384)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 256)
+				(and
+					(attack-air-count <= 384)
+					(unit-type-count-total UNIT-FIGHTER-LINE < land-core-spare-384)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-priority MOBILE-RESERVE)
+)
+
+; Set tl3-mobile-core-ready=YES - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 384)
+				(and
+					(attack-soldier-count <= 512)
+					(unit-type-count UNIT-MECH1-LINE >= land-core-spare-512)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 384)
+				(and
+					(attack-air-count <= 512)
+					(unit-type-count UNIT-FIGHTER-LINE >= land-core-spare-512)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-core-ready YES)
+)
+
+; Set tl3-mobile-priority=MOBILE-RESERVE - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 384)
+				(and
+					(attack-soldier-count <= 512)
+					(unit-type-count-total UNIT-MECH1-LINE < land-core-spare-512)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 384)
+				(and
+					(attack-air-count <= 512)
+					(unit-type-count-total UNIT-FIGHTER-LINE < land-core-spare-512)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-priority MOBILE-RESERVE)
+)
+
+; Set tl3-mobile-core-ready=YES - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 512)
+				(and
+					(attack-soldier-count <= 768)
+					(unit-type-count UNIT-MECH1-LINE >= land-core-spare-768)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 512)
+				(and
+					(attack-air-count <= 768)
+					(unit-type-count UNIT-FIGHTER-LINE >= land-core-spare-768)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-core-ready YES)
+)
+
+; Set tl3-mobile-priority=MOBILE-RESERVE - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 512)
+				(and
+					(attack-soldier-count <= 768)
+					(unit-type-count-total UNIT-MECH1-LINE < land-core-spare-768)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 512)
+				(and
+					(attack-air-count <= 768)
+					(unit-type-count-total UNIT-FIGHTER-LINE < land-core-spare-768)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-priority MOBILE-RESERVE)
+)
+
+; Set tl3-mobile-core-ready=YES - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 768)
+				(and
+					(attack-soldier-count <= 1024)
+					(unit-type-count UNIT-MECH1-LINE >= land-core-spare-1024)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 768)
+				(and
+					(attack-air-count <= 1024)
+					(unit-type-count UNIT-FIGHTER-LINE >= land-core-spare-1024)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-core-ready YES)
+)
+
+; Set tl3-mobile-priority=MOBILE-RESERVE - TL3
+(defrule
+	(current-age == tech-level-3)
+	(or
+		(and
+			(goal support-aircraft NO)
+			(and
+				(attack-soldier-count > 768)
+				(and
+					(attack-soldier-count <= 1024)
+					(unit-type-count-total UNIT-MECH1-LINE < land-core-spare-1024)
+				)
+			)
+		)
+		(and
+			(goal support-aircraft YES)
+			(and
+				(attack-air-count > 768)
+				(and
+					(attack-air-count <= 1024)
+					(unit-type-count-total UNIT-FIGHTER-LINE < land-core-spare-1024)
+				)
+			)
+		)
+	)
+=>
+	(set-goal tl3-mobile-priority MOBILE-RESERVE)
+)

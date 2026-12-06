@@ -4,15 +4,16 @@
 ;   Controls gather percentages, resource assignment, hunt behavior, and eco switching.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 0: SETUP
-;	Chapter 1: TL1 GATHER
-;	Chapter 2: TL2 GATHER
-;	Chapter 3: TL3+ GATHER
-;	Chapter 4: HUNT AND HERDABLES
+;	Chapter 1: HUNT AND HERDABLES
+;	Chapter 2: TL1 GATHER
+;	Chapter 3: TL2 GATHER
+;	Chapter 4: TL3+ GATHER
 ;	Chapter 5: ECO SWITCHING
+;	Chapter 6: NON-TL1 STARTS
 ;
 ; =====================================================
 ; *** Chapter 0: SETUP ***
@@ -26,22 +27,22 @@
 	(disable-self)
 )
 
+; Set ecoswitch=READYTOGO
 (defrule
 	(timer-triggered t-economy)
 	(not (goal ecoswitch READYTOGO))
 =>
 	(set-goal ecoswitch READYTOGO)
-	; (chat-local-to-self "ZELL: T-economy ticked, ready to go")
 	(disable-timer t-economy) ; wait for it to be reset by setting to COOLDOWN
 )
 
+; Set ecoswitch=COOLDOWNING
 (defrule
 	(goal ecoswitch COOLDOWN)
 =>
 	(disable-timer t-economy)
-	(enable-timer t-economy 30)
+	(enable-timer t-economy 50) ; 30 -> 50: AI Scripters tests found retasking more often than every 50-60 s wastes walking time
 	(set-goal ecoswitch COOLDOWNING)
-	;(chat-local-to-self "ZELL: T-economy has been called, eco adjusted")
 )
 
 
@@ -59,99 +60,108 @@
 )
 
 
-; save the animals code 
+; -----------------------------------------------------
+; *** Chapter 1: HUNT AND HERDABLES ***
+; -----------------------------------------------------
+
+; save the animals code
 
 ; Keep each nursery case separate; nested ORs can exceed the AI rule-size limit.
 (defrule
-	(building-type-count BLDG-MAIN > 0)
-    (can-build-with-escrow BLDG-DROPANIM)
 	(goal savetheanimals YES)
-	(building-type-count-total BLDG-DROPANIM < 1)
 	(goal savetheanimals-nursery ONE)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count BLDG-MAIN > 0)
+	(building-type-count-total BLDG-DROPANIM < 1)
+	(can-build-with-escrow BLDG-DROPANIM)
 =>
 	(release-escrow carbon) ; needed for later TL starts
-    (build BLDG-DROPANIM)
+	(build BLDG-DROPANIM)
 )
 
+; Build BLDG-DROPANIM (< 2)
 (defrule
-	(building-type-count BLDG-MAIN > 0)
-    (can-build-with-escrow BLDG-DROPANIM)
 	(goal savetheanimals YES)
-	(building-type-count-total BLDG-DROPANIM < 2)
 	(goal savetheanimals-nursery TWO)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count BLDG-MAIN > 0)
+	(building-type-count-total BLDG-DROPANIM < 2)
+	(can-build-with-escrow BLDG-DROPANIM)
 =>
 	(release-escrow carbon)
-    (build BLDG-DROPANIM)
+	(build BLDG-DROPANIM)
 )
 
+; Build BLDG-DROPANIM (< 3)
 (defrule
-	(building-type-count BLDG-MAIN > 0)
-    (can-build-with-escrow BLDG-DROPANIM)
 	(goal savetheanimals YES)
-	(building-type-count-total BLDG-DROPANIM < 3)
 	(goal savetheanimals-nursery THREE)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count BLDG-MAIN > 0)
+	(building-type-count-total BLDG-DROPANIM < 3)
+	(can-build-with-escrow BLDG-DROPANIM)
 =>
 	(release-escrow carbon)
-    (build BLDG-DROPANIM)
+	(build BLDG-DROPANIM)
 )
 
+; Build BLDG-DROPANIM (< 4)
 (defrule
-	(building-type-count BLDG-MAIN > 0)
-    (can-build-with-escrow BLDG-DROPANIM)
 	(goal savetheanimals YES)
-	(building-type-count-total BLDG-DROPANIM < 4)
 	(goal savetheanimals-nursery FOUR)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count BLDG-MAIN > 0)
+	(building-type-count-total BLDG-DROPANIM < 4)
+	(can-build-with-escrow BLDG-DROPANIM)
 =>
 	(release-escrow carbon)
-    (build BLDG-DROPANIM)
+	(build BLDG-DROPANIM)
 )
 
+; Build BLDG-DROPANIM (< 5)
 (defrule
-	(building-type-count BLDG-MAIN > 0)
-    (can-build-with-escrow BLDG-DROPANIM)
 	(goal savetheanimals YES)
-	(building-type-count-total BLDG-DROPANIM < 5)
 	(goal savetheanimals-nursery FIVE)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count BLDG-MAIN > 0)
+	(building-type-count-total BLDG-DROPANIM < 5)
+	(can-build-with-escrow BLDG-DROPANIM)
 =>
 	(release-escrow carbon)
-    (build BLDG-DROPANIM)
+	(build BLDG-DROPANIM)
 )
 
+; Build BLDG-DROPANIM
 (defrule
-	(nursery-headroom < 1)
-    (can-build-with-escrow BLDG-DROPANIM)
-	(unit-type-count GAIA-ANIMAL-HERD-LINE > 0)
-	(or
-		(game-time > 800) 
-		(unit-type-count GAIA-ANIMAL-HERD-LINE > 40) ; map with bananas nerf gen
-	)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(nursery-headroom < 1)
+	(unit-type-count GAIA-ANIMAL-HERD-LINE > 0)
+	(or
+		(game-time > 800)
+		(unit-type-count GAIA-ANIMAL-HERD-LINE > 40) ; map with bananas nerf gen
+	)
+	(can-build-with-escrow BLDG-DROPANIM)
 =>
 	(release-escrow carbon)
-    (build BLDG-DROPANIM) ; generic non-save-the-animals check for if they get some lategame and yes they have to be escrow'd
-)						
+	(build BLDG-DROPANIM) ; generic non-save-the-animals check for if they get some lategame and yes they have to be escrow'd
+)
 
 ; build one spare in T2 if you have none to get that mountie requirement
 (defrule
-	(building-type-count BLDG-MAIN > 0)
-    (can-build BLDG-DROPANIM)
-	(building-type-count-total BLDG-DROPANIM == 0)
 	(not (current-age == tech-level-1))
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count BLDG-MAIN > 0)
+	(building-type-count-total BLDG-DROPANIM == 0)
+	(can-build BLDG-DROPANIM)
 =>
-    (build BLDG-DROPANIM)
+	(build BLDG-DROPANIM)
 	(disable-self)
 )
 
@@ -164,82 +174,87 @@
 		(goal openingstyle STYLE-RUSH)
 		(goal openingstyle STYLE-DEFENSIVE)
 	)
+	(game-time > 120)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
 	(building-type-count BLDG-MAIN > 0)
 	(building-type-count-total BLDG-DROPCARBON > 0)
 	(building-type-count-total BLDG-TRAINTROOPER > 0)
 	(building-type-count-total BLDG-DROPANIM == 0)
-	(game-time > 120)
-    (can-build-with-escrow BLDG-DROPANIM)
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
+	(can-build-with-escrow BLDG-DROPANIM)
 =>
 	(release-escrow carbon)
-    (build BLDG-DROPANIM)
+	(build BLDG-DROPANIM)
 )
 
 ; if we have any animals, but no space for them
 ; check is no longer for just T1, but for the first 5min of the game
 ; to avoid issues on later TL starts
 (defrule
-	(unit-type-count GAIA-ANIMAL-HERD-LINE > 0)
-	(building-type-count BLDG-DROPANIM < 1)
 	(or
 		(game-time < 300)
 		(current-age == tech-level-1)
 	)
+	(unit-type-count GAIA-ANIMAL-HERD-LINE > 0)
+	(building-type-count BLDG-DROPANIM < 1)
 =>
 	(set-goal savetheanimals YES)
 	(set-goal savetheanimals-nursery ONE)
 )
 
+; Set savetheanimals=YES, savetheanimals-nursery=TWO
 (defrule
-	(unit-type-count GAIA-ANIMAL-HERD-LINE > 10)
-	(building-type-count BLDG-DROPANIM < 2)
 	(or
 		(game-time < 300)
 		(current-age == tech-level-1)
 	)
+	(unit-type-count GAIA-ANIMAL-HERD-LINE > 10)
+	(building-type-count BLDG-DROPANIM < 2)
 =>
 	(set-goal savetheanimals YES)
 	(set-goal savetheanimals-nursery TWO)
 )
 
+; Set savetheanimals=YES, savetheanimals-nursery=THREE
 (defrule
-	(unit-type-count GAIA-ANIMAL-HERD-LINE > 20)
-	(building-type-count BLDG-DROPANIM < 3)
 	(or
 		(game-time < 300)
 		(current-age == tech-level-1)
 	)
+	(unit-type-count GAIA-ANIMAL-HERD-LINE > 20)
+	(building-type-count BLDG-DROPANIM < 3)
 =>
 	(set-goal savetheanimals YES)
 	(set-goal savetheanimals-nursery THREE)
 )
 
+; Set savetheanimals=YES, savetheanimals-nursery=FOUR
 (defrule
-	(unit-type-count GAIA-ANIMAL-HERD-LINE > 30) ; if somehow
-	(building-type-count BLDG-DROPANIM < 4)
 	(or
 		(game-time < 300)
 		(current-age == tech-level-1)
 	)
+	(unit-type-count GAIA-ANIMAL-HERD-LINE > 30) ; if somehow
+	(building-type-count BLDG-DROPANIM < 4)
 =>
 	(set-goal savetheanimals YES)
 	(set-goal savetheanimals-nursery FOUR)
 )
 
+; Set savetheanimals=YES, savetheanimals-nursery=FIVE
 (defrule
-	(unit-type-count GAIA-ANIMAL-HERD-LINE > 40) ; whaaa
-	(building-type-count BLDG-DROPANIM < 5)
 	(or
 		(game-time < 300)
 		(current-age == tech-level-1)
 	)
+	(unit-type-count GAIA-ANIMAL-HERD-LINE > 40) ; whaaa
+	(building-type-count BLDG-DROPANIM < 5)
 =>
 	(set-goal savetheanimals YES)
 	(set-goal savetheanimals-nursery FIVE)
 )
 
+; SN sn-carbon-gatherer-percentage=100, sn-food-gatherer-percentage=0 ...
 (defrule
 	(goal savetheanimals YES)
 	(or 								; one of the following must be true
@@ -247,7 +262,7 @@
 		(current-age == tech-level-1) 	; only destroy your food eco in T1, thanks
 	)
 =>
-	
+
 	(set-strategic-number sn-carbon-gatherer-percentage 100)
 	(set-strategic-number sn-food-gatherer-percentage 0)
 	(set-strategic-number sn-mill-max-distance 10) ; should hopefully keep animal nurseries close to home
@@ -279,7 +294,7 @@
 	)
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 20)
-	(set-strategic-number sn-food-gatherer-percentage 80) ; sorry ... 
+	(set-strategic-number sn-food-gatherer-percentage 80) ; sorry ...
 	(set-goal savetheanimals NO)
 )
 
@@ -291,49 +306,53 @@
 	(goal savetheanimals YES)
 	(goal savetheanimals-nursery ONE)
 	(building-type-count BLDG-DROPANIM > 0)
-	=> 
+=>
 	(set-goal savetheanimals WAITING)
 	(set-strategic-number sn-mill-max-distance 17)
 	(enable-timer t-nerfs 40) ; timer for nerfs to get home safely
 )
 
 
+; Set savetheanimals=WAITING (+1 SN)
 (defrule
 	(goal savetheanimals YES)
 	(goal savetheanimals-nursery TWO)
 	(building-type-count BLDG-DROPANIM > 1)
-	=> 
+=>
 	(set-goal savetheanimals WAITING)
 	(set-strategic-number sn-mill-max-distance 17)
 	(enable-timer t-nerfs 60)
 )
 
+; Set savetheanimals=WAITING (+1 SN)
 (defrule
 	(goal savetheanimals YES)
 	(goal savetheanimals-nursery THREE)
 	(building-type-count BLDG-DROPANIM > 2)
-	=> 
+=>
 	(set-goal savetheanimals WAITING)
 	(set-strategic-number sn-mill-max-distance 17)
 	(enable-timer t-nerfs 60)
-	
+
 )
 
+; Set savetheanimals=WAITING (+1 SN)
 (defrule
 	(goal savetheanimals YES)
 	(goal savetheanimals-nursery FOUR)
 	(building-type-count BLDG-DROPANIM > 3)
-	=> 
+=>
 	(set-goal savetheanimals WAITING)
 	(set-strategic-number sn-mill-max-distance 17)
 	(enable-timer t-nerfs 60)
 )
 
+; Set savetheanimals=WAITING (+1 SN)
 (defrule
 	(goal savetheanimals YES)
 	(goal savetheanimals-nursery FIVE)
 	(building-type-count BLDG-DROPANIM > 4)
-	=> 
+=>
 	(set-goal savetheanimals WAITING)
 	(set-strategic-number sn-mill-max-distance 17)
 	(enable-timer t-nerfs 60)
@@ -341,6 +360,7 @@
 
 
 
+; Set savetheanimals=NO (+2 SN)
 (defrule
 	(timer-triggered t-nerfs)
 	(goal savetheanimals WAITING)
@@ -349,11 +369,12 @@
 	(set-goal savetheanimals NO)
 	(set-strategic-number sn-carbon-gatherer-percentage 25)
 	(set-strategic-number sn-food-gatherer-percentage 55) ; unleash the hounds!
-	;(set-strategic-number sn-nova-gatherer-percentage 0)
-	;(set-strategic-number sn-metal-gatherer-percentage 0) ; manual reset since the rules below may have fired
+;(set-strategic-number sn-nova-gatherer-percentage 0)
+;(set-strategic-number sn-metal-gatherer-percentage 0) ; manual reset since the rules below may have fired
 )
 
 
+; Stop timer t-nerfs
 (defrule
 	(timer-triggered t-nerfs)
 	(goal savetheanimals YES)
@@ -369,8 +390,10 @@
 ; and says EAT THE LOT
 
 
-; 
-; ACTUAL RESOURCE SWITCHING GOES HERE
+;
+; -----------------------------------------------------
+; *** Chapter 2: TL1 GATHER ***
+; -----------------------------------------------------
 ;
 ;
 ;
@@ -380,7 +403,7 @@
 
 
 
-; tech 1 
+; tech 1
 
 ; does NOT use resource switching
 ; but rather a "what basis are we and what should we be doing" typa thing
@@ -393,10 +416,10 @@
 ; so, after a minute, push harder to food/hunt instead of camping berries/carbon
 (defrule
 	(current-age == tech-level-1)
-	(building-type-count-total BLDG-MAIN > 0)
 	(game-time > 90)
 	(not (goal savetheanimals YES))
 	(not (goal savetheanimals WAITING))
+	(building-type-count-total BLDG-MAIN > 0)
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 35)
 	(set-strategic-number sn-food-gatherer-percentage 55)
@@ -409,6 +432,10 @@
 ; instead of leaning on early carbon refunds.
 (defrule
 	(current-age == tech-level-1)
+	(carbon-amount < 220)
+	(not (goal savetheanimals YES))
+	(not (goal savetheanimals WAITING))
+	(not (strategic-number sn-carbon-gatherer-percentage == 55))
 	(building-type-count-total BLDG-MAIN > 0)
 	(building-type-count-total BLDG-DROPCHOW > 0)
 	(building-type-count-total BLDG-DROPCARBON > 0)
@@ -416,10 +443,6 @@
 		(building-type-count-total BLDG-POWERCORE == 0)
 		(building-type-count-total BLDG-TRAINTROOPER == 0)
 	)
-	(carbon-amount < 220)
-	(not (goal savetheanimals YES))
-	(not (goal savetheanimals WAITING))
-	(not (strategic-number sn-carbon-gatherer-percentage == 55))
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 55)
 	(set-strategic-number sn-food-gatherer-percentage 35)
@@ -431,9 +454,12 @@
 ; economy takes over. Keep enough carbon for the spine, then bias back to food.
 (defrule
 	(current-age == tech-level-1)
-	(goal hunt-present YES)
-	(strategic-number snc-lure-amount > 0)
-	(unit-type-count GAIA-ANIMAL-LURE-LINE > 0)
+	(goal lure-phase YES)
+	(goal openingstyle STYLE-AGGRESSIVE) ; Rush and Defensive set their own TL1 split every pass below
+	(game-time > 120)
+	(not (goal savetheanimals YES))
+	(not (goal savetheanimals WAITING))
+	(not (strategic-number sn-food-gatherer-percentage == 65))
 	(building-type-count-total BLDG-MAIN > 0)
 	(building-type-count-total BLDG-DROPCARBON > 0)
 	(building-type-count-total BLDG-DROPCHOW > 0)
@@ -441,10 +467,6 @@
 		(building-type-count-total BLDG-POWERCORE > 0)
 		(carbon-amount > 220)
 	)
-	(game-time > 120)
-	(not (goal savetheanimals YES))
-	(not (goal savetheanimals WAITING))
-	(not (strategic-number sn-food-gatherer-percentage == 65))
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 25)
 	(set-strategic-number sn-food-gatherer-percentage 65)
@@ -456,11 +478,11 @@
 
 (defrule
 	(current-age == tech-level-1)
-	(building-type-count-total BLDG-MAIN > 0)
-	(building-type-count-total BLDG-TRAINBOAT > 0)
 	(game-time > 90)
 	(not (goal savetheanimals YES))
 	(not (goal savetheanimals WAITING))
+	(building-type-count-total BLDG-MAIN > 0)
+	(building-type-count-total BLDG-TRAINBOAT > 0)
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 45)
 	(set-strategic-number sn-food-gatherer-percentage 45)
@@ -476,14 +498,14 @@
 ; possibly nova proc in T1
 (defrule
 	(current-age == tech-level-1)
-	(building-type-count-total BLDG-MAIN > 0)
-	(building-type-count-total BLDG-TRAINTROOPER > 0) 
-	(building-type-count-total BLDG-POWERCORE > 0)
-	(building-type-count-total BLDG-DROPCHOW > 0)		; All relevant T1 buildings done
-	(building-type-count-total BLDG-DROPCARBON > 0)
 	(not (goal savetheanimals YES))
 	(not (goal savetheanimals WAITING))
 	(carbon-amount > 300) ; So all buildings done and some carbon to spare
+	(building-type-count-total BLDG-MAIN > 0)
+	(building-type-count-total BLDG-TRAINTROOPER > 0)
+	(building-type-count-total BLDG-POWERCORE > 0)
+	(building-type-count-total BLDG-DROPCHOW > 0)		; All relevant T1 buildings done
+	(building-type-count-total BLDG-DROPCARBON > 0)
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 25) ; need to afford farms and prefabs
 	(set-strategic-number sn-food-gatherer-percentage 65)  ; it's actually quite a lot of carb
@@ -494,27 +516,28 @@
 ; that way the AI does not build too many farms because it is eating berries for days
 (defrule
 	(current-age == tech-level-1)
-	(building-type-count-total BLDG-MAIN > 0)
-	(building-type-count-total BLDG-TRAINTROOPER > 0) 
-	(building-type-count-total BLDG-POWERCORE > 0)
-	(building-type-count-total BLDG-DROPCHOW > 0)
-	(building-type-count-total BLDG-DROPCARBON > 0)
 	(not (goal savetheanimals YES))
 	(not (goal savetheanimals WAITING))
 	(carbon-amount > 500) ; lotsa carbon
+	(building-type-count-total BLDG-MAIN > 0)
+	(building-type-count-total BLDG-TRAINTROOPER > 0)
+	(building-type-count-total BLDG-POWERCORE > 0)
+	(building-type-count-total BLDG-DROPCHOW > 0)
+	(building-type-count-total BLDG-DROPCARBON > 0)
 =>
-	(set-strategic-number sn-carbon-gatherer-percentage 5) 
-	(set-strategic-number sn-food-gatherer-percentage 75)  
+	(set-strategic-number sn-carbon-gatherer-percentage 5)
+	(set-strategic-number sn-food-gatherer-percentage 75)
 	(disable-self)
 )
 
 
+; SN sn-carbon-gatherer-percentage=45, sn-food-gatherer-percentage=40 ... - TL1
 (defrule
 	(current-age == tech-level-1)
-	(building-type-count-total BLDG-MAIN > 0)
 	(not (goal savetheanimals YES))
 	(not (goal savetheanimals WAITING))
 	(goal agingup YES) ; if we're advancing to T2, allow some more carbon gatherers again
+	(building-type-count-total BLDG-MAIN > 0)
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 45)
 	(set-strategic-number sn-food-gatherer-percentage 40)
@@ -527,70 +550,75 @@
 (defrule
 	(current-age == tech-level-1)
 	(goal openingstyle STYLE-RUSH)
-	(building-type-count-total BLDG-DROPNOVA == 0)
-	(building-type-count-total BLDG-MAIN > 0)
 	(not (goal savetheanimals YES))
 	(not (goal savetheanimals WAITING))
 	(not (strategic-number sn-nova-gatherer-percentage == 0))
+	(building-type-count-total BLDG-DROPNOVA == 0)
+	(building-type-count-total BLDG-MAIN > 0)
 =>
 	(set-strategic-number sn-nova-gatherer-percentage 0)
 )
 
+; SN sn-carbon-gatherer-percentage=35 - TL1 Rush
 (defrule
 	(current-age == tech-level-1)
 	(goal openingstyle STYLE-RUSH)
-	(building-type-count-total BLDG-MAIN > 0)
 	(not (goal savetheanimals YES))
 	(not (goal savetheanimals WAITING))
 	(not (strategic-number sn-carbon-gatherer-percentage == 35))
+	(building-type-count-total BLDG-MAIN > 0)
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 35)
 )
 
+; SN sn-food-gatherer-percentage=50 - TL1 Rush
 (defrule
 	(current-age == tech-level-1)
 	(goal openingstyle STYLE-RUSH)
-	(building-type-count-total BLDG-MAIN > 0)
 	(not (goal savetheanimals YES))
 	(not (goal savetheanimals WAITING))
 	(not (strategic-number sn-food-gatherer-percentage == 50))
+	(building-type-count-total BLDG-MAIN > 0)
 =>
 	(set-strategic-number sn-food-gatherer-percentage 50)
 )
 
+; SN sn-nova-gatherer-percentage=0 - TL1 Rush
 (defrule
 	(current-age == tech-level-1)
 	(goal openingstyle STYLE-RUSH)
-	(building-type-count-total BLDG-MAIN > 0)
-	(building-type-count-total BLDG-DROPNOVA > 0)
 	(not (goal savetheanimals YES))
 	(not (goal savetheanimals WAITING))
-	(not (unit-type-count-total UNIT-WORKER > 20))
 	(not (strategic-number sn-nova-gatherer-percentage == 0))
+	(building-type-count-total BLDG-MAIN > 0)
+	(building-type-count-total BLDG-DROPNOVA > 0)
+	(not (unit-type-count-total UNIT-WORKER > 20))
 =>
 	(set-strategic-number sn-nova-gatherer-percentage 0)
 )
 
+; SN sn-nova-gatherer-percentage=15 - TL1 Rush
 (defrule
 	(current-age == tech-level-1)
 	(goal openingstyle STYLE-RUSH)
-	(building-type-count-total BLDG-MAIN > 0)
-	(building-type-count-total BLDG-DROPNOVA > 0)
-	(unit-type-count-total UNIT-WORKER > 20)
 	(not (goal savetheanimals YES))
 	(not (goal savetheanimals WAITING))
 	(not (strategic-number sn-nova-gatherer-percentage == 15))
+	(building-type-count-total BLDG-MAIN > 0)
+	(building-type-count-total BLDG-DROPNOVA > 0)
+	(unit-type-count-total UNIT-WORKER > 20)
 =>
 	(set-strategic-number sn-nova-gatherer-percentage 15)
 )
 
+; SN sn-metal-gatherer-percentage=0 - TL1 Rush
 (defrule
 	(current-age == tech-level-1)
 	(goal openingstyle STYLE-RUSH)
-	(building-type-count-total BLDG-MAIN > 0)
 	(not (goal savetheanimals YES))
 	(not (goal savetheanimals WAITING))
 	(not (strategic-number sn-metal-gatherer-percentage == 0))
+	(building-type-count-total BLDG-MAIN > 0)
 =>
 	(set-strategic-number sn-metal-gatherer-percentage 0)
 )
@@ -600,85 +628,91 @@
 (defrule
 	(current-age == tech-level-1)
 	(goal openingstyle STYLE-DEFENSIVE)
-	(building-type-count-total BLDG-MAIN > 0)
 	(not (goal savetheanimals YES))
 	(not (goal savetheanimals WAITING))
 	(not (strategic-number sn-carbon-gatherer-percentage == 35))
+	(building-type-count-total BLDG-MAIN > 0)
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 35)
 )
 
+; SN sn-food-gatherer-percentage=50 - TL1 Defensive
 (defrule
 	(current-age == tech-level-1)
 	(goal openingstyle STYLE-DEFENSIVE)
-	(building-type-count-total BLDG-MAIN > 0)
 	(not (goal savetheanimals YES))
 	(not (goal savetheanimals WAITING))
 	(not (strategic-number sn-food-gatherer-percentage == 50))
+	(building-type-count-total BLDG-MAIN > 0)
 =>
 	(set-strategic-number sn-food-gatherer-percentage 50)
 )
 
+; SN sn-nova-gatherer-percentage=0 - TL1 Defensive
 (defrule
 	(current-age == tech-level-1)
 	(goal openingstyle STYLE-DEFENSIVE)
-	(building-type-count-total BLDG-MAIN > 0)
 	(not (goal savetheanimals YES))
 	(not (goal savetheanimals WAITING))
 	(not (strategic-number sn-nova-gatherer-percentage == 0))
+	(building-type-count-total BLDG-MAIN > 0)
 =>
 	(set-strategic-number sn-nova-gatherer-percentage 0)
 )
 
+; SN sn-metal-gatherer-percentage=0 - TL1 Defensive
 (defrule
 	(current-age == tech-level-1)
 	(goal openingstyle STYLE-DEFENSIVE)
-	(building-type-count-total BLDG-MAIN > 0)
-	(building-type-count-total BLDG-DROPMETAL == 0)
 	(not (goal savetheanimals YES))
 	(not (goal savetheanimals WAITING))
 	(not (strategic-number sn-metal-gatherer-percentage == 0))
+	(building-type-count-total BLDG-MAIN > 0)
+	(building-type-count-total BLDG-DROPMETAL == 0)
 =>
 	(set-strategic-number sn-metal-gatherer-percentage 0)
 )
 
+; SN sn-metal-gatherer-percentage=0 - TL1 Defensive
 (defrule
 	(current-age == tech-level-1)
 	(goal openingstyle STYLE-DEFENSIVE)
 	(goal agingup NO)
-	(building-type-count-total BLDG-MAIN > 0)
-	(building-type-count-total BLDG-DROPMETAL > 0)
 	(not (goal savetheanimals YES))
 	(not (goal savetheanimals WAITING))
 	(not (strategic-number sn-metal-gatherer-percentage == 0))
+	(building-type-count-total BLDG-MAIN > 0)
+	(building-type-count-total BLDG-DROPMETAL > 0)
 =>
 	(set-strategic-number sn-metal-gatherer-percentage 0)
 )
 
+; SN sn-metal-gatherer-percentage=10 - TL1 Defensive
 (defrule
 	(current-age == tech-level-1)
 	(goal openingstyle STYLE-DEFENSIVE)
 	(goal agingup YES)
-	(building-type-count-total BLDG-MAIN > 0)
-	(building-type-count-total BLDG-DROPMETAL > 0)
 	(not (goal savetheanimals YES))
 	(not (goal savetheanimals WAITING))
-	(not (unit-type-count-total UNIT-WORKER > 20))
 	(not (strategic-number sn-metal-gatherer-percentage == 10))
+	(building-type-count-total BLDG-MAIN > 0)
+	(building-type-count-total BLDG-DROPMETAL > 0)
+	(not (unit-type-count-total UNIT-WORKER > 20))
 =>
 	(set-strategic-number sn-metal-gatherer-percentage 10)
 )
 
+; SN sn-metal-gatherer-percentage=15 - TL1 Defensive
 (defrule
 	(current-age == tech-level-1)
 	(goal openingstyle STYLE-DEFENSIVE)
 	(goal agingup YES)
-	(building-type-count-total BLDG-MAIN > 0)
-	(building-type-count-total BLDG-DROPMETAL > 0)
-	(unit-type-count-total UNIT-WORKER > 20)
 	(not (goal savetheanimals YES))
 	(not (goal savetheanimals WAITING))
 	(not (strategic-number sn-metal-gatherer-percentage == 15))
+	(building-type-count-total BLDG-MAIN > 0)
+	(building-type-count-total BLDG-DROPMETAL > 0)
+	(unit-type-count-total UNIT-WORKER > 20)
 =>
 	(set-strategic-number sn-metal-gatherer-percentage 15)
 )
@@ -688,8 +722,6 @@
 	(current-age == tech-level-1)
 	(not (goal openingstyle STYLE-RUSH))
 	(not (goal openingstyle STYLE-DEFENSIVE))
-	(building-type-count-total BLDG-DROPNOVA > 0)
-	(not (unit-type-count-total UNIT-WORKER > 20))
 	(not (strategic-number sn-nova-gatherer-percentage == 0))
 	(or
 		(and
@@ -701,6 +733,8 @@
 			(nova-amount < 200)
 		)
 	)
+	(building-type-count-total BLDG-DROPNOVA > 0)
+	(not (unit-type-count-total UNIT-WORKER > 20))
 =>
 	(set-strategic-number sn-nova-gatherer-percentage 0)
 )
@@ -709,6 +743,10 @@
 ; its first Power Core or Troop Center, bias workers back to carbon briefly.
 (defrule
 	(current-age == tech-level-1)
+	(carbon-amount < 220)
+	(not (goal savetheanimals YES))
+	(not (goal savetheanimals WAITING))
+	(not (strategic-number sn-carbon-gatherer-percentage == 55))
 	(building-type-count-total BLDG-MAIN > 0)
 	(building-type-count-total BLDG-DROPCHOW > 0)
 	(building-type-count-total BLDG-DROPCARBON > 0)
@@ -716,10 +754,6 @@
 		(building-type-count-total BLDG-POWERCORE == 0)
 		(building-type-count-total BLDG-TRAINTROOPER == 0)
 	)
-	(carbon-amount < 220)
-	(not (goal savetheanimals YES))
-	(not (goal savetheanimals WAITING))
-	(not (strategic-number sn-carbon-gatherer-percentage == 55))
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 55)
 	(set-strategic-number sn-food-gatherer-percentage 35)
@@ -727,12 +761,11 @@
 	(set-strategic-number sn-metal-gatherer-percentage 0)
 )
 
+; SN sn-nova-gatherer-percentage=15 - TL1
 (defrule
 	(current-age == tech-level-1)
 	(not (goal openingstyle STYLE-RUSH))
 	(not (goal openingstyle STYLE-DEFENSIVE))
-	(building-type-count-total BLDG-DROPNOVA > 0)
-	(unit-type-count-total UNIT-WORKER > 20)
 	(not (strategic-number sn-nova-gatherer-percentage == 15))
 	(or
 		(and
@@ -744,10 +777,13 @@
 			(nova-amount < 200)
 		)
 	)
+	(building-type-count-total BLDG-DROPNOVA > 0)
+	(unit-type-count-total UNIT-WORKER > 20)
 =>
 	(set-strategic-number sn-nova-gatherer-percentage 15)
 )
 
+; SN sn-nova-gatherer-percentage=0 - TL1
 (defrule
 	(current-age == tech-level-1)
 	(not (goal openingstyle STYLE-RUSH))
@@ -765,13 +801,13 @@
 ; parking double-digit worker counts on carbon and push the surplus to food.
 (defrule
 	(current-age == tech-level-1)
-	(unit-type-count-total UNIT-WORKER > 10)
 	(food-amount < 120)
 	(carbon-amount > 300)
-	(building-type-count-total BLDG-DROPCHOW > 0)
-	(building-type-count-total BLDG-DROPCARBON > 0)
 	(not (goal savetheanimals YES))
 	(not (goal savetheanimals WAITING))
+	(unit-type-count-total UNIT-WORKER > 10)
+	(building-type-count-total BLDG-DROPCHOW > 0)
+	(building-type-count-total BLDG-DROPCARBON > 0)
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 15)
 	(set-strategic-number sn-food-gatherer-percentage 85)
@@ -779,16 +815,17 @@
 	(set-strategic-number sn-metal-gatherer-percentage 0)
 )
 
+; SN sn-carbon-gatherer-percentage=25, sn-food-gatherer-percentage=75 ... - TL1
 (defrule
 	(current-age == tech-level-1)
+	(not (goal savetheanimals YES))
+	(not (goal savetheanimals WAITING))
 	(building-type-count-total BLDG-DROPCHOW > 0)
 	(building-type-count-total BLDG-DROPCARBON > 0)
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(building-type-count-total BLDG-TRAINTROOPER > 0)
 	(unit-type-count-total UNIT-WORKER > 9)
 	(not (unit-type-count-total UNIT-WORKER > 19))
-	(not (goal savetheanimals YES))
-	(not (goal savetheanimals WAITING))
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 25)
 	(set-strategic-number sn-food-gatherer-percentage 75)
@@ -796,16 +833,17 @@
 	(set-strategic-number sn-metal-gatherer-percentage 0)
 )
 
+; SN sn-carbon-gatherer-percentage=25, sn-food-gatherer-percentage=75 ... - TL1
 (defrule
 	(current-age == tech-level-1)
+	(not (goal savetheanimals YES))
+	(not (goal savetheanimals WAITING))
 	(building-type-count-total BLDG-DROPCHOW > 0)
 	(building-type-count-total BLDG-DROPCARBON > 0)
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(building-type-count-total BLDG-TRAINTROOPER > 0)
 	(building-type-count-total BLDG-DROPNOVA == 0)
 	(unit-type-count-total UNIT-WORKER > 19)
-	(not (goal savetheanimals YES))
-	(not (goal savetheanimals WAITING))
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 25)
 	(set-strategic-number sn-food-gatherer-percentage 75)
@@ -813,16 +851,17 @@
 	(set-strategic-number sn-metal-gatherer-percentage 0)
 )
 
+; SN sn-carbon-gatherer-percentage=20, sn-food-gatherer-percentage=65 ... - TL1
 (defrule
 	(current-age == tech-level-1)
+	(not (goal savetheanimals YES))
+	(not (goal savetheanimals WAITING))
 	(building-type-count-total BLDG-DROPCHOW > 0)
 	(building-type-count-total BLDG-DROPCARBON > 0)
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(building-type-count-total BLDG-TRAINTROOPER > 0)
 	(building-type-count-total BLDG-DROPNOVA > 0)
 	(unit-type-count-total UNIT-WORKER > 19)
-	(not (goal savetheanimals YES))
-	(not (goal savetheanimals WAITING))
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 20)
 	(set-strategic-number sn-food-gatherer-percentage 65)
@@ -834,20 +873,24 @@
 ; because those rules can otherwise restore a carbon-heavy split while food is low.
 (defrule
 	(current-age == tech-level-1)
-	(unit-type-count-total UNIT-WORKER > 12)
 	(food-amount < 150)
 	(carbon-amount > 600)
-	(building-type-count-total BLDG-DROPCHOW > 0)
-	(building-type-count-total BLDG-DROPCARBON > 0)
 	(not (goal savetheanimals YES))
 	(not (goal savetheanimals WAITING))
 	(not (strategic-number sn-food-gatherer-percentage == 95))
+	(unit-type-count-total UNIT-WORKER > 12)
+	(building-type-count-total BLDG-DROPCHOW > 0)
+	(building-type-count-total BLDG-DROPCARBON > 0)
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 5)
 	(set-strategic-number sn-food-gatherer-percentage 95)
 	(set-strategic-number sn-nova-gatherer-percentage 0)
 	(set-strategic-number sn-metal-gatherer-percentage 0)
 )
+
+; -----------------------------------------------------
+; *** Chapter 3: TL2 GATHER ***
+; -----------------------------------------------------
 
 ; tech 2
 ; does not use (much) resource switching
@@ -856,8 +899,8 @@
 
 (defrule
 	(current-age == tech-level-2)
-	(unit-type-count BOAT-WORKER < 5) ; if our fishing fleet is nonexistent
 	(game-time > latestart-nerf-timeout)
+	(unit-type-count BOAT-WORKER < 5) ; if our fishing fleet is nonexistent
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 40)
 	(set-strategic-number sn-food-gatherer-percentage 35)
@@ -866,10 +909,11 @@
 	(disable-self)
 )
 
+; SN sn-carbon-gatherer-percentage=45, sn-food-gatherer-percentage=25 ... - TL2
 (defrule
 	(current-age == tech-level-2)
-	(unit-type-count BOAT-WORKER >= 5) ; if we have a functioning fishing fleet
 	(game-time > latestart-nerf-timeout)
+	(unit-type-count BOAT-WORKER >= 5) ; if we have a functioning fishing fleet
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 45)
 	(set-strategic-number sn-food-gatherer-percentage 25)
@@ -878,18 +922,19 @@
 	(disable-self)
 )
 
+; SN sn-carbon-gatherer-percentage=30, sn-food-gatherer-percentage=40 ... - TL2
 (defrule
 	(current-age == tech-level-2)
 	(game-time > latestart-nerf-timeout)
+	(carbon-amount > 250) ; So all buildings done and some carbon to spare
 	(building-type-count-total BLDG-MAIN > 0)
 	(building-type-count-total BLDG-TRAINTROOPER > 0)
-	(building-type-count-total BLDG-TRAINJEDI > 0) 
+	(building-type-count-total BLDG-TRAINJEDI > 0)
 	(building-type-count-total BLDG-TRAINMECH > 0)
 	(building-type-count-total BLDG-SPACEPORT > 0)
 	(building-type-count-total BLDG-WARCTR > 0)
-	(carbon-amount > 250) ; So all buildings done and some carbon to spare
 =>
-	(set-strategic-number sn-carbon-gatherer-percentage 30) 
+	(set-strategic-number sn-carbon-gatherer-percentage 30)
 	(set-strategic-number sn-food-gatherer-percentage 40)
 	(set-strategic-number sn-nova-gatherer-percentage 25)
 	(set-strategic-number sn-metal-gatherer-percentage 5)
@@ -907,6 +952,7 @@
 	(set-strategic-number sn-nova-gatherer-percentage 25)
 )
 
+; SN sn-nova-gatherer-percentage=15 - TL2
 (defrule
 	(current-age == tech-level-2)
 	(nova-amount > 700)
@@ -928,6 +974,7 @@
 	(set-strategic-number sn-metal-gatherer-percentage 5)
 )
 
+; SN sn-metal-gatherer-percentage=0 - TL2
 (defrule
 	(current-age == tech-level-2)
 	(metal-amount > 250) ; turn off
@@ -937,37 +984,46 @@
 )
 
 ; Rush keeps TL2 pointed at pressure techs and age pace instead of static defense.
+; Splits total 100: 40/35/20/5 normally, 35/45/15/5 while hunting. The base rules
+; skip the hunting case so food no longer flips between 35 and 45 every pass.
 (defrule
 	(current-age == tech-level-2)
 	(goal openingstyle STYLE-RUSH)
+	(not (goal hunt-present YES))
 	(game-time > latestart-nerf-timeout)
 	(not (strategic-number sn-carbon-gatherer-percentage == 40))
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 40)
 )
 
+; SN sn-food-gatherer-percentage=35 - TL2 Rush
 (defrule
 	(current-age == tech-level-2)
 	(goal openingstyle STYLE-RUSH)
+	(not (goal hunt-present YES))
 	(game-time > latestart-nerf-timeout)
 	(not (strategic-number sn-food-gatherer-percentage == 35))
 =>
 	(set-strategic-number sn-food-gatherer-percentage 35)
 )
 
+; SN sn-nova-gatherer-percentage=25 - TL2 Rush
 (defrule
 	(current-age == tech-level-2)
 	(goal openingstyle STYLE-RUSH)
+	(not (goal hunt-present YES))
 	(game-time > latestart-nerf-timeout)
-	(not (strategic-number sn-nova-gatherer-percentage == 25))
+	(not (strategic-number sn-nova-gatherer-percentage == 20))
 =>
-	(set-strategic-number sn-nova-gatherer-percentage 25)
+	(set-strategic-number sn-nova-gatherer-percentage 20)
 )
 
+; SN sn-metal-gatherer-percentage=5 - TL2 Rush
 (defrule
 	(current-age == tech-level-2)
 	(goal openingstyle STYLE-RUSH)
 	(game-time > latestart-nerf-timeout)
+	(metal-amount <= 250) ; above this the shared TL2 rule sets metal to 0
 	(not (strategic-number sn-metal-gatherer-percentage == 5))
 =>
 	(set-strategic-number sn-metal-gatherer-percentage 5)
@@ -986,6 +1042,7 @@
 	(set-strategic-number sn-carbon-gatherer-percentage 40)
 )
 
+; SN sn-food-gatherer-percentage=45 - TL2
 (defrule
 	(current-age == tech-level-2)
 	(goal hunt-present YES)
@@ -997,16 +1054,18 @@
 	(set-strategic-number sn-food-gatherer-percentage 45)
 )
 
+; SN sn-carbon-gatherer-percentage=40 - TL2 Rush
 (defrule
 	(current-age == tech-level-2)
 	(goal hunt-present YES)
 	(goal openingstyle STYLE-RUSH)
 	(game-time > latestart-nerf-timeout)
-	(not (strategic-number sn-carbon-gatherer-percentage == 40))
+	(not (strategic-number sn-carbon-gatherer-percentage == 35))
 =>
-	(set-strategic-number sn-carbon-gatherer-percentage 40)
+	(set-strategic-number sn-carbon-gatherer-percentage 35)
 )
 
+; SN sn-food-gatherer-percentage=45 - TL2 Rush
 (defrule
 	(current-age == tech-level-2)
 	(goal hunt-present YES)
@@ -1017,43 +1076,57 @@
 	(set-strategic-number sn-food-gatherer-percentage 45)
 )
 
+(defrule
+	(current-age == tech-level-2)
+	(goal hunt-present YES)
+	(goal openingstyle STYLE-RUSH)
+	(game-time > latestart-nerf-timeout)
+	(not (strategic-number sn-nova-gatherer-percentage == 15))
+=>
+	(set-strategic-number sn-nova-gatherer-percentage 15)
+)
+
 ; Defensive opens TL2 by funding the Mech Factory + Spaceport spine first.
 (defrule
 	(current-age == tech-level-2)
 	(goal openingstyle STYLE-DEFENSIVE)
 	(game-time > latestart-nerf-timeout)
-	(building-type-count-total BLDG-TURRET-LINE < 3)
 	(not (strategic-number sn-carbon-gatherer-percentage == 40))
+	(building-type-count-total BLDG-TURRET-LINE < 2)
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 40)
 )
 
+; SN sn-food-gatherer-percentage=35 - TL2 Defensive
 (defrule
 	(current-age == tech-level-2)
 	(goal openingstyle STYLE-DEFENSIVE)
 	(game-time > latestart-nerf-timeout)
-	(building-type-count-total BLDG-TURRET-LINE < 3)
 	(not (strategic-number sn-food-gatherer-percentage == 35))
+	(building-type-count-total BLDG-TURRET-LINE < 2)
 =>
 	(set-strategic-number sn-food-gatherer-percentage 35)
 )
 
+; SN sn-nova-gatherer-percentage=20 - TL2 Defensive
 (defrule
 	(current-age == tech-level-2)
 	(goal openingstyle STYLE-DEFENSIVE)
 	(game-time > latestart-nerf-timeout)
-	(building-type-count-total BLDG-TURRET-LINE < 3)
 	(not (strategic-number sn-nova-gatherer-percentage == 20))
+	(building-type-count-total BLDG-TURRET-LINE < 2)
 =>
 	(set-strategic-number sn-nova-gatherer-percentage 20)
 )
 
+; SN sn-metal-gatherer-percentage=5 - TL2 Defensive
 (defrule
 	(current-age == tech-level-2)
 	(goal openingstyle STYLE-DEFENSIVE)
 	(game-time > latestart-nerf-timeout)
-	(building-type-count-total BLDG-TURRET-LINE < 3)
+	(metal-amount <= 250) ; above this the shared TL2 rule sets metal to 0
 	(not (strategic-number sn-metal-gatherer-percentage == 5))
+	(building-type-count-total BLDG-TURRET-LINE < 2)
 =>
 	(set-strategic-number sn-metal-gatherer-percentage 5)
 )
@@ -1065,19 +1138,20 @@
 	(goal openingstyle STYLE-DEFENSIVE)
 	(goal hunt-present YES)
 	(game-time > latestart-nerf-timeout)
-	(building-type-count-total BLDG-TURRET-LINE < 3)
 	(not (strategic-number sn-carbon-gatherer-percentage == 40))
+	(building-type-count-total BLDG-TURRET-LINE < 2)
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 40)
 )
 
+; SN sn-food-gatherer-percentage=35 - TL2 Defensive
 (defrule
 	(current-age == tech-level-2)
 	(goal openingstyle STYLE-DEFENSIVE)
 	(goal hunt-present YES)
 	(game-time > latestart-nerf-timeout)
-	(building-type-count-total BLDG-TURRET-LINE < 3)
 	(not (strategic-number sn-food-gatherer-percentage == 35))
+	(building-type-count-total BLDG-TURRET-LINE < 2)
 =>
 	(set-strategic-number sn-food-gatherer-percentage 35)
 )
@@ -1087,50 +1161,54 @@
 	(current-age == tech-level-2)
 	(goal openingstyle STYLE-DEFENSIVE)
 	(game-time > latestart-nerf-timeout)
+	(not (strategic-number sn-carbon-gatherer-percentage == 35))
 	(or
-		(building-type-count-total BLDG-TURRET-LINE >= 3)
+		(building-type-count-total BLDG-TURRET-LINE >= 2)
 		(current-age-time > 240)
 	)
-	(not (strategic-number sn-carbon-gatherer-percentage == 35))
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 35)
 )
 
+; SN sn-food-gatherer-percentage=40 - TL2 Defensive
 (defrule
 	(current-age == tech-level-2)
 	(goal openingstyle STYLE-DEFENSIVE)
 	(game-time > latestart-nerf-timeout)
+	(not (strategic-number sn-food-gatherer-percentage == 40))
 	(or
-		(building-type-count-total BLDG-TURRET-LINE >= 3)
+		(building-type-count-total BLDG-TURRET-LINE >= 2)
 		(current-age-time > 240)
 	)
-	(not (strategic-number sn-food-gatherer-percentage == 40))
 =>
 	(set-strategic-number sn-food-gatherer-percentage 40)
 )
 
+; SN sn-nova-gatherer-percentage=25 - TL2 Defensive
 (defrule
 	(current-age == tech-level-2)
 	(goal openingstyle STYLE-DEFENSIVE)
 	(game-time > latestart-nerf-timeout)
+	(not (strategic-number sn-nova-gatherer-percentage == 20))
 	(or
-		(building-type-count-total BLDG-TURRET-LINE >= 3)
+		(building-type-count-total BLDG-TURRET-LINE >= 2)
 		(current-age-time > 240)
 	)
-	(not (strategic-number sn-nova-gatherer-percentage == 25))
 =>
-	(set-strategic-number sn-nova-gatherer-percentage 25)
+	(set-strategic-number sn-nova-gatherer-percentage 20)
 )
 
+; SN sn-metal-gatherer-percentage=5 - TL2 Defensive
 (defrule
 	(current-age == tech-level-2)
 	(goal openingstyle STYLE-DEFENSIVE)
 	(game-time > latestart-nerf-timeout)
+	(metal-amount <= 250) ; above this the shared TL2 rule sets metal to 0
+	(not (strategic-number sn-metal-gatherer-percentage == 5))
 	(or
-		(building-type-count-total BLDG-TURRET-LINE >= 3)
+		(building-type-count-total BLDG-TURRET-LINE >= 2)
 		(current-age-time > 240)
 	)
-	(not (strategic-number sn-metal-gatherer-percentage == 5))
 =>
 	(set-strategic-number sn-metal-gatherer-percentage 5)
 )
@@ -1139,10 +1217,10 @@
 ; personality mixes so a large carbon bank cannot strand the food economy.
 (defrule
 	(current-age == tech-level-2)
-	(unit-type-count-total UNIT-WORKER > 10)
 	(food-amount < 200)
 	(carbon-amount > 600)
 	(not (strategic-number sn-food-gatherer-percentage == 60))
+	(unit-type-count-total UNIT-WORKER > 10)
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 15)
 	(set-strategic-number sn-food-gatherer-percentage 60)
@@ -1150,12 +1228,13 @@
 	(set-strategic-number sn-metal-gatherer-percentage 5)
 )
 
+; SN sn-carbon-gatherer-percentage=10, sn-food-gatherer-percentage=75 ... - TL2
 (defrule
 	(current-age == tech-level-2)
-	(unit-type-count-total UNIT-WORKER > 10)
 	(food-amount < 75)
 	(carbon-amount > 300)
 	(not (strategic-number sn-food-gatherer-percentage == 75))
+	(unit-type-count-total UNIT-WORKER > 10)
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 10)
 	(set-strategic-number sn-food-gatherer-percentage 75)
@@ -1163,13 +1242,14 @@
 	(set-strategic-number sn-metal-gatherer-percentage 0)
 )
 
+; SN sn-carbon-gatherer-percentage=10, sn-food-gatherer-percentage=70 ... - TL2
 (defrule
 	(current-age == tech-level-2)
-	(unit-type-count-total UNIT-WORKER > 10)
 	(food-amount < 150)
 	(food-amount > 74)
 	(carbon-amount > 1000)
 	(not (strategic-number sn-food-gatherer-percentage == 70))
+	(unit-type-count-total UNIT-WORKER > 10)
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 10)
 	(set-strategic-number sn-food-gatherer-percentage 70)
@@ -1182,9 +1262,9 @@
 (defrule
 	(current-age == tech-level-2)
 	(goal agingup YES)
-	(unit-type-count-total UNIT-WORKER > 18)
 	(food-amount > 50)
 	(not (strategic-number sn-nova-gatherer-percentage == 30))
+	(unit-type-count-total UNIT-WORKER > 18)
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 30)
 	(set-strategic-number sn-food-gatherer-percentage 40)
@@ -1197,17 +1277,21 @@
 (defrule
 	(current-age == tech-level-2)
 	(goal agingup NO)
-	(unit-type-count-total UNIT-WORKER > 18)
 	(food-amount > 650)
 	(nova-amount < 250)
-	(building-type-count-total BLDG-DROPNOVA > 0)
 	(not (strategic-number sn-nova-gatherer-percentage == 35))
+	(unit-type-count-total UNIT-WORKER > 18)
+	(building-type-count-total BLDG-DROPNOVA > 0)
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 25)
 	(set-strategic-number sn-food-gatherer-percentage 35)
 	(set-strategic-number sn-nova-gatherer-percentage 35)
 	(set-strategic-number sn-metal-gatherer-percentage 5)
 )
+
+; -----------------------------------------------------
+; *** Chapter 4: TL3+ GATHER ***
+; -----------------------------------------------------
 
 ;tech 3
 
@@ -1216,15 +1300,15 @@
 ; build a fort
 ; get the tech
 ; build the billion extra buildings
-; then go onto food for units & eventual T4 
+; then go onto food for units & eventual T4
 
-    
+
 (defrule
 	(not (goal special-map WATER))
 	(current-age == tech-level-3)
-	(unit-type-count BOAT-WORKER < 5)
 	(game-time > latestart-nerf-timeout)
-	=>
+	(unit-type-count BOAT-WORKER < 5)
+=>
 	(set-strategic-number sn-carbon-gatherer-percentage 30)
 	(set-strategic-number sn-food-gatherer-percentage 35)
 	(set-strategic-number sn-nova-gatherer-percentage 15)
@@ -1232,12 +1316,13 @@
 	(disable-self)
 )
 
+; SN sn-carbon-gatherer-percentage=50, sn-food-gatherer-percentage=15 ... - TL3
 (defrule
 	(not (goal special-map WATER))
 	(current-age == tech-level-3)
-	(unit-type-count BOAT-WORKER >= 5)
 	(game-time > latestart-nerf-timeout)
-	=>
+	(unit-type-count BOAT-WORKER >= 5)
+=>
 	(set-strategic-number sn-carbon-gatherer-percentage 50)
 	(set-strategic-number sn-food-gatherer-percentage 15)
 	(set-strategic-number sn-nova-gatherer-percentage 15)
@@ -1257,12 +1342,12 @@
 	(disable-self)
 )
 
+; SN sn-carbon-gatherer-percentage=30, sn-food-gatherer-percentage=35 ... - TL3
 (defrule
 	(not (goal special-map WATER))
 	(current-age == tech-level-3)
 	(game-time > latestart-nerf-timeout)
-	(goal importantT3research DONE) ; mandates research center and a lotta res which in turn suggests a bunch of other buildings up
-	=>
+=>
 	(set-strategic-number sn-carbon-gatherer-percentage 30)
 	(set-strategic-number sn-food-gatherer-percentage 35)
 	(set-strategic-number sn-nova-gatherer-percentage 20)
@@ -1283,6 +1368,7 @@
 	(set-goal ecoswitch COOLDOWN)
 )
 
+; Set ecoswitch=COOLDOWN (+1 SN) - TL3 Rush
 (defrule
 	(not (goal special-map WATER))
 	(current-age == tech-level-3)
@@ -1295,6 +1381,7 @@
 	(set-goal ecoswitch COOLDOWN)
 )
 
+; Set ecoswitch=COOLDOWN (+1 SN) - TL3 Rush
 (defrule
 	(not (goal special-map WATER))
 	(current-age == tech-level-3)
@@ -1307,6 +1394,7 @@
 	(set-goal ecoswitch COOLDOWN)
 )
 
+; Set ecoswitch=COOLDOWN (+1 SN) - TL3 Rush
 (defrule
 	(not (goal special-map WATER))
 	(current-age == tech-level-3)
@@ -1331,6 +1419,7 @@
 	(set-goal ecoswitch COOLDOWN)
 )
 
+; Set ecoswitch=COOLDOWN (+1 SN) - TL3 Defensive
 (defrule
 	(not (goal special-map WATER))
 	(current-age == tech-level-3)
@@ -1342,6 +1431,7 @@
 	(set-goal ecoswitch COOLDOWN)
 )
 
+; Set ecoswitch=COOLDOWN (+1 SN) - TL3 Defensive
 (defrule
 	(not (goal special-map WATER))
 	(current-age == tech-level-3)
@@ -1353,6 +1443,7 @@
 	(set-goal ecoswitch COOLDOWN)
 )
 
+; Set ecoswitch=COOLDOWN (+1 SN) - TL3 Defensive
 (defrule
 	(not (goal special-map WATER))
 	(current-age == tech-level-3)
@@ -1368,6 +1459,10 @@
 ; tech 4 is a mangled mess of like three separate systems that work well enough most of the time
 
 
+; -----------------------------------------------------
+; *** Chapter 5: ECO SWITCHING ***
+; -----------------------------------------------------
+
 ; misc resource switching
 
 ; beginning of using ecoswitch
@@ -1377,7 +1472,7 @@
 ;(goal ecoswitch READYTOGO)
 ;=>
 ;(set-goal ecoswitch COOLDOWN)
-; TECH 3 
+; TECH 3
 
 ; TOO MUCH FOOD
 
@@ -1385,7 +1480,7 @@
 (defrule
 	(true)
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
@@ -1402,15 +1497,16 @@
 		)
 	)
 =>
-	(set-goal raid-rule-check YES)
+	(set-goal rule-gate YES)
 )
 
+; Set ecoswitch=COOLDOWN (+2 SN)
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(game-time > latestart-nerf-timeout)
 	(goal ecoswitch READYTOGO)
 	(or
-		(not (strategic-number sn-carbon-gatherer-percentage == 50)) 
+		(not (strategic-number sn-carbon-gatherer-percentage == 50))
 		(not (strategic-number sn-food-gatherer-percentage == 25))
 	)
 =>
@@ -1429,7 +1525,7 @@
 	(nova-amount < 200)
 	(goal nova-found YES)
 	(or
-		(not (strategic-number sn-nova-gatherer-percentage == 30)) 
+		(not (strategic-number sn-nova-gatherer-percentage == 30))
 		(not (strategic-number sn-food-gatherer-percentage == 10))
 	)
 =>
@@ -1449,7 +1545,7 @@
 	(food-amount < 400)
 	(carbon-amount > 600)
 	(or
-		(not (strategic-number sn-carbon-gatherer-percentage == 20)) 
+		(not (strategic-number sn-carbon-gatherer-percentage == 20))
 		(not (strategic-number sn-food-gatherer-percentage == 45))
 	)
 =>
@@ -1458,6 +1554,7 @@
 	(set-goal ecoswitch COOLDOWN)
 )
 
+; Set ecoswitch=COOLDOWN (+2 SN) - TL3
 (defrule
 	(not (goal special-map WATER))
 	(current-age == tech-level-3)
@@ -1466,7 +1563,7 @@
 	(food-amount < 800)
 	(carbon-amount > 1200)
 	(or
-		(not (strategic-number sn-carbon-gatherer-percentage == 15)) 
+		(not (strategic-number sn-carbon-gatherer-percentage == 15))
 		(not (strategic-number sn-food-gatherer-percentage == 50))
 	)
 =>
@@ -1475,6 +1572,7 @@
 	(set-goal ecoswitch COOLDOWN)
 )
 
+; Set ecoswitch=COOLDOWN (+2 SN) - TL3
 (defrule
 	(not (goal special-map WATER))
 	(current-age == tech-level-3)
@@ -1483,7 +1581,7 @@
 	(food-amount < 150) ; 150f for MD
 	(carbon-amount > 700) ; lotsa carbon, not much food
 	(or
-		(not (strategic-number sn-carbon-gatherer-percentage == 15)) 
+		(not (strategic-number sn-carbon-gatherer-percentage == 15))
 		(not (strategic-number sn-food-gatherer-percentage == 50))
 	)
 =>
@@ -1492,6 +1590,7 @@
 	(set-goal ecoswitch COOLDOWN)
 )
 
+; Set ecoswitch=COOLDOWN (+2 SN) - TL3
 (defrule
 	(not (goal special-map WATER))
 	(current-age == tech-level-3)
@@ -1500,7 +1599,7 @@
 	(food-amount < 50)
 	(carbon-amount > 300) ; fine carbon, NO food
 	(or
-		(not (strategic-number sn-carbon-gatherer-percentage == 15)) 
+		(not (strategic-number sn-carbon-gatherer-percentage == 15))
 		(not (strategic-number sn-food-gatherer-percentage == 50))
 	)
 =>
@@ -1513,7 +1612,7 @@
 (defrule
 	(true)
 =>
-	(set-goal raid-rule-check NO)
+	(set-goal rule-gate NO)
 )
 
 (defrule
@@ -1530,16 +1629,17 @@
 		)
 	)
 =>
-	(set-goal raid-rule-check YES)
+	(set-goal rule-gate YES)
 )
 
+; Set ecoswitch=COOLDOWN (+2 SN)
 (defrule
-	(goal raid-rule-check YES)
+	(goal rule-gate YES)
 	(game-time > latestart-nerf-timeout)
 	(goal ecoswitch READYTOGO)
 	(goal nova-found YES)
 	(or
-		(not (strategic-number sn-carbon-gatherer-percentage == 10)) 
+		(not (strategic-number sn-carbon-gatherer-percentage == 10))
 		(not (strategic-number sn-nova-gatherer-percentage == 30))
 	)
 =>
@@ -1564,7 +1664,7 @@
 
 
 
-; TECH 4 
+; TECH 4
 
 ; TOO MUCH FOOD
 
@@ -1585,6 +1685,7 @@
 	(set-goal ecoswitch COOLDOWN)
 )
 
+; Set ecoswitch=COOLDOWN (+2 SN) - TL4
 (defrule
 	(or
 		(not (strategic-number sn-carbon-gatherer-percentage == 50))
@@ -1630,7 +1731,7 @@
 	(current-age == tech-level-4)
 	(game-time > latestart-nerf-timeout)
 	(goal ecoswitch READYTOGO)
-	(food-amount < 200) 
+	(food-amount < 200)
 	(carbon-amount > 1500) ; lotsa carbon, not much food
 	(or
 		(not (strategic-number sn-carbon-gatherer-percentage == 10))
@@ -1642,11 +1743,12 @@
 	(set-goal ecoswitch COOLDOWN)
 )
 
+; Set ecoswitch=COOLDOWN (+2 SN) - TL4
 (defrule
 	(current-age == tech-level-4)
 	(game-time > latestart-nerf-timeout)
 	(goal ecoswitch READYTOGO)
-	(food-amount < 50) 
+	(food-amount < 50)
 	(carbon-amount > 300) ; fine carbon, NO food
 	(or
 		(not (strategic-number sn-carbon-gatherer-percentage == 10))
@@ -1739,13 +1841,13 @@
 (defrule
 	(current-age == tech-level-4)
 	(game-time > latestart-nerf-timeout)
-	(building-type-count-total BLDG-FARM > 0)
 	(food-amount < 12000)
 	(carbon-amount > 1000)
 	(or
 		(not (strategic-number sn-carbon-gatherer-percentage == 35))
 		(not (strategic-number sn-food-gatherer-percentage == 35))
 	)
+	(building-type-count-total BLDG-FARM > 0)
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 35)
 	(set-strategic-number sn-food-gatherer-percentage 35)
@@ -1756,10 +1858,10 @@
 (defrule
 	(current-age >= tech-level-3)
 	(game-time > 2400)
-	(unit-type-count-total UNIT-WORKER > 40)
-	(building-type-count-total BLDG-FARM > 0)
 	(food-amount < 300)
 	(not (strategic-number sn-food-gatherer-percentage == 70))
+	(unit-type-count-total UNIT-WORKER > 40)
+	(building-type-count-total BLDG-FARM > 0)
 =>
 	(set-strategic-number sn-carbon-gatherer-percentage 20)
 	(set-strategic-number sn-food-gatherer-percentage 70)
@@ -1767,7 +1869,9 @@
 	(set-strategic-number sn-metal-gatherer-percentage 5)
 )
 
-; GENERIC NON T1 START
+; -----------------------------------------------------
+; *** Chapter 6: NON-TL1 STARTS ***
+; -----------------------------------------------------
 
 (defrule
 	(game-time > latestart-nerf-timeout)
@@ -1801,6 +1905,7 @@
 	(set-strategic-number sn-metal-gatherer-percentage 5)
 )
 
+; SN sn-carbon-gatherer-percentage=35, sn-food-gatherer-percentage=35 ... - WATER TL3
 (defrule
 	(goal special-map WATER)
 	(current-age == tech-level-3)

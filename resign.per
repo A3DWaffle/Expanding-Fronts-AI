@@ -4,7 +4,7 @@
 ;   Handles resignation checks, failure reasons, and endgame resign behavior.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 0: SETUP
@@ -40,8 +40,8 @@
 	(game-time < 10)
 	(unit-type-count UNIT-WORKER == 0)
 =>
-	(set-goal resign-goal 999) 
-	(disable-self) 
+	(set-goal resign-goal 999)
+	(disable-self)
 )
 
 ; bonus rule 2: if Space Raiders, resign
@@ -49,16 +49,19 @@
 (defrule
 	(goal resign-goal 51)
 =>
+	(chat-to-all "WAFFLE: Space Raiders resign - no message for this path.")
 	(resign)
 	(disable-self)
 )
 
 ; =====================================================
-; *** Chapter 1: RESIGN *** 
+; *** Chapter 1: RESIGN ***
 ; =====================================================
 
 (defrule
 	(not (goal resign-goal 999))
+	(game-time > 120)
+	(game-time < 180)
 	(building-type-count-total BLDG-MONUMENT == 0)
 	(building-type-count-total BLDG-MAIN == 0)
 	(or
@@ -67,8 +70,6 @@
 	)
 	(unit-type-count-total UNIT-WORKER <= 4)
 	(soldier-count <= 3)
-	(game-time > 120)
-	(game-time < 180)
 =>
 	(set-goal messagestatus msg-RESIGN-SPACERAIDERS)
 	(set-goal resign-goal 51)
@@ -78,7 +79,10 @@
 ; non-space, regular, raiders
 (defrule
 	(not (goal resign-goal 999))
-	(nor 
+	(game-time > 590) ; activate before the rule below
+	(game-time < 630)
+	(shared-goal resignoverride NO)
+	(nor
 		(hold-holocrons)
 		(hold-koh-ruin)
 	)
@@ -86,56 +90,61 @@
 	(building-type-count-total BLDG-MAIN == 0)
 	(unit-type-count-total UNIT-WORKER <= 4)
 	(soldier-count <= 3)
-	(game-time > 590) ; activate before the rule below
-	(game-time < 630)
-	(shared-goal resignoverride NO)
 =>
 	(set-goal messagestatus msg-RESIGN-SPACERAIDERS)
 	(set-goal resign-goal 51)
 	(disable-self)
 )
 
+; Chat "WAFFLE: Resign countdown started (240s)."
 (defrule
 	(game-time > 600)
+	(goal ResignCountdown NO)
 	(unit-type-count-total UNIT-WORKER <= 9)
-	(nor 
+	(nor
 		(hold-holocrons)
 		(hold-koh-ruin)
 	)
 	(military-population <= 4)
 	(building-type-count-total BLDG-MONUMENT == 0)
-	(goal ResignCountdown NO)
 =>
 	(enable-timer t-resign 240)
 	(set-goal ResignCountdown YES)
 	(set-goal Resign YES)
+	(chat-to-all "WAFFLE: Resign countdown started (240s).")
 )
 
+; Chat "WAFFLE: Resign countdown cancelled - 5+ milit..."
 (defrule
-	(military-population >= 5)
 	(goal ResignCountdown YES)
+	(military-population >= 5)
 =>
 	(set-goal ResignCountdown NO)
+	(chat-to-all "WAFFLE: Resign countdown cancelled - 5+ military units.")
 )
 
+; Chat "WAFFLE: Resign called off - economy and army ..."
 (defrule
 	(game-time > 600)
+	(goal Resign YES)
 	(unit-type-count-total UNIT-WORKER >= 10)
-	(nor 
+	(nor
 		(hold-holocrons)
 		(hold-koh-ruin)
 	)
 	(military-population >= 5)
 	(building-type-count-total BLDG-MONUMENT == 0)
-	(goal Resign YES)
 =>
 	(set-goal Resign NO)
+	(chat-to-all "WAFFLE: Resign called off - economy and army recovered.")
 )
 
 ; resign start rule
 (defrule
 	(goal Resign YES)
-	(or	
+	(not (goal resign-goal 999))
+	(shared-goal resignoverride NO) ; config override
+	(or
 		(and
 			(goal ResignCountdown YES)
 			(timer-triggered t-resign)
@@ -153,19 +162,18 @@
 			)
 			(and  ;case 2: no workers and no CC
 				(unit-type-count UNIT-WORKER == 0)
-				(building-type-count BLDG-MAIN == 0) 
+				(building-type-count BLDG-MAIN == 0)
 			)
 		)
 	)
-	(not (goal resign-goal 999))
-	(shared-goal resignoverride NO) ; config override
 =>
 	(set-goal resign-goal 21) ; resign in progress
+	(chat-to-all "WAFFLE: Resign started. Sending excuse message.")
 	(disable-self)
 )
 
 ; =====================================================
-; *** Chapter 2: RESIGN GOALS *** 
+; *** Chapter 2: RESIGN GOALS ***
 ; --- 2a: EXCUSE MSG ---
 ; --- 2b: RESIGN MSG ---
 ; --- 2c: CONFIG CHECK ---
@@ -173,6 +181,25 @@
 
 ; --- 2a: EXCUSE MSG ---
 
+; DEBUG: one pass after the excuse is sent, warboat-island should have said it and cleared messagestatus to msg-NULL
+(defrule
+	(goal resign-goal 22)
+	(goal messagestatus msg-NULL)
+=>
+	(chat-to-all "WAFFLE: Resign excuse delivered.")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Resign excuse NOT delivered - message..."
+(defrule
+	(goal resign-goal 22)
+	(not (goal messagestatus msg-NULL))
+=>
+	(chat-to-all "WAFFLE: Resign excuse NOT delivered - message slot overwritten or unhandled.")
+	(disable-self)
+)
+
+; Set resignreason=1
 (defrule
 	(goal resignreason 0)
 	(goal resign-goal 21)
@@ -181,18 +208,21 @@
 	(disable-self)
 )
 
+; Set resign-goal=24
 (defrule
 	(goal resign-goal 23) ; allow two ticks before resigning continues
 =>
 	(set-goal resign-goal 24) ; move to next stage
 	(disable-self)
 )
+; Set resign-goal=23
 (defrule
 	(goal resign-goal 22)
 =>
 	(set-goal resign-goal 23)
 	(disable-self)
 )
+; Set messagestatus=msg-RESIGN-EXCUSE, resign-goal=22
 (defrule
 	(goal resign-goal 21)
 =>
@@ -203,12 +233,32 @@
 
 ; --- 2b: RESIGN MSG ---
 
+; DEBUG: same check for the final resign message
+(defrule
+	(goal resign-goal 25)
+	(goal messagestatus msg-NULL)
+=>
+	(chat-to-all "WAFFLE: Resign message delivered.")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Resign message NOT delivered - messag..."
+(defrule
+	(goal resign-goal 25)
+	(not (goal messagestatus msg-NULL))
+=>
+	(chat-to-all "WAFFLE: Resign message NOT delivered - message slot overwritten or unhandled.")
+	(disable-self)
+)
+
+; Set resign-goal=27
 (defrule
 	(goal resign-goal 25)
 =>
 	(set-goal resign-goal 27) ; move to next stage
 	(disable-self)
 )
+; Set messagestatus=msg-RESIGN-RESIGN, resign-goal=25
 (defrule
 	(goal resign-goal 24)
 =>
@@ -225,6 +275,7 @@
 	(set-goal resign-goal 19) ; continue with resigning
 )
 
+; Roll random 1-6
 (defrule
 	(goal resign-goal 27)
 	(not (player-in-game any-ally))
@@ -233,14 +284,16 @@
 	(disable-self)
 )
 
+; Set messagestatus=msg-RESIGN-CONFIGAD, resign-goal=28
 (defrule
 	(goal resign-goal 27)
-	(not (player-in-game any-ally))
 	(random-number == 1)
+	(not (player-in-game any-ally))
 =>
 	(set-goal messagestatus msg-RESIGN-CONFIGAD)
 	(set-goal resign-goal 28)
 )
+; Set resign-goal=19
 (defrule
 	(goal resign-goal 27) ; if the above hasn't happened
 =>
@@ -248,7 +301,7 @@
 )
 
 ; =====================================================
-; *** Chapter 3: BEHAVIOR *** 
+; *** Chapter 3: BEHAVIOR ***
 ; --- 3a: TRIBUTE ---
 ; --- 3b: DELETE BUILDINGS ---
 ; --- 3c: GOALS ---
@@ -274,6 +327,7 @@
 	(disable-self)
 )
 
+; Tribute to this-any-ally
 (defrule
 	(goal resign-goal 19)
 	(players-population any-ally > 10)
@@ -294,7 +348,7 @@
 ; ------------------
 
 (defrule
-    (or
+	(or
 		(goal resign-goal 19)
 		(goal resign-goal 9)
 	)
@@ -307,21 +361,21 @@
 	(delete-building BLDG-TRAINAIR)
 	(delete-building BLDG-TRAINMECH)
 	(delete-building BLDG-TRAINHEAVY)
-	
+
 	(delete-building BLDG-GOVTCTR)
 )
 
 ; delete fun convertibles only if human enemies don't have any masters
 (defrule
 	(or
-		(not (cc-players-unit-type-count any-human-enemy UNIT-MASTER-LINE > 0)) ; so if NOT any human has masters, delete them
-		(research-completed rt-jedi-strength) ; or if we have purge
-	)
-	(or
 		(goal resign-goal 19)
 		(goal resign-goal 9)
 	)
-    (not (stance-toward any-human ally) )
+	(or
+		(not (cc-players-unit-type-count any-human-enemy UNIT-MASTER-LINE > 0)) ; so if NOT any human has masters, delete them
+		(research-completed rt-jedi-strength) ; or if we have purge
+	)
+	(not (stance-toward any-human ally))
 =>
 	(delete-building BLDG-TURRET1)
 	(delete-building BLDG-TURRET2)
@@ -343,8 +397,8 @@
 		(and
 			(building-type-count BLDG-TURRET-LINE == 0)
 			(and
-			(building-type-count BLDG-MISSILE-LINE == 0)
-			(building-type-count BLDG-AABATTERY == 0) ; you get the picture
+				(building-type-count BLDG-MISSILE-LINE == 0)
+				(building-type-count BLDG-AABATTERY == 0) ; you get the picture
 			)
 		)
 	)
@@ -352,33 +406,36 @@
 	(set-goal resign-goal 9) ; this clears defensive buildings
 )
 
+; Set resign-goal=9
 (defrule
-	(stance-toward any-human ally)
 	(goal resign-goal 19)
+	(stance-toward any-human ally)
 =>
 	(set-goal resign-goal 9) ; defensive building bypass
 
 )
 
+; Chat "WAFFLE: Resign: buildings cleared."
 (defrule
-    (goal resign-goal 9)
-    (building-type-count BLDG-TRAINTROOPER == 0)
-    (building-type-count BLDG-TRAINAIR == 0)
-    (building-type-count BLDG-TRAINMECH == 0)
-    (building-type-count BLDG-TRAINHEAVY == 0)
+	(goal resign-goal 9)
+	(building-type-count BLDG-TRAINTROOPER == 0)
+	(building-type-count BLDG-TRAINAIR == 0)
+	(building-type-count BLDG-TRAINMECH == 0)
+	(building-type-count BLDG-TRAINHEAVY == 0)
 	(building-type-count BLDG-TRAINJEDI == 0)
 	(building-type-count BLDG-TRAINBOAT == 0)
-	; (building-type-count BLDG-GOVTCTR == 0) ; possible issues with annex ? 
+; (building-type-count BLDG-GOVTCTR == 0) ; possible issues with annex ?
 =>
-    (set-goal resign-goal 8)
-    (disable-self)
+	(set-goal resign-goal 8)
+	(chat-to-all "WAFFLE: Resign: buildings cleared.")
+	(disable-self)
 )
 
 ; -----------------
 ; --- 3c: GOALS ---
 ; -----------------
 
-; NOTE: MAY CLOBBER THESE 
+; NOTE: MAY CLOBBER THESE
 ; Update: Keeping them as mementos currently. :)
 
 (defrule
@@ -389,57 +446,57 @@
 	(disable-self)
 )
 
+; Set resign-goal=6
 (defrule
 	(goal resign-goal 7)
 	(random-number == 1)
 =>
-	;(chat-to-all "63: You must be very proud.")
 	(set-goal resign-goal 6)
 )
 
+; Set resign-goal=6
 (defrule
 	(goal resign-goal 7)
 	(random-number == 2)
 =>
-	;(chat-to-all "76: You will be sorry.")
 	(set-goal resign-goal 6)
 )
 
+; Set resign-goal=6
 (defrule
 	(goal resign-goal 7)
 	(random-number == 3)
 =>
-	;(chat-to-all "128: I hate you!")
 	(set-goal resign-goal 6)
 )
 
+; Set resign-goal=6
 (defrule
 	(goal resign-goal 7)
 	(random-number == 4)
 =>
-	;(chat-to-all "211: It's not fair.")
 	(set-goal resign-goal 6)
 )
 
+; Set resign-goal=6
 (defrule
 	(goal resign-goal 7)
 	(random-number >= 5)
 =>
-	;(chat-to-all "81: Ah well, it's my programming.")
 	(set-goal resign-goal 6)
 )
 
+; Resign
 (defrule
-    (goal resign-goal 6)
+	(goal resign-goal 6)
 =>
-        ;(chat-to-all-using-range 22300  22)
-        ;(chat-to-all-using-id 22322) ; resign messages moved all over the place
-    (resign)
-    (disable-self)
+	(chat-to-all "WAFFLE: Resigning now.")
+	(resign)
+	(disable-self)
 )
 
 ; =====================================================
-; *** Chapter 4: RESIGN DIALOGUE *** 
+; *** Chapter 4: RESIGN DIALOGUE ***
 ; --- 4a: HOLOCRONS ---
 ; --- 4b: WALLS FAILED ---
 ; --- 4c: STEALTH FAIL ---
@@ -459,23 +516,24 @@
 		(civ-selected REPUBLIC) ; the two +holo nova civs
 		(civ-selected NABOO)
 	)
+	(goal resignreason 0)
 	(or
 		(unit-type-count UNIT-JEDI-LINE > 0) ; have jedi units
 		(unit-type-count UNIT-MASTER-LINE > 0)
 	)
-	(goal resignreason 0)
 =>
 	(set-goal resignreason HOLOFAIL)
 	(disable-self)
 )
 
+; Set resignreason=0
 (defrule
 	(or
 		(civ-selected REPUBLIC)
 		(civ-selected NABOO)
 	)
-	(unit-type-count UNIT-JEDIHOLO-LINE > 0)
 	(goal resignreason HOLOFAIL)
+	(unit-type-count UNIT-JEDIHOLO-LINE > 0)
 =>
 	(set-goal resignreason 0) ; allow this to pick something else
 	(disable-self)
@@ -484,17 +542,18 @@
 ; ------------------------
 ; --- 4b: WALLS FAILED ---
 ; ------------------------
-; WALL FAILS TO POKE 
+; WALL FAILS TO POKE
 
-(defrule 
-	(wall-completed-percentage 2 >= 5)
+(defrule
 	(goal wall-build YES)
 	(goal resignreason 0)
+	(wall-completed-percentage 2 >= 5)
 =>
 	(set-goal resignreason WALLBUILDFAIL)
 	(disable-self)
 )
 
+; Set resignreason=0 - TL3+
 (defrule
 	(current-age >= tech-level-3)
 	(goal resignreason WALLBUILDFAIL)
@@ -503,11 +562,12 @@
 	(disable-self)
 )
 
+; Set resignreason=WALLCHOPFAIL - TL4
 (defrule
 	(current-age == tech-level-4)
-	(wall-completed-percentage 2 >= 5)
 	(goal wall-build YES)
 	(goal resignreason 0)
+	(wall-completed-percentage 2 >= 5)
 =>
 	(set-goal resignreason WALLCHOPFAIL)
 	(disable-self)
@@ -543,6 +603,7 @@
 ; ORDER IMPORTANT AS THE TOP ONE WILL FIRE FIRST
 ; TECH LEVEL FAIL
 (defrule
+	(goal resignreason 1)
 	(or
 		(or
 			(and
@@ -559,7 +620,6 @@
 			(players-current-age any-enemy >= tech-level-4)
 		)
 	)
-	(goal resignreason 1)
 =>
 	(set-goal resignreason TECHLEVELFAIL)
 )
@@ -583,7 +643,7 @@
 ; --- 4f: WATER FAIL ---
 ; ----------------------
 
-; WATER FAIL A 
+; WATER FAIL A
 (defrule
 	(goal resignreason 1)
 	(or
@@ -610,8 +670,8 @@
 ; TRADE FAIL
 (defrule
 	(goal resignreason 1)
-	(not (cc-players-building-type-count any-ally BLDG-SPACEPORT > 0)) ; Can also fire if an ally just straight-up isn't in the game
 	(current-age == tech-level-4)
+	(not (cc-players-building-type-count any-ally BLDG-SPACEPORT > 0)) ; Can also fire if an ally just straight-up isn't in the game
 =>
 	(set-goal resignreason TRADEFAIL)
 )
@@ -630,48 +690,56 @@
 	(disable-self)
 )
 
+; SN snc-cheat-tier=RESIGN-CHT-FISH
 (defrule
 	(strategic-number snc-cheat-tier < RESIGN-CHT-FISH)
 	(cc-players-unit-type-count any-enemy 6324 > 0)
 =>
 	(set-strategic-number snc-cheat-tier RESIGN-CHT-FISH)
 )
+; SN snc-cheat-tier=RESIGN-CHT-TANTIVE
 (defrule
 	(strategic-number snc-cheat-tier < RESIGN-CHT-TANTIVE)
 	(cc-players-unit-type-count any-enemy 1580 > 0)
 =>
 	(set-strategic-number snc-cheat-tier RESIGN-CHT-TANTIVE)
 )
+; SN snc-cheat-tier=RESIGN-CHT-FLYINGCAR
 (defrule
 	(strategic-number snc-cheat-tier < RESIGN-CHT-FLYINGCAR)
 	(cc-players-unit-type-count any-enemy 4894 > 0)
 =>
 	(set-strategic-number snc-cheat-tier RESIGN-CHT-FLYINGCAR)
 )
+; SN snc-cheat-tier=RESIGN-CHT-STARDEST
 (defrule
 	(strategic-number snc-cheat-tier < RESIGN-CHT-STARDEST)
 	(cc-players-unit-type-count any-enemy 1586 > 0)
 =>
 	(set-strategic-number snc-cheat-tier RESIGN-CHT-STARDEST)
 )
+; SN snc-cheat-tier=RESIGN-CHT-DECIMATOR
 (defrule
 	(strategic-number snc-cheat-tier < RESIGN-CHT-DECIMATOR)
 	(cc-players-unit-type-count any-enemy 545 > 0)
 =>
 	(set-strategic-number snc-cheat-tier RESIGN-CHT-DECIMATOR)
 )
+; SN snc-cheat-tier=RESIGN-CHT-BONGO
 (defrule
 	(strategic-number snc-cheat-tier < RESIGN-CHT-BONGO)
 	(cc-players-unit-type-count any-enemy 1314 > 0)
 =>
 	(set-strategic-number snc-cheat-tier RESIGN-CHT-BONGO)
 )
+; SN snc-cheat-tier=RESIGN-CHT-SIMON
 (defrule
 	(strategic-number snc-cheat-tier < RESIGN-CHT-SIMON)
 	(cc-players-unit-type-count any-enemy 1204 > 0)
 =>
 	(set-strategic-number snc-cheat-tier RESIGN-CHT-SIMON)
 )
+; SN snc-cheat-tier=RESIGN-CHT-DEATHSTAR
 (defrule
 	(strategic-number snc-cheat-tier < RESIGN-CHT-DEATHSTAR)
 	(cc-players-unit-type-count any-enemy 1587 > 0)

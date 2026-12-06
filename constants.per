@@ -1,17 +1,37 @@
+(defconst MOBILE-RESERVE 2) ; Private value of tl3-mobile-priority, not a new goal slot
+(defconst tl3-mobile-core-ready 86) ; Completed mobile reserve, not trooper-only readiness
+(defconst tl3-mobile-priority 87) ; NO covered, YES opening floor, MOBILE-RESERVE reinforcement
+(defconst tl2-mine-orders 88) ; At most two paid mine construction requests in TL2
+(defconst tl3-air-groups-held 89) ; Restore air groups after the TL3 core hold
 ; =====================================================
 ; FILE: constants
 ; PURPOSE:
 ;   Defines shared aliases, goals, timers, message ids, alerts, and helper constants.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 0: SETUP
-;	Chapter 1: SHARED CONSTANTS
-;	Chapter 2: GOAL IDS
-;	Chapter 3: ALERT DETECTION
-;	Chapter 4: TIMERS
+;	Chapter 1: MESSAGE IDS
+;	Chapter 2: GENERIC GOAL VALUES
+;	Chapter 3: PER-AI GOAL IDS
+;	Chapter 4: SHARED GOAL IDS
+;	Chapter 5: TIMER IDS
+;	Chapter 6: CUSTOM STRATEGIC NUMBERS
+;	Chapter 7: SHARED TIMEOUTS / MISC CONSTANTS
+;	Chapter 8: SPELLING ALIASES
+;	Chapter 9: LEGACY GOAL GRAVEYARD
+;	Chapter 10: SHARED LOGIC
+;	Chapter 11: CIV UU KIND
+;	Chapter 12: UNIQUE UNIT DETECTION
+;	Chapter 13: DETECTION MEMORY
+;	Chapter 14: JEDI INTELLIGENCE
+;	Chapter 15: BOAT DETECTION
+;	Chapter 16: PURGE BYPASS
+;	Chapter 17: BUILD QUEUE RECOVERY
+;	Chapter 18: SCENARIO DETECTION
+;	Chapter 19: SHARED TIMER LOGIC
 ;
 ; =====================================================
 ; *** Chapter 0: SETUP ***
@@ -23,32 +43,39 @@
 (defconst raid-phase 254)
 (defconst raid-launch-open 255)
 (defconst raid-build-open 202)
-(defconst raid-defensive-roll 203)
-(defconst raid-ever-attacked 204)
 (defconst raid-signal-last 205)
 (defconst raid-worker-last 206)
 (defconst raid-builder-mode 207)
-(defconst raid-diagnostic-pause 208)
-(defconst raid-turret-progress 209)
 (defconst raid-cooldown 210)
-(defconst raid-turret-query 211)
 (defconst raid-worker-query 212)
 (defconst RAID-PAUSE-REST 2)
 (defconst RAID-MINE 5081)
 (defconst RAID-MINE-UNIT 5075) ; spawned armed mine
 
-(defconst raid-rule-check 213)
+(defconst rule-gate 213)	; scratch AND-gate for split rules: (true)=>YES, each failed condition=>NO, final rule acts on YES. Keep each block contiguous. (was raid-rule-check)
 (defconst enemy-fortress-seen 214)
 (defconst fortress-siege-hold 220)
 (defconst attack-strength-hold 221) ; Initial rollout: regular LAND attacks with one enemy
 (defconst attack-strength-opponent 222) ; Goal namespace is separate from strategic numbers
 (defconst attack-strength-band 223) ; Enemy military population upper bound; 0 means bypass
+(defconst attack-overwhelm 103) ; YES while our military is about 2.5x every enemy's; set every pass in attack.per
+(defconst tl2-launch-strength 67) ; TL2 only: YES while our military is at least 1.25x the strongest enemy's; set every pass in attack.per
+(defconst carbon-proc-wanted 69) ; YES once a first Carbon Proc build rule fired this ladder window
+(defconst food-proc-wanted 70) ; YES once a first Food Proc build rule fired this ladder window
+(defconst food-ladder 71) ; step 0-4 of the first Food Proc distance ladder
+(defconst scan-pulse 68) ; YES for one pass every 2 s; gates the strength/overwhelm blocks
 (defconst attack-strength-debug-phase 224) ; 0 awaiting hold, 1 awaiting clear, 2 finished
 (defconst attack-batch-debug-phase 253) ; First spare-batch wait/ready messages only
 (defconst land-attack-policy 60) ; Regular TL3+ LAND ground policy is active
 (defconst land-core-ready 61) ; Package-sized completed core conservatively outside attacks
 (defconst land-regroup-phase 62) ; 0 idle, 1 substantial attack seen, 2 rebuilding
 (defconst land-regroup-debug 63) ; First regroup/rebuilt message pair only
+(defconst tsa-state 203) ; Town Size Attack rest: 0 idle, 1 TSA running (10-min limit), 2 resting 5 min (attack.per 5B)
+(defconst home-army-strong 204) ; YES while the army at home is ready to attack on its own (attack.per counter-attack section)
+(defconst siege-escort-hold 211) ; YES while Artillery/Cannons are over 40% of the army: hold ground launches (attack.per)
+(defconst fighter-opening 8) ; AIR TL3 opening raid (sn-soldiers.per): NO not started, YES small Fighter group pending, FIGHTER-OPENING-SENT after it leaves (goal 8 = retired secondary-build)
+	(defconst FIGHTER-OPENING-SENT 2)
+(defconst home-defence-seen 225) ; 0 quiet, 1 base attacked, 2 base quiet again (one pass, counter-attack check in attack.per)
 
 (defconst raid-mine-open 217) ; own-player live-mine count permits construction
 (defconst raid-empty-ticks 218) ; two consecutive empty-group heartbeats
@@ -66,8 +93,6 @@
 (defconst OBJ-HYBRIDMAP 8020)
 (defconst OBJ-ASTEROIDMAP 8021)
 (defconst mech-intel-pending 82) ; Delayed coarse fallback, sampled with Jedi intelligence
-(defconst mounted-ratio-open 84) ; TL2/3 completed Laser support for the next Mountie
-(defconst mounted-upgrade-ready 85) ; Completed Laser ratio and core before mounted tech
 (defconst t3-bomber-priority 83) ; Production priority only, recomputed by Airbase
 (defconst map-object-detected 64) ; Latch explicit map-object authority over resource fallback
 (defconst ground-release-state 65) ; Shared late ground release decision, recomputed each pass
@@ -92,17 +117,17 @@
 (defconst BDEF-AABAT BLDG-AABATTERY)
 
 ; ============================================================================
-; MESSAGE IDS
+; *** Chapter 1: MESSAGE IDS ***
 ; ============================================================================
 ; all of these need a unique ID, but nothing else
 ; they allow the message status to be set in one file
 ; and then the message processed in warboat-island (silly name I know but we can't rename files)
 	(defconst msg-NONE 0)
 	(defconst msg-NULL 0)
-	(defconst msg-ATTACKING 1) 
-	(defconst msg-JOININ 2)    
+	(defconst msg-ATTACKING 1)
+	(defconst msg-JOININ 2)
 	(defconst msg-UNDERATTACK 3) ; no longer used, I think
-	(defconst msg-COMMANDEDNOTTOATTACK 4) 
+	(defconst msg-COMMANDEDNOTTOATTACK 4)
 	(defconst msg-COMMANDEDTOATTACK 5)
 	(defconst msg-CENTER 6)
 	(defconst msg-CANCELCENTER 7)
@@ -111,7 +136,7 @@
 	(defconst msg-MAXPOP 10)
 	(defconst msg-MEAN 11)
 	(defconst msg-CRIPPLEDAI 12)
-	
+
 	(defconst msg-TRIBUTE-RESEARCH 13) ; not used atm
 	(defconst msg-TRIBUTE-SPACEPORT 14)
 	(defconst msg-TRIBUTE-FOOD 15)
@@ -131,30 +156,29 @@
 		(defconst msg-RESIGN-EXCUSE-BADAI 32)
 		(defconst msg-RESIGN-EXCUSE-JOKE 33)
 		(defconst msg-RESIGN-EXCUSE-TECHNICAL 34)
-		(defconst msg-RESIGN-EXCUSE-CLASSIC 35)	
+		(defconst msg-RESIGN-EXCUSE-CLASSIC 35)
 		(defconst msg-RESIGN-EXCUSE-CIVSPECIFIC 36)
-		
+
 		(defconst msg-RESIGN-RESIGN-GENERAL 40)
 		(defconst msg-RESIGN-RESIGN-CIVSPECIFIC 41)
 		(defconst msg-RESIGN-RESIGN-FORCE 42)
 		(defconst msg-RESIGN-CONFIGAD 43)
 		(defconst msg-RESIGN-SPACERAIDERS 44)
 
-
 ; ============================================================================
-; GENERIC GOAL VALUES
+; *** Chapter 2: GENERIC GOAL VALUES ***
 ; ============================================================================
 ; Several goals can be set to the same constant without issue
 ; It's like if a= 1 and b= 1, but "1" is called "yes"
 
 	(defconst NO 0)         ; Used to indicate not set, don't do this, etc
-	(defconst NONE 0) 		; 
+	(defconst NONE 0) 		;
 	(defconst NULL 0)		; used in some logic
 	(defconst NORMAL 0)     ; Also used to indicate initial value
-	
-	(defconst YES 1)        ; Used to indicate set, on, do this, the works 
-	(defconst DONE 1) 		; Mostly used for research 
-	
+
+	(defconst YES 1)        ; Used to indicate set, on, do this, the works
+	(defconst DONE 1) 		; Mostly used for research
+
 	(defconst WAITING 3) 	; Used as a state between yes and no
 	(defconst PULSEYES 21) 	; Used to get pulses. Currently used in scout logic. Read: Pulse Yes A
 	(defconst PULSEYESA 22)
@@ -176,7 +200,7 @@
 	(defconst ONE 1)	; used for num nurseries
 	(defconst TWO 2)	; also used for the one escrow cannon check
 	(defconst THREE 3)
-	(defconst FOUR 4) 
+	(defconst FOUR 4)
 	(defconst FIVE 5)
 
 	(defconst READYTOGO 1) 	; Used for timers
@@ -186,7 +210,7 @@
 	(defconst SMOL 1)	; Used for town size checks
 	(defconst NORM 2)
 	(defconst BIG 3)
-	(defconst BIGGER 4) 
+	(defconst BIGGER 4)
 
 	(defconst INCREMENT 10)		; Used in very tedious manual math operations
 	(defconst INCREMENTALT 11)			; needed to wait a tick
@@ -210,12 +234,10 @@
 	(defconst THIRTY 1)
 	(defconst NOTICE 99)	; Used for special highlight or initialization values that should be set
 
-
 		; There is a lighter way to write these, but readability wins here.
 
-
 ; ============================================================================
-; PER-AI GOAL IDS
+; *** Chapter 3: PER-AI GOAL IDS ***
 ; ============================================================================
 ; VERY IMPORTANT FOR THESE TO NOT SHARE IDs !!!
 ; The numbering scheme is completely out of wack due to retrofitting the GB code, which re-used some goals but also required new ones,
@@ -236,7 +258,7 @@
 	(defconst techthreetaunt 31) 			; Used to control a single taunt for whoever gets to T3 first. Well done you
 	(defconst center-override 32) 			; Alternate form of gather center (Taunt 185) (still used)
 	(defconst wall-build 40) 				; Original piece of GB logic largely left untouched. Could be axed if you really wanted
-	(defconst special-map 42) 				; Original GB goal! Checks map type. 
+	(defconst special-map 42) 				; Original GB goal! Checks map type.
 		(defconst LAND 0)
 		(defconst WATER 1)
 		(defconst ASTEROID 2)
@@ -250,7 +272,6 @@
 	; - enemyjedisighted feeds bounty hunter / anti-Jedi responses
 	; - enemyboatsighted feeds naval destroyer responses
 	(defconst enemyairsighted 47)  			; Combined air alert state used by AA / detect packages
-	(defconst enemyT4airsighted 59)			; Permanent memory: visible enemy air after an enemy reaches TL4
 		(defconst SOME 91)
 		(defconst MANY 92)
 		(defconst LOTS 93)
@@ -278,10 +299,9 @@
 		(defconst JEDI-ALERT-P2 2)
 		(defconst JEDI-ALERT-P3 3)
 		(defconst JEDI-ALERT-P4 4)
-	(defconst carbon-found 73)				; Resource detection. The only surviving piece of code MnHebi wrote (it was fundamentally broken and needed a complete rewrite)
 	(defconst nova-found 75)				;  but the goal names persisted
 	(defconst ore-found 76)
-	(defconst resource-search 77) 
+	(defconst resource-search 77)
 		(defconst SEARCH 0)
 	(defconst fish-present 91)
 		(defconst VENTSIGHTED 2)
@@ -292,9 +312,6 @@
 	(defconst aready 98) 					; Attack Ready: core of rewritten attack logic
 		(defconst  KINGHILL 11)					; commander of the base logic
 	(defconst savetheanimals 99) 			; Used to try and stop the AI from murdering its nerfs. Only mildly successful.
-	(defconst importantT2research 100) 		; Used to make sure it gets important T2 techs
-	(defconst importantT3research 101) 		;  T3 techs
-	(defconst importantT4research 102)		;  T4 techs
 	(defconst amisummoned 105) 				; Zel, used to summon other AIs in a group attack ; still used in defend the monument which has own attack logic
 		(defconst reasonforattack 105) ; USES SAME ID WATCH OUT FOR THIS
 			(defconst attack-is-me 10)
@@ -305,11 +322,11 @@
 		(defconst LOWLUREFOOD 99)
 	(defconst messagestatus 108) 			; Core of message system
 	(defconst sn-special-attack-influence2 110)
-	(defconst advinfcen 111) 				; Used to control the Adv Inf Cent units 
+	(defconst advinfcen 111) 				; Used to control the Adv Inf Cent units
 	(defconst townsizetracker 112) 			; Used to track what town size the AI is supposed to be using
 	(defconst lategameworker 113) 			; Used to free up population when mega res
 	(defconst attacksonhold-auto 114) 		; yet another attack variable: used for the AI to lock its own attacks (eg: when teching up)
-	(defconst attacksonhold-manual 115) 	; yet another attack variable: used for humans to lock all attacks via taunt 36 
+	(defconst attacksonhold-manual 115) 	; yet another attack variable: used for humans to lock all attacks via taunt 36
 	(defconst maxpopattack 116) 			; yet another attack variable, used for extra attacks that occur when at max pop
 		(defconst SENTOFF 10)
 		(defconst TOOLOWPOP 12)
@@ -318,8 +335,7 @@
 		(defconst UNDECIDED 999)
 		(defconst ITSME 2)
 		(defconst SOMEBODYELSE 3)
-	(defconst allowlategamecomp 118) 		; Used as a combination of many variables to allow lategame army pop counts
-	(defconst lategamecannon 119) 			; allows lategame escrow of cannons 
+	(defconst lategamecannon 119) 			; allows lategame escrow of cannons
 	(defconst lategameore 120)				; allows lategame purchasing largely unneeded ore
 	; Build queue recovery.
 	; If a building file sets tryingtobuild to one of these states, the shared rules later
@@ -344,11 +360,6 @@
 		(defconst RUSHCONTINUE 12)
 		(defconst RUSHSLEEPY 13)				; Moderate nerf
 		(defconst RUSHWAKEUP 14)
-	(defconst rushwaves 145)				; Counts TL2 Rush waves sent before pausing for TL3
-	(defconst rushwavecap 146)				; Random TL2 Rush wave limit
-	(defconst boattobuild 127)				; Shipyard logic
-		(defconst FISHBOAT 11)
-		(defconst ATTACKBOAT 12)
 	; Air package rotation.
 	; These states are not a classic queue. They exist to keep the airbase cycling through
 	; package members instead of getting stuck on the cheapest unit line.
@@ -362,7 +373,6 @@
 	; T3 building-stage gate.
 	; Modern building files use this as a milestone: once the package's first T3 military
 	; structures are up, follow-on buildings can unlock without relying on old civ lists.
-	(defconst T3firstbuildings 130)			; Tracks completion of the first T3 military building package
 		(defconst NOAIR 11)
 		(defconst NOMECH 12)
 		(defconst NOHEAVY 13)
@@ -410,6 +420,7 @@
 		(defconst HOLOCRON-DISABLED 99)
 	(defconst townsizetrackerthree 147) 	; needed to avoid an issue with town size attack & enemy buildings check
 	(defconst ResignCountdown 148)
+		(defconst OUTMATCHED 2) ; countdown started because our military is tiny and an enemy's is large
 	(defconst Resign 149)
 	(defconst allowgarbage 150) 				; Used to slow probot training; WARNING: ALSO USED FOR LOW FOOD ON LURABLE CHECK
 	(defconst resourcerefund 151) 			; Used to reimburse carbon for shipyards and power cores
@@ -438,6 +449,7 @@
 	(defconst support-artillery 165)
 	(defconst support-grenadiers 166)
 	(defconst support-acklay 168)
+	(defconst lure-phase 146)				; YES while lure animals are still worth hunting in TL1 (set every pass in map-loads)
 	(defconst hunt-food-phase 169)			; Short TL1 hunt window before allowing an early second food proc
 	(defconst uu-kind 170)					; Broad civ UU category for shared Fortress tech/production gates
 	(defconst support-mounted 171)
@@ -450,38 +462,16 @@
 	(defconst support-apc 200)
 	(defconst support-sam 201)
 	(defconst opening-attack-target 175)
-	(defconst fortress-uu-core-ready 176)	; TL4 UU production opens after the selected core package reaches p1
 	(defconst supplement-scenario-setup 177)
 	(defconst supplement-neutral-stance 178)
 	(defconst buildpause 179)				; Brief anti-raid pause that suppresses refunded building attempts
 	(defconst artillery-allowed 181)			; Civ filter for factions that should not train artillery
-	(defconst researchbundleT2 183)			; Per-combat-arm T2 research bundle gate
-	(defconst researchbundleT3 184)			; Per-combat-arm T3 research bundle gate
-	(defconst researchbundleT4 185)			; Per-combat-arm T4 research bundle gate
 	(defconst enemyuusighted 186)			; Permanent memory: visible enemy unique unit sighted
-	(defconst t4-laser-ready 187)
-	(defconst t4-heavy-armor-ready 188)
-	(defconst t4-homing-ready 189)
 	(defconst padawanattack 190)
 		(defconst PADAWANATTACK-NO 0)
 		(defconst PADAWANATTACK-READY 1)
 		(defconst PADAWANATTACK-DONE 2)
-	(defconst t4-heavy-plating-ready 191)
-	(defconst t4-targeting-ready 192)
-	(defconst t4-artillery-ready 193)
 	; ABC research infrastructure only. The actual per-tech rules live in research.per.
-	(defconst research-tier-A 194)
-	(defconst research-tier-B 195)
-	(defconst research-tier-C 196)
-	(defconst research-tier-A-TL1 225)
-	(defconst research-tier-A-TL2 226)
-	(defconst research-tier-A-TL3 227)
-	(defconst research-tier-A-TL4 228)
-	(defconst research-tier-B-TL2 229)
-	(defconst research-tier-B-TL3 230)
-	(defconst research-tier-B-TL4 231)
-	(defconst research-tier-C-TL3 232)
-	(defconst research-tier-C-TL4 233)
 	(defconst forward-ground-core 234)		; Core non-Air lineups allowed to fund forward power/shield positions
 	(defconst jediattack 235)				; Experimental late-game Jedi/Master attack-group pulse
 		(defconst JEDIATTACK-NO 0)
@@ -491,6 +481,8 @@
 		(defconst JEDIATTACK-WAITING 4)
 	(defconst defensive-rally 236)			; Defensive TL4 regroup when a large army collapses
 	(defconst bounty-priority 237)		; Recomputed in fortress: Hunters pending blocks competing unit orders
+	(defconst air-cruiser-alert 208)	; YES while an enemy Air Cruiser is remembered (same 300 s air memory); forces the AA response
+	(defconst tl4-key-techs 209)	; YES once the key TL4 techs are researched (old importantT4research list); TL4 attack release and escrow
 	(defconst air-regular-level 238)	; Detection state; never use engine SN storage
 	(defconst air-scenario-level 239)	; Detection state; never use engine SN storage
 	(defconst mech-detection-level 240)	; Detection state; never use engine SN storage
@@ -511,13 +503,12 @@
 	(defconst TARGET-ROLLED 1)
 	(defconst TARGET-WORKERS 2)
 		(defconst UU-NONE 0)
-		(defconst TROOP 1)
-		(defconst MECH 2)
-		(defconst AIR 3)
+		; (defconst TROOP 1)	; duplicate of line 197 (same value)
+		; (defconst MECH 2)	; duplicate of line 198 (same value)
+		; (defconst AIR 3)	; duplicate of line 199 (same value)
 		(defconst UU-SUPPORT 4)
 	(defconst passiveage 154)				; Personality-controlled flag for ages that should favor eco/tech over army mass
 	(defconst opening-announced 157)			; Human-visible chat for the chosen opening style
-	(defconst workerpause 158)				; Brief TL1 worker throttle when food spikes too high
 	(defconst gremlinstate 159)				; Tracks the three small TL1 mounted pokes for Rush/Defensive
 		(defconst GREMLIN-ZERO 0)
 		(defconst GREMLIN-ONE 1)
@@ -527,10 +518,8 @@
 ; Older animal/peripheral production file still expects these caps.
 ; Keep them as safe defaults unless/until we restore per-package values.
 
-
-
 ; ============================================================================
-; SHARED GOAL IDS
+; *** Chapter 4: SHARED GOAL IDS ***
 ; ============================================================================
 ; Note that these are shared between ALL AI IN THE MATCH
 ; they are not shared "just on teams"
@@ -546,9 +535,8 @@
 (defconst purgebypass 6) ; for cheat changeover techs
 	(defconst TURBO 99)
 
-
 ; ============================================================================
-; TIMER IDS
+; *** Chapter 5: TIMER IDS ***
 ; ============================================================================
 ; TIMER IDS ARE 1-20
 ; DO NOT USE NUMBERS OUTSIDE OF THIS AS THEY WILL CRASH OR JUST NOT WORK
@@ -569,15 +557,17 @@
 (defconst t-boat-counter-memory 14)	; visible boat sightings linger briefly for naval destroyer production
 (defconst t-attackgroup-alt 15)		; core of new attack system
 (defconst t-nerfs 16)				; timer for nerfs to get home safely
-(defconst t-garbage 17)				; timer to throttle garbage unit production
 (defconst t-raid-memory 18)		; independent 5-second raid heartbeat; previously unused timer18
 (defconst t-config 19)				; used to throttle chat responses in config
 (defconst t-trooper-counter-memory 20)	; Previously unused debug slot; visible Lasers/Mounties only
+(defconst t-proc-ladder 22)	; 15 s window: widen first Processor search if a build was wanted but not placed
+(defconst t-tsa 23)	; Town Size Attack: 10-min limit while running, then 5-min rest (tsa-state)
+(defconst t-scan-pulse 21)	; 2-second pulse for recomputed enemy-strength blocks
 
 ; for timer rules, see the files in which they appear
 
 ; ============================================================================
-; CUSTOM STRATEGIC NUMBERS
+; *** Chapter 6: CUSTOM STRATEGIC NUMBERS ***
 ; ============================================================================
 
 (defconst snc-pop-limit 222) ; custom SN, I hope? ; yep, you can now check population value (set in military population hard or whatchamacallit)
@@ -596,9 +586,8 @@
 (defconst snc-lure-amount 102)
 (defconst snc-enemy-boat-detection 224)
 
-
 ; ============================================================================
-; SHARED TIMEOUTS / MISC CONSTANTS
+; *** Chapter 7: SHARED TIMEOUTS / MISC CONSTANTS ***
 ; ============================================================================
 
 (defconst latestart-nerf-timeout 180)  ; is used for > T1 starts to not immediately eat them
@@ -607,7 +596,7 @@
 (defconst scn-timeout 4)
 ; Townsize defaults are framework values, not population-generator output.
 ; Canonical names use T2/T3/T4 because these are age-stage behavioural settings.
-(defconst T2-townsize-smol 18)
+(defconst T2-townsize-smol 20) ; was 18; never below TL1's final 20
 (defconst T2-townsize 24)
 (defconst T2-townsize-big 32)
 (defconst T2-townsize-bigger 40)
@@ -643,17 +632,15 @@
 (defconst TL4-sentry-distance 18)
 ; so I don't have to keep typing the same number everywhere & can change it easily
 
-
 ; ============================================================================
-; SPELLING ALIASES
+; *** Chapter 8: SPELLING ALIASES ***
 ; ============================================================================
 
 (defconst WOKIE WOOKIEES)
 (defconst WOKIES WOOKIEES)
 
-
 ; ============================================================================
-; LEGACY GOAL GRAVEYARD
+; *** Chapter 9: LEGACY GOAL GRAVEYARD ***
 ; ============================================================================
 ; relics from a simpler time, with the original dev comments preserved here!
 ; not every one is here since I did axe a whole lot of them over the period of developing C
@@ -670,7 +657,7 @@
 	;(defconst resource-needed 5)
 	;(defconst rush-control 6)
 	;(defconst resource-supp 9)
-	;(defconst combat-arm  11) 
+	;(defconst combat-arm  11)
 	; Z: These two are the relics of the original unit training system, whereby each civ was assigned a major unit type and a secondary unit type to train
 	;  While the idea was sound - allowing for different unit comps each match - the execution was incredibly lacking
 	;  Major blunders like Empire sidelining Mech, Wooks never going HW, etc, alongside nonsensical unit constants meant it never did its intended job
@@ -688,12 +675,12 @@
 		;goal 22 = used to help in diplomacy
 		;goal 24 = used to control the CP stopping giving away tribute to the player when asked to do so
 		;goal 25 = controls alliance & resource types
-		;goal 29 = controls tribute for feeder personalities 
+		;goal 29 = controls tribute for feeder personalities
 		;goal 35 = used for diplomacy on Easy & Easiest difficulty levels only. Also used to track used to calculate enemy navy size on higher levels of difficulty
 		;goal 36, 37, 38, 39 = carbon, food, nova, metal checks for script parts that require them.
 	;(defconst sea-owner 23) ; Uses: NO, YES, NOTICE
-	;(defconst train-counter1 44) 
-	;(defconst train-counter3 48) 
+	;(defconst train-counter1 44)
+	;(defconst train-counter3 48)
 	;(defconst train-counter7 52)
 	;(defconst train-counter8 53)
 	;(defconst train-counter9 54)
@@ -709,11 +696,36 @@
 	;(defconst power-forward 68) ; Z: The AI had rules to build forward buildings, but because of power cores this basically never did anything useful
 	;(defconst train-air 69)
 	;(defconst have-been-attacked 70)
-	
-	
+
+
 ; ============================================================================
-; SHARED LOGIC
+; *** Chapter 10: SHARED LOGIC ***
 ; ============================================================================
+
+; SCAN PULSE: strength and overwhelm blocks recompute every 2 s instead of every
+; pass. Their goals keep the last result in between. Loaded first so every module
+; sees the same value in a pulse pass.
+(defrule
+	(true)
+=>
+	(set-goal scan-pulse NO)
+)
+
+(defrule
+	(true)
+=>
+	(set-goal scan-pulse YES)
+	(enable-timer t-scan-pulse 2)
+	(disable-self)
+)
+
+(defrule
+	(timer-triggered t-scan-pulse)
+=>
+	(set-goal scan-pulse YES)
+	(disable-timer t-scan-pulse)
+	(enable-timer t-scan-pulse 2)
+)
 
 (defrule
 	(true)
@@ -728,14 +740,14 @@
 ; Jedi estimates sample every 105s, publish 45s later, and allow one Hunter
 ; order for 15s. The remaining 90s between windows leaves Fortress units free.
 (defrule
- (true)
+	(true)
 =>
- (set-goal jedi-intel-phase 0)
- (set-goal jedi-intel-pending 0)
+	(set-goal jedi-intel-phase 0)
+	(set-goal jedi-intel-pending 0)
 	(set-goal mech-intel-pending 0)
- (set-goal bounty-window NO)
- (enable-timer t-jedi-intel 105)
- (disable-self)
+	(set-goal bounty-window NO)
+	(enable-timer t-jedi-intel 105)
+	(disable-self)
 )
 
 ; One-shot shared state initialization.
@@ -743,7 +755,6 @@
 	(true)
 =>
 	(set-goal enemyairsighted NO)
-	(set-goal enemyT4airsighted NO)
 	(set-goal enemyjedisighted JEDI-ALERT-NONE)
 	(set-goal enemyuusighted NO)
 	(set-goal enemymechsighted MECH-ALERT-NONE)
@@ -752,6 +763,7 @@
 	(disable-self)
 )
 
+; Set openingstyle=UNDEFINED, gremlintrick=NO ... (+3 SN)
 (defrule
 	(true)
 =>
@@ -771,6 +783,7 @@
 	(disable-self)
 )
 
+; Set support-masters=NO, support-assault-mech=NO ...
 (defrule
 	(true)
 =>
@@ -790,6 +803,7 @@
 	(disable-self)
 )
 
+; Set support-airlift=NO, support-sealift=NO ...
 (defrule
 	(true)
 =>
@@ -797,38 +811,14 @@
 	(set-goal support-sealift NO)
 	(set-goal support-sea NO)
 	(set-goal forward-ground-core NO)
-	(set-goal fortress-uu-core-ready NO)
 	(set-goal supplement-scenario-setup NO)
 	(set-goal supplement-neutral-stance NO)
 	(set-goal artillery-allowed YES)
 	(disable-self)
 )
 
-(defrule
-	(true)
-=>
-	(set-goal research-tier-A NO)
-	(set-goal research-tier-B NO)
-	(set-goal research-tier-C NO)
-	(set-goal research-tier-A-TL1 NO)
-	(set-goal research-tier-A-TL2 NO)
-	(set-goal research-tier-A-TL3 NO)
-	(set-goal research-tier-A-TL4 NO)
-	(disable-self)
-)
-
-(defrule
-	(true)
-=>
-	(set-goal research-tier-B-TL2 NO)
-	(set-goal research-tier-B-TL3 NO)
-	(set-goal research-tier-B-TL4 NO)
-	(set-goal research-tier-C-TL3 NO)
-	(set-goal research-tier-C-TL4 NO)
-	(disable-self)
-)
-
 #load-if-defined REBEL
+; Set artillery-allowed=NO
 (defrule
 	(true)
 =>
@@ -838,6 +828,7 @@
 #end-if
 
 #load-if-defined REPUBLIC
+; Set artillery-allowed=NO
 (defrule
 	(true)
 =>
@@ -847,6 +838,7 @@
 #end-if
 
 #load-if-defined NABOO
+; Set artillery-allowed=NO
 (defrule
 	(true)
 =>
@@ -855,6 +847,7 @@
 )
 #end-if
 
+; Set support-artillery=NO
 (defrule
 	(goal artillery-allowed NO)
 	(goal support-artillery YES)
@@ -862,11 +855,14 @@
 	(set-goal support-artillery NO)
 )
 
-; CIV UU KIND
+; -----------------------------------------------------
+; *** Chapter 11: CIV UU KIND ***
+; -----------------------------------------------------
 ; Broad labels for shared tech/production rules. These intentionally describe
 ; how the AI should think about the UU, not every exact armor class.
 
 #load-if-defined EMPIRE
+; Set uu-kind=TROOP
 (defrule
 	(true)
 =>
@@ -876,6 +872,7 @@
 #end-if
 
 #load-if-defined REBEL
+; Set uu-kind=AIR
 (defrule
 	(true)
 =>
@@ -885,6 +882,7 @@
 #end-if
 
 #load-if-defined NABOO
+; Set uu-kind=TROOP
 (defrule
 	(true)
 =>
@@ -894,6 +892,7 @@
 #end-if
 
 #load-if-defined WOOKIEES
+; Set uu-kind=TROOP
 (defrule
 	(true)
 =>
@@ -903,6 +902,7 @@
 #end-if
 
 #load-if-defined GUNGANS
+; Set uu-kind=UU-SUPPORT
 (defrule
 	(true)
 =>
@@ -912,6 +912,7 @@
 #end-if
 
 #load-if-defined FEDERATION
+; Set uu-kind=TROOP
 (defrule
 	(true)
 =>
@@ -921,6 +922,7 @@
 #end-if
 
 #load-if-defined REPUBLIC
+; Set uu-kind=AIR
 (defrule
 	(true)
 =>
@@ -930,6 +932,7 @@
 #end-if
 
 #load-if-defined CONFEDERACY
+; Set uu-kind=TROOP
 (defrule
 	(true)
 =>
@@ -939,6 +942,7 @@
 #end-if
 
 #load-if-defined GEONOSIANS
+; Set uu-kind=AIR
 (defrule
 	(true)
 =>
@@ -948,6 +952,7 @@
 #end-if
 
 #load-if-defined ZANN
+; Set uu-kind=TROOP
 (defrule
 	(true)
 =>
@@ -957,6 +962,7 @@
 #end-if
 
 #load-if-defined RESISTANCE
+; Set uu-kind=MECH
 (defrule
 	(true)
 =>
@@ -966,6 +972,7 @@
 #end-if
 
 #load-if-defined FIRSTORDER
+; Set uu-kind=TROOP
 (defrule
 	(true)
 =>
@@ -975,6 +982,7 @@
 #end-if
 
 #load-if-defined IMPERIALREMNANT
+; Set uu-kind=TROOP
 (defrule
 	(true)
 =>
@@ -984,6 +992,7 @@
 #end-if
 
 #load-if-defined NEWREPUBLIC
+; Set uu-kind=AIR
 (defrule
 	(true)
 =>
@@ -993,6 +1002,7 @@
 #end-if
 
 #load-if-defined BLACKSUN
+; Set uu-kind=MECH
 (defrule
 	(true)
 =>
@@ -1001,7 +1011,9 @@
 )
 #end-if
 
-; UNIQUE UNIT DETECTION
+; -----------------------------------------------------
+; *** Chapter 12: UNIQUE UNIT DETECTION ***
+; -----------------------------------------------------
 
 (defrule
 	(goal enemyuusighted NO)
@@ -1019,6 +1031,7 @@
 	(set-goal enemyuusighted YES)
 )
 
+; Set enemyuusighted=YES
 (defrule
 	(goal enemyuusighted NO)
 	(or
@@ -1035,6 +1048,7 @@
 	(set-goal enemyuusighted YES)
 )
 
+; Set enemyuusighted=YES
 (defrule
 	(goal enemyuusighted NO)
 	(or
@@ -1051,6 +1065,7 @@
 	(set-goal enemyuusighted YES)
 )
 
+; Set enemyuusighted=YES
 (defrule
 	(goal enemyuusighted NO)
 	(or
@@ -1066,6 +1081,7 @@
 
 ; TROOPER MEMORY: visible Laser Troopers and Mounties only, no hidden counts.
 ; Four of either type (or two of each) raise P1; twelve (or six of each) raise P2.
+; Line counts read about 8x per real unit, so the numbers below are 8x (scaled 2026-11-25).
 ; Any continuing sighting of these types refreshes the 180-second memory.
 ; Expiry runs first so sightings on the boundary can immediately establish a new level.
 (defrule
@@ -1077,6 +1093,7 @@
 	(disable-self)
 )
 
+; Set enemytroopersighted=TROOPER-ALERT-NONE
 (defrule
 	(timer-triggered t-trooper-counter-memory)
 =>
@@ -1084,16 +1101,17 @@
 	(set-goal enemytroopersighted TROOPER-ALERT-NONE)
 )
 
+; Set enemytroopersighted=TROOPER-ALERT-P1 - TL3+
 (defrule
 	(current-age >= tech-level-3)
 	(goal enemytroopersighted TROOPER-ALERT-NONE)
 	(or
-		(players-unit-type-count any-enemy UNIT-LASER-LINE >= 4)
+		(players-unit-type-count any-enemy UNIT-LASER-LINE >= 32)
 		(or
-			(players-unit-type-count any-enemy UNIT-MOUNTED-LINE >= 4)
+			(players-unit-type-count any-enemy UNIT-MOUNTED-LINE >= 32)
 			(and
-				(players-unit-type-count any-enemy UNIT-LASER-LINE >= 2)
-				(players-unit-type-count any-enemy UNIT-MOUNTED-LINE >= 2)
+				(players-unit-type-count any-enemy UNIT-LASER-LINE >= 16)
+				(players-unit-type-count any-enemy UNIT-MOUNTED-LINE >= 16)
 			)
 		)
 	)
@@ -1101,16 +1119,17 @@
 	(set-goal enemytroopersighted TROOPER-ALERT-P1)
 )
 
+; Set enemytroopersighted=TROOPER-ALERT-P2 - TL3+
 (defrule
 	(current-age >= tech-level-3)
 	(not (goal enemytroopersighted TROOPER-ALERT-P2))
 	(or
-		(players-unit-type-count any-enemy UNIT-LASER-LINE >= 12)
+		(players-unit-type-count any-enemy UNIT-LASER-LINE >= 96)
 		(or
-			(players-unit-type-count any-enemy UNIT-MOUNTED-LINE >= 12)
+			(players-unit-type-count any-enemy UNIT-MOUNTED-LINE >= 96)
 			(and
-				(players-unit-type-count any-enemy UNIT-LASER-LINE >= 6)
-				(players-unit-type-count any-enemy UNIT-MOUNTED-LINE >= 6)
+				(players-unit-type-count any-enemy UNIT-LASER-LINE >= 48)
+				(players-unit-type-count any-enemy UNIT-MOUNTED-LINE >= 48)
 			)
 		)
 	)
@@ -1118,6 +1137,7 @@
 	(set-goal enemytroopersighted TROOPER-ALERT-P2)
 )
 
+; Start timer t-trooper-counter-memory
 (defrule
 	(not (goal enemytroopersighted TROOPER-ALERT-NONE))
 	(or
@@ -1129,7 +1149,9 @@
 	(enable-timer t-trooper-counter-memory 180)
 )
 
-; DETECTION MEMORY: SHARED AIR / MECH / JEDI PIPELINE
+; -----------------------------------------------------
+; *** Chapter 13: DETECTION MEMORY ***
+; -----------------------------------------------------
 ; Air/mechs retain visible memory; mechs also share delayed Jedi intelligence.
 ; State belongs in goals: SN 223 is sn-percent-attack-air, NOT custom storage;
 ; SN 105 is sn-save-scenario-information. Detection must not overwrite either.
@@ -1143,8 +1165,10 @@
 	(disable-timer t-air-counter-memory)
 	(set-goal air-regular-level 0)
 	(set-goal air-scenario-level 0)
+	(set-goal air-cruiser-alert NO)
 )
 
+; Set mech-detection-level=0
 (defrule
 	(timer-triggered t-mech-counter-memory)
 =>
@@ -1152,6 +1176,7 @@
 	(set-goal mech-detection-level 0)
 )
 
+; Set air-seen-this-pass=NO, mech-seen-this-pass=NO
 (defrule
 	(true)
 =>
@@ -1160,6 +1185,11 @@
 )
 
 ; VISIBLE OBSERVATIONS: air-regular-level
+; Fighter/Bomber/Attacker/Interceptor line counts read about 8x per real unit with
+; players-unit-type-count (AI Scripters, Ballbarian/ER), so GUARD/DANGER thresholds are
+; scaled x8. Before 2026-11-25 one Fighter (read as 8) jumped straight to DANGER.
+; Air Cruisers read 1:1. Unique air lines are not checked: they share one count
+; with every unique unit, so ground uniques read as air (removed 2026-12-05).
 
 (defrule
 	(goal air-regular-level 0)
@@ -1168,6 +1198,7 @@
 	(set-goal air-regular-level 1)
 )
 
+; Set air-regular-level=1
 (defrule
 	(goal air-regular-level 0)
 	(players-unit-type-count any-enemy UNIT-BOMBER-LINE > 0)
@@ -1175,6 +1206,7 @@
 	(set-goal air-regular-level 1)
 )
 
+; Set air-regular-level=1
 (defrule
 	(goal air-regular-level 0)
 	(players-unit-type-count any-enemy UNIT-ATTACKER-LINE > 0)
@@ -1182,6 +1214,7 @@
 	(set-goal air-regular-level 1)
 )
 
+; Set air-regular-level=1
 (defrule
 	(goal air-regular-level 0)
 	(players-unit-type-count any-enemy UNIT-INTERCEPTOR-LINE > 0)
@@ -1189,27 +1222,7 @@
 	(set-goal air-regular-level 1)
 )
 
-(defrule
-	(goal air-regular-level 0)
-	(players-unit-type-count any-enemy UNIT-GEOFLYR-LINE > 0)
-=>
-	(set-goal air-regular-level 1)
-)
-
-(defrule
-	(goal air-regular-level 0)
-	(players-unit-type-count any-enemy UNIT-JEDIFGT-LINE > 0)
-=>
-	(set-goal air-regular-level 1)
-)
-
-(defrule
-	(goal air-regular-level 0)
-	(players-unit-type-count any-enemy UNIT-VWING-LINE > 0)
-=>
-	(set-goal air-regular-level 1)
-)
-
+; Set air-regular-level=1
 (defrule
 	(goal air-regular-level 0)
 	(players-unit-type-count any-enemy UNIT-AIRCRUISER-LINE > 0)
@@ -1217,153 +1230,176 @@
 	(set-goal air-regular-level 1)
 )
 
+; Set air-regular-level=2
 (defrule
-	(goal air-regular-level 0)
-	(players-unit-type-count any-enemy UNIT-AIRSPEEDER-LINE > 0)
-=>
-	(set-goal air-regular-level 1)
-)
-
-(defrule
-	(or (goal air-regular-level 0) (goal air-regular-level 1))
+	(or
+		(goal air-regular-level 0)
+		(goal air-regular-level 1)
+	)
 	(players-unit-type-count any-enemy UNIT-AIRCRUISER-LINE > 0)
 =>
 	(set-goal air-regular-level 2)
 )
 
+; Set air-regular-level=2
 (defrule
-	(or (goal air-regular-level 0) (goal air-regular-level 1))
-	(players-unit-type-count any-enemy UNIT-FIGHTER-LINE > 2)
+	(or
+		(goal air-regular-level 0)
+		(goal air-regular-level 1)
+	)
+	(players-unit-type-count any-enemy UNIT-FIGHTER-LINE > 23) ; x8 line count: 3+ real units
 =>
 	(set-goal air-regular-level 2)
 )
 
+; Set air-regular-level=2
 (defrule
-	(or (goal air-regular-level 0) (goal air-regular-level 1))
-	(players-unit-type-count any-enemy UNIT-BOMBER-LINE > 2)
+	(or
+		(goal air-regular-level 0)
+		(goal air-regular-level 1)
+	)
+	(players-unit-type-count any-enemy UNIT-BOMBER-LINE > 23) ; x8 line count: 3+ real units
 =>
 	(set-goal air-regular-level 2)
 )
 
+; Set air-regular-level=2
 (defrule
-	(or (goal air-regular-level 0) (goal air-regular-level 1))
-	(players-unit-type-count any-enemy UNIT-ATTACKER-LINE > 2)
+	(or
+		(goal air-regular-level 0)
+		(goal air-regular-level 1)
+	)
+	(players-unit-type-count any-enemy UNIT-ATTACKER-LINE > 23) ; x8 line count: 3+ real units
 =>
 	(set-goal air-regular-level 2)
 )
 
+; Set air-regular-level=2
 (defrule
-	(or (goal air-regular-level 0) (goal air-regular-level 1))
-	(players-unit-type-count any-enemy UNIT-INTERCEPTOR-LINE > 2)
+	(or
+		(goal air-regular-level 0)
+		(goal air-regular-level 1)
+	)
+	(players-unit-type-count any-enemy UNIT-INTERCEPTOR-LINE > 23) ; x8 line count: 3+ real units
 =>
 	(set-goal air-regular-level 2)
 )
 
+; Set air-regular-level=3
 (defrule
-	(or (goal air-regular-level 0) (goal air-regular-level 1))
-	(players-unit-type-count any-enemy UNIT-GEOFLYR-LINE > 1)
-=>
-	(set-goal air-regular-level 2)
-)
-
-(defrule
-	(or (goal air-regular-level 0) (goal air-regular-level 1))
-	(players-unit-type-count any-enemy UNIT-JEDIFGT-LINE > 2)
-=>
-	(set-goal air-regular-level 2)
-)
-
-(defrule
-	(or (goal air-regular-level 0) (goal air-regular-level 1))
-	(players-unit-type-count any-enemy UNIT-VWING-LINE > 2)
-=>
-	(set-goal air-regular-level 2)
-)
-
-(defrule
-	(or (goal air-regular-level 0) (goal air-regular-level 1))
-	(players-unit-type-count any-enemy UNIT-AIRSPEEDER-LINE > 1)
-=>
-	(set-goal air-regular-level 2)
-)
-
-(defrule
-	(or (goal air-regular-level 0) (or (goal air-regular-level 1) (goal air-regular-level 2)))
-	(players-unit-type-count any-enemy UNIT-AIRCRUISER-LINE > 1)
+	(or
+		(goal air-regular-level 0)
+		(or
+			(goal air-regular-level 1)
+			(goal air-regular-level 2)
+		)
+	)
+	(players-unit-type-count any-enemy UNIT-AIRCRUISER-LINE > 0) ; one Air Cruiser is a DANGER-level threat (tester 2026-11-25; Cruisers count 1:1)
 =>
 	(set-goal air-regular-level 3)
 )
 
+; Set air-regular-level=3
 (defrule
-	(or (goal air-regular-level 0) (or (goal air-regular-level 1) (goal air-regular-level 2)))
-	(players-unit-type-count any-enemy UNIT-FIGHTER-LINE > 5)
+	(or
+		(goal air-regular-level 0)
+		(or
+			(goal air-regular-level 1)
+			(goal air-regular-level 2)
+		)
+	)
+	(players-unit-type-count any-enemy UNIT-FIGHTER-LINE > 47) ; x8 line count: 6+ real units
 =>
 	(set-goal air-regular-level 3)
 )
 
+; Set air-regular-level=3
 (defrule
-	(or (goal air-regular-level 0) (or (goal air-regular-level 1) (goal air-regular-level 2)))
-	(players-unit-type-count any-enemy UNIT-BOMBER-LINE > 5)
+	(or
+		(goal air-regular-level 0)
+		(or
+			(goal air-regular-level 1)
+			(goal air-regular-level 2)
+		)
+	)
+	(players-unit-type-count any-enemy UNIT-BOMBER-LINE > 47) ; x8 line count: 6+ real units
 =>
 	(set-goal air-regular-level 3)
 )
 
+; Set air-regular-level=3
 (defrule
-	(or (goal air-regular-level 0) (or (goal air-regular-level 1) (goal air-regular-level 2)))
-	(players-unit-type-count any-enemy UNIT-ATTACKER-LINE > 5)
+	(or
+		(goal air-regular-level 0)
+		(or
+			(goal air-regular-level 1)
+			(goal air-regular-level 2)
+		)
+	)
+	(players-unit-type-count any-enemy UNIT-ATTACKER-LINE > 47) ; x8 line count: 6+ real units
 =>
 	(set-goal air-regular-level 3)
 )
 
+; Set air-regular-level=3
 (defrule
-	(or (goal air-regular-level 0) (or (goal air-regular-level 1) (goal air-regular-level 2)))
-	(players-unit-type-count any-enemy UNIT-INTERCEPTOR-LINE > 5)
+	(or
+		(goal air-regular-level 0)
+		(or
+			(goal air-regular-level 1)
+			(goal air-regular-level 2)
+		)
+	)
+	(players-unit-type-count any-enemy UNIT-INTERCEPTOR-LINE > 47) ; x8 line count: 6+ real units
 =>
 	(set-goal air-regular-level 3)
 )
 
+; Set air-regular-level=3
 (defrule
-	(or (goal air-regular-level 0) (or (goal air-regular-level 1) (goal air-regular-level 2)))
-	(players-unit-type-count any-enemy UNIT-GEOFLYR-LINE > 4)
+	(or
+		(goal air-regular-level 0)
+		(or
+			(goal air-regular-level 1)
+			(goal air-regular-level 2)
+		)
+	)
+	(and
+		(players-unit-type-count any-enemy UNIT-FIGHTER-LINE >= 24)
+		(players-unit-type-count any-enemy UNIT-ATTACKER-LINE >= 24)
+	)
 =>
 	(set-goal air-regular-level 3)
 )
 
+; Set air-regular-level=3
 (defrule
-	(or (goal air-regular-level 0) (or (goal air-regular-level 1) (goal air-regular-level 2)))
-	(players-unit-type-count any-enemy UNIT-JEDIFGT-LINE > 5)
+	(or
+		(goal air-regular-level 0)
+		(or
+			(goal air-regular-level 1)
+			(goal air-regular-level 2)
+		)
+	)
+	(and
+		(players-unit-type-count any-enemy UNIT-BOMBER-LINE >= 24)
+		(players-unit-type-count any-enemy UNIT-ATTACKER-LINE >= 32)
+	)
 =>
 	(set-goal air-regular-level 3)
 )
 
+; Air Cruiser high alert (tester 2026-12-03): one Air Cruiser is a huge threat. DANGER
+; alone only adds AA for some lineups, so this goal forces AA Mobiles and AA Troopers
+; in heavy-weapons.per and troop-center.per. Air Cruisers count 1:1 (Ballbarian test).
 (defrule
-	(or (goal air-regular-level 0) (or (goal air-regular-level 1) (goal air-regular-level 2)))
-	(players-unit-type-count any-enemy UNIT-VWING-LINE > 5)
+	(not (goal air-cruiser-alert YES))
+	(players-unit-type-count any-enemy UNIT-AIRCRUISER-LINE > 0)
 =>
-	(set-goal air-regular-level 3)
+	(set-goal air-cruiser-alert YES)
 )
 
-(defrule
-	(or (goal air-regular-level 0) (or (goal air-regular-level 1) (goal air-regular-level 2)))
-	(players-unit-type-count any-enemy UNIT-AIRSPEEDER-LINE > 4)
-=>
-	(set-goal air-regular-level 3)
-)
-
-(defrule
-	(or (goal air-regular-level 0) (or (goal air-regular-level 1) (goal air-regular-level 2)))
-	(and (players-unit-type-count any-enemy UNIT-FIGHTER-LINE >= 3) (players-unit-type-count any-enemy UNIT-ATTACKER-LINE >= 3))
-=>
-	(set-goal air-regular-level 3)
-)
-
-(defrule
-	(or (goal air-regular-level 0) (or (goal air-regular-level 1) (goal air-regular-level 2)))
-	(and (players-unit-type-count any-enemy UNIT-BOMBER-LINE >= 3) (players-unit-type-count any-enemy UNIT-ATTACKER-LINE >= 4))
-=>
-	(set-goal air-regular-level 3)
-)
-
+; Set air-seen-this-pass=YES
 (defrule
 	(goal air-seen-this-pass NO)
 	(players-unit-type-count any-enemy UNIT-FIGHTER-LINE > 0)
@@ -1371,6 +1407,7 @@
 	(set-goal air-seen-this-pass YES)
 )
 
+; Set air-seen-this-pass=YES
 (defrule
 	(goal air-seen-this-pass NO)
 	(players-unit-type-count any-enemy UNIT-BOMBER-LINE > 0)
@@ -1378,6 +1415,7 @@
 	(set-goal air-seen-this-pass YES)
 )
 
+; Set air-seen-this-pass=YES
 (defrule
 	(goal air-seen-this-pass NO)
 	(players-unit-type-count any-enemy UNIT-ATTACKER-LINE > 0)
@@ -1385,6 +1423,7 @@
 	(set-goal air-seen-this-pass YES)
 )
 
+; Set air-seen-this-pass=YES
 (defrule
 	(goal air-seen-this-pass NO)
 	(players-unit-type-count any-enemy UNIT-INTERCEPTOR-LINE > 0)
@@ -1392,37 +1431,10 @@
 	(set-goal air-seen-this-pass YES)
 )
 
-(defrule
-	(goal air-seen-this-pass NO)
-	(players-unit-type-count any-enemy UNIT-GEOFLYR-LINE > 0)
-=>
-	(set-goal air-seen-this-pass YES)
-)
-
-(defrule
-	(goal air-seen-this-pass NO)
-	(players-unit-type-count any-enemy UNIT-JEDIFGT-LINE > 0)
-=>
-	(set-goal air-seen-this-pass YES)
-)
-
-(defrule
-	(goal air-seen-this-pass NO)
-	(players-unit-type-count any-enemy UNIT-VWING-LINE > 0)
-=>
-	(set-goal air-seen-this-pass YES)
-)
-
+; Set air-seen-this-pass=YES
 (defrule
 	(goal air-seen-this-pass NO)
 	(players-unit-type-count any-enemy UNIT-AIRCRUISER-LINE > 0)
-=>
-	(set-goal air-seen-this-pass YES)
-)
-
-(defrule
-	(goal air-seen-this-pass NO)
-	(players-unit-type-count any-enemy UNIT-AIRSPEEDER-LINE > 0)
 =>
 	(set-goal air-seen-this-pass YES)
 )
@@ -1436,6 +1448,7 @@
 	(set-goal air-scenario-level 1)
 )
 
+; Set air-scenario-level=1
 (defrule
 	(goal air-scenario-level 0)
 	(players-unit-type-count any-enemy SCN-AIR-BOMBER-LINE > 0)
@@ -1443,6 +1456,7 @@
 	(set-goal air-scenario-level 1)
 )
 
+; Set air-scenario-level=1
 (defrule
 	(goal air-scenario-level 0)
 	(players-unit-type-count any-enemy SCN-AIR-ATTACKER-LINE > 0)
@@ -1450,6 +1464,7 @@
 	(set-goal air-scenario-level 1)
 )
 
+; Set air-scenario-level=1
 (defrule
 	(goal air-scenario-level 0)
 	(players-unit-type-count any-enemy SCN-AIR-INTERCEPTOR-LINE > 0)
@@ -1457,6 +1472,7 @@
 	(set-goal air-scenario-level 1)
 )
 
+; Set air-scenario-level=1
 (defrule
 	(goal air-scenario-level 0)
 	(players-unit-type-count any-enemy SCN-SPACE-LINE > 0)
@@ -1464,6 +1480,7 @@
 	(set-goal air-scenario-level 1)
 )
 
+; Set air-scenario-level=1
 (defrule
 	(goal air-scenario-level 0)
 	(players-unit-type-count any-enemy SCN-AIR-FORTRESS-LINE > 0)
@@ -1471,90 +1488,157 @@
 	(set-goal air-scenario-level 1)
 )
 
+; Set air-scenario-level=2
 (defrule
-	(or (goal air-scenario-level 0) (goal air-scenario-level 1))
+	(or
+		(goal air-scenario-level 0)
+		(goal air-scenario-level 1)
+	)
 	(players-unit-type-count any-enemy SCN-AIR-FIGHTER-LINE > 2)
 =>
 	(set-goal air-scenario-level 2)
 )
 
+; Set air-scenario-level=2
 (defrule
-	(or (goal air-scenario-level 0) (goal air-scenario-level 1))
+	(or
+		(goal air-scenario-level 0)
+		(goal air-scenario-level 1)
+	)
 	(players-unit-type-count any-enemy SCN-AIR-BOMBER-LINE > 2)
 =>
 	(set-goal air-scenario-level 2)
 )
 
+; Set air-scenario-level=2
 (defrule
-	(or (goal air-scenario-level 0) (goal air-scenario-level 1))
+	(or
+		(goal air-scenario-level 0)
+		(goal air-scenario-level 1)
+	)
 	(players-unit-type-count any-enemy SCN-AIR-ATTACKER-LINE > 2)
 =>
 	(set-goal air-scenario-level 2)
 )
 
+; Set air-scenario-level=2
 (defrule
-	(or (goal air-scenario-level 0) (goal air-scenario-level 1))
+	(or
+		(goal air-scenario-level 0)
+		(goal air-scenario-level 1)
+	)
 	(players-unit-type-count any-enemy SCN-AIR-INTERCEPTOR-LINE > 2)
 =>
 	(set-goal air-scenario-level 2)
 )
 
+; Set air-scenario-level=2
 (defrule
-	(or (goal air-scenario-level 0) (goal air-scenario-level 1))
+	(or
+		(goal air-scenario-level 0)
+		(goal air-scenario-level 1)
+	)
 	(players-unit-type-count any-enemy SCN-SPACE-LINE > 0)
 =>
 	(set-goal air-scenario-level 2)
 )
 
+; Set air-scenario-level=2
 (defrule
-	(or (goal air-scenario-level 0) (goal air-scenario-level 1))
+	(or
+		(goal air-scenario-level 0)
+		(goal air-scenario-level 1)
+	)
 	(players-unit-type-count any-enemy SCN-AIR-FORTRESS-LINE > 1)
 =>
 	(set-goal air-scenario-level 2)
 )
 
+; Set air-scenario-level=3
 (defrule
-	(or (goal air-scenario-level 0) (or (goal air-scenario-level 1) (goal air-scenario-level 2)))
+	(or
+		(goal air-scenario-level 0)
+		(or
+			(goal air-scenario-level 1)
+			(goal air-scenario-level 2)
+		)
+	)
 	(players-unit-type-count any-enemy SCN-AIR-FIGHTER-LINE > 5)
 =>
 	(set-goal air-scenario-level 3)
 )
 
+; Set air-scenario-level=3
 (defrule
-	(or (goal air-scenario-level 0) (or (goal air-scenario-level 1) (goal air-scenario-level 2)))
+	(or
+		(goal air-scenario-level 0)
+		(or
+			(goal air-scenario-level 1)
+			(goal air-scenario-level 2)
+		)
+	)
 	(players-unit-type-count any-enemy SCN-AIR-BOMBER-LINE > 5)
 =>
 	(set-goal air-scenario-level 3)
 )
 
+; Set air-scenario-level=3
 (defrule
-	(or (goal air-scenario-level 0) (or (goal air-scenario-level 1) (goal air-scenario-level 2)))
+	(or
+		(goal air-scenario-level 0)
+		(or
+			(goal air-scenario-level 1)
+			(goal air-scenario-level 2)
+		)
+	)
 	(players-unit-type-count any-enemy SCN-AIR-ATTACKER-LINE > 5)
 =>
 	(set-goal air-scenario-level 3)
 )
 
+; Set air-scenario-level=3
 (defrule
-	(or (goal air-scenario-level 0) (or (goal air-scenario-level 1) (goal air-scenario-level 2)))
+	(or
+		(goal air-scenario-level 0)
+		(or
+			(goal air-scenario-level 1)
+			(goal air-scenario-level 2)
+		)
+	)
 	(players-unit-type-count any-enemy SCN-AIR-INTERCEPTOR-LINE > 5)
 =>
 	(set-goal air-scenario-level 3)
 )
 
+; Set air-scenario-level=3
 (defrule
-	(or (goal air-scenario-level 0) (or (goal air-scenario-level 1) (goal air-scenario-level 2)))
+	(or
+		(goal air-scenario-level 0)
+		(or
+			(goal air-scenario-level 1)
+			(goal air-scenario-level 2)
+		)
+	)
 	(players-unit-type-count any-enemy SCN-SPACE-LINE > 1)
 =>
 	(set-goal air-scenario-level 3)
 )
 
+; Set air-scenario-level=3
 (defrule
-	(or (goal air-scenario-level 0) (or (goal air-scenario-level 1) (goal air-scenario-level 2)))
+	(or
+		(goal air-scenario-level 0)
+		(or
+			(goal air-scenario-level 1)
+			(goal air-scenario-level 2)
+		)
+	)
 	(players-unit-type-count any-enemy SCN-AIR-FORTRESS-LINE > 4)
 =>
 	(set-goal air-scenario-level 3)
 )
 
+; Set air-seen-this-pass=YES
 (defrule
 	(goal air-seen-this-pass NO)
 	(players-unit-type-count any-enemy SCN-AIR-FIGHTER-LINE > 0)
@@ -1562,6 +1646,7 @@
 	(set-goal air-seen-this-pass YES)
 )
 
+; Set air-seen-this-pass=YES
 (defrule
 	(goal air-seen-this-pass NO)
 	(players-unit-type-count any-enemy SCN-AIR-BOMBER-LINE > 0)
@@ -1569,6 +1654,7 @@
 	(set-goal air-seen-this-pass YES)
 )
 
+; Set air-seen-this-pass=YES
 (defrule
 	(goal air-seen-this-pass NO)
 	(players-unit-type-count any-enemy SCN-AIR-ATTACKER-LINE > 0)
@@ -1576,6 +1662,7 @@
 	(set-goal air-seen-this-pass YES)
 )
 
+; Set air-seen-this-pass=YES
 (defrule
 	(goal air-seen-this-pass NO)
 	(players-unit-type-count any-enemy SCN-AIR-INTERCEPTOR-LINE > 0)
@@ -1583,6 +1670,7 @@
 	(set-goal air-seen-this-pass YES)
 )
 
+; Set air-seen-this-pass=YES
 (defrule
 	(goal air-seen-this-pass NO)
 	(players-unit-type-count any-enemy SCN-SPACE-LINE > 0)
@@ -1590,6 +1678,7 @@
 	(set-goal air-seen-this-pass YES)
 )
 
+; Set air-seen-this-pass=YES
 (defrule
 	(goal air-seen-this-pass NO)
 	(players-unit-type-count any-enemy SCN-AIR-FORTRESS-LINE > 0)
@@ -1598,6 +1687,9 @@
 )
 
 ; VISIBLE OBSERVATIONS: mech-detection-level
+; Mech 1-4 lines read about 8x per real unit (AI Scripters); thresholds scaled x8 on
+; 2026-11-25 (P2 6+, P3 11+, P4 21+ real). Unique lines (Destroyer Droid, Ski Speeder,
+; Gladiator Droid) read 1:1 and keep 5/10/20. Boat lines are assumed to read x8 too.
 
 (defrule
 	(goal mech-detection-level 0)
@@ -1606,6 +1698,7 @@
 	(set-goal mech-detection-level 1)
 )
 
+; Set mech-detection-level=1
 (defrule
 	(goal mech-detection-level 0)
 	(players-unit-type-count any-enemy UNIT-MECH2-LINE > 0)
@@ -1613,6 +1706,7 @@
 	(set-goal mech-detection-level 1)
 )
 
+; Set mech-detection-level=1
 (defrule
 	(goal mech-detection-level 0)
 	(players-unit-type-count any-enemy UNIT-MECH3-LINE > 0)
@@ -1620,6 +1714,7 @@
 	(set-goal mech-detection-level 1)
 )
 
+; Set mech-detection-level=1
 (defrule
 	(goal mech-detection-level 0)
 	(players-unit-type-count any-enemy UNIT-MECH4-LINE > 0)
@@ -1627,6 +1722,7 @@
 	(set-goal mech-detection-level 1)
 )
 
+; Set mech-detection-level=1
 (defrule
 	(goal mech-detection-level 0)
 	(players-unit-type-count any-enemy UNIT-DESTDROID-LINE > 0)
@@ -1634,6 +1730,7 @@
 	(set-goal mech-detection-level 1)
 )
 
+; Set mech-detection-level=1
 (defrule
 	(goal mech-detection-level 0)
 	(players-unit-type-count any-enemy UNIT-SKISPEEDER-LINE > 0)
@@ -1641,6 +1738,7 @@
 	(set-goal mech-detection-level 1)
 )
 
+; Set mech-detection-level=1
 (defrule
 	(goal mech-detection-level 0)
 	(players-unit-type-count any-enemy UNIT-GLADIATORDROID1-LINE > 0)
@@ -1648,195 +1746,403 @@
 	(set-goal mech-detection-level 1)
 )
 
+; Set mech-detection-level=2
 (defrule
-	(or (goal mech-detection-level 0) (goal mech-detection-level 1))
-	(players-unit-type-count any-enemy UNIT-MECH1-LINE > 5)
+	(or
+		(goal mech-detection-level 0)
+		(goal mech-detection-level 1)
+	)
+	(players-unit-type-count any-enemy UNIT-MECH1-LINE > 47)
 =>
 	(set-goal mech-detection-level 2)
 )
 
+; Set mech-detection-level=2
 (defrule
-	(or (goal mech-detection-level 0) (goal mech-detection-level 1))
-	(players-unit-type-count any-enemy UNIT-MECH2-LINE > 5)
+	(or
+		(goal mech-detection-level 0)
+		(goal mech-detection-level 1)
+	)
+	(players-unit-type-count any-enemy UNIT-MECH2-LINE > 47)
 =>
 	(set-goal mech-detection-level 2)
 )
 
+; Set mech-detection-level=2
 (defrule
-	(or (goal mech-detection-level 0) (goal mech-detection-level 1))
-	(players-unit-type-count any-enemy UNIT-MECH3-LINE > 5)
+	(or
+		(goal mech-detection-level 0)
+		(goal mech-detection-level 1)
+	)
+	(players-unit-type-count any-enemy UNIT-MECH3-LINE > 47)
 =>
 	(set-goal mech-detection-level 2)
 )
 
+; Set mech-detection-level=2
 (defrule
-	(or (goal mech-detection-level 0) (goal mech-detection-level 1))
-	(players-unit-type-count any-enemy UNIT-MECH4-LINE > 5)
+	(or
+		(goal mech-detection-level 0)
+		(goal mech-detection-level 1)
+	)
+	(players-unit-type-count any-enemy UNIT-MECH4-LINE > 47)
 =>
 	(set-goal mech-detection-level 2)
 )
 
+; Set mech-detection-level=2
 (defrule
-	(or (goal mech-detection-level 0) (goal mech-detection-level 1))
+	(or
+		(goal mech-detection-level 0)
+		(goal mech-detection-level 1)
+	)
 	(players-unit-type-count any-enemy UNIT-DESTDROID-LINE > 5)
 =>
 	(set-goal mech-detection-level 2)
 )
 
+; Set mech-detection-level=2
 (defrule
-	(or (goal mech-detection-level 0) (goal mech-detection-level 1))
+	(or
+		(goal mech-detection-level 0)
+		(goal mech-detection-level 1)
+	)
 	(players-unit-type-count any-enemy UNIT-SKISPEEDER-LINE > 5)
 =>
 	(set-goal mech-detection-level 2)
 )
 
+; Set mech-detection-level=2
 (defrule
-	(or (goal mech-detection-level 0) (goal mech-detection-level 1))
+	(or
+		(goal mech-detection-level 0)
+		(goal mech-detection-level 1)
+	)
 	(players-unit-type-count any-enemy UNIT-GLADIATORDROID1-LINE > 5)
 =>
 	(set-goal mech-detection-level 2)
 )
 
+; Set mech-detection-level=3
 (defrule
-	(or (goal mech-detection-level 0) (or (goal mech-detection-level 1) (goal mech-detection-level 2)))
-	(players-unit-type-count any-enemy UNIT-MECH1-LINE > 10)
+	(or
+		(goal mech-detection-level 0)
+		(or
+			(goal mech-detection-level 1)
+			(goal mech-detection-level 2)
+		)
+	)
+	(players-unit-type-count any-enemy UNIT-MECH1-LINE > 87)
 =>
 	(set-goal mech-detection-level 3)
 )
 
+; Set mech-detection-level=3
 (defrule
-	(or (goal mech-detection-level 0) (or (goal mech-detection-level 1) (goal mech-detection-level 2)))
-	(players-unit-type-count any-enemy UNIT-MECH2-LINE > 10)
+	(or
+		(goal mech-detection-level 0)
+		(or
+			(goal mech-detection-level 1)
+			(goal mech-detection-level 2)
+		)
+	)
+	(players-unit-type-count any-enemy UNIT-MECH2-LINE > 87)
 =>
 	(set-goal mech-detection-level 3)
 )
 
+; Set mech-detection-level=3
 (defrule
-	(or (goal mech-detection-level 0) (or (goal mech-detection-level 1) (goal mech-detection-level 2)))
-	(players-unit-type-count any-enemy UNIT-MECH3-LINE > 10)
+	(or
+		(goal mech-detection-level 0)
+		(or
+			(goal mech-detection-level 1)
+			(goal mech-detection-level 2)
+		)
+	)
+	(players-unit-type-count any-enemy UNIT-MECH3-LINE > 87)
 =>
 	(set-goal mech-detection-level 3)
 )
 
+; Set mech-detection-level=3
 (defrule
-	(or (goal mech-detection-level 0) (or (goal mech-detection-level 1) (goal mech-detection-level 2)))
-	(players-unit-type-count any-enemy UNIT-MECH4-LINE > 10)
+	(or
+		(goal mech-detection-level 0)
+		(or
+			(goal mech-detection-level 1)
+			(goal mech-detection-level 2)
+		)
+	)
+	(players-unit-type-count any-enemy UNIT-MECH4-LINE > 87)
 =>
 	(set-goal mech-detection-level 3)
 )
 
+; Set mech-detection-level=3
 (defrule
-	(or (goal mech-detection-level 0) (or (goal mech-detection-level 1) (goal mech-detection-level 2)))
+	(or
+		(goal mech-detection-level 0)
+		(or
+			(goal mech-detection-level 1)
+			(goal mech-detection-level 2)
+		)
+	)
 	(players-unit-type-count any-enemy UNIT-DESTDROID-LINE > 10)
 =>
 	(set-goal mech-detection-level 3)
 )
 
+; Set mech-detection-level=3
 (defrule
-	(or (goal mech-detection-level 0) (or (goal mech-detection-level 1) (goal mech-detection-level 2)))
+	(or
+		(goal mech-detection-level 0)
+		(or
+			(goal mech-detection-level 1)
+			(goal mech-detection-level 2)
+		)
+	)
 	(players-unit-type-count any-enemy UNIT-SKISPEEDER-LINE > 10)
 =>
 	(set-goal mech-detection-level 3)
 )
 
+; Set mech-detection-level=3
 (defrule
-	(or (goal mech-detection-level 0) (or (goal mech-detection-level 1) (goal mech-detection-level 2)))
+	(or
+		(goal mech-detection-level 0)
+		(or
+			(goal mech-detection-level 1)
+			(goal mech-detection-level 2)
+		)
+	)
 	(players-unit-type-count any-enemy UNIT-GLADIATORDROID1-LINE > 10)
 =>
 	(set-goal mech-detection-level 3)
 )
 
+; Set mech-detection-level=3
 (defrule
-	(or (goal mech-detection-level 0) (or (goal mech-detection-level 1) (goal mech-detection-level 2)))
-	(and (players-unit-type-count any-enemy UNIT-MECH1-LINE >= 6) (players-unit-type-count any-enemy UNIT-MECH2-LINE >= 6))
+	(or
+		(goal mech-detection-level 0)
+		(or
+			(goal mech-detection-level 1)
+			(goal mech-detection-level 2)
+		)
+	)
+	(and
+		(players-unit-type-count any-enemy UNIT-MECH1-LINE >= 48)
+		(players-unit-type-count any-enemy UNIT-MECH2-LINE >= 48)
+	)
 =>
 	(set-goal mech-detection-level 3)
 )
 
+; Set mech-detection-level=3
 (defrule
-	(or (goal mech-detection-level 0) (or (goal mech-detection-level 1) (goal mech-detection-level 2)))
-	(and (players-unit-type-count any-enemy UNIT-MECH1-LINE >= 6) (players-unit-type-count any-enemy UNIT-MECH3-LINE >= 6))
+	(or
+		(goal mech-detection-level 0)
+		(or
+			(goal mech-detection-level 1)
+			(goal mech-detection-level 2)
+		)
+	)
+	(and
+		(players-unit-type-count any-enemy UNIT-MECH1-LINE >= 48)
+		(players-unit-type-count any-enemy UNIT-MECH3-LINE >= 48)
+	)
 =>
 	(set-goal mech-detection-level 3)
 )
 
+; Set mech-detection-level=3
 (defrule
-	(or (goal mech-detection-level 0) (or (goal mech-detection-level 1) (goal mech-detection-level 2)))
-	(and (players-unit-type-count any-enemy UNIT-MECH2-LINE >= 6) (players-unit-type-count any-enemy UNIT-MECH3-LINE >= 6))
+	(or
+		(goal mech-detection-level 0)
+		(or
+			(goal mech-detection-level 1)
+			(goal mech-detection-level 2)
+		)
+	)
+	(and
+		(players-unit-type-count any-enemy UNIT-MECH2-LINE >= 48)
+		(players-unit-type-count any-enemy UNIT-MECH3-LINE >= 48)
+	)
 =>
 	(set-goal mech-detection-level 3)
 )
 
+; Set mech-detection-level=3
 (defrule
-	(or (goal mech-detection-level 0) (or (goal mech-detection-level 1) (goal mech-detection-level 2)))
-	(and (players-unit-type-count any-enemy UNIT-MECH4-LINE >= 6) (players-unit-type-count any-enemy UNIT-DESTDROID-LINE >= 6))
+	(or
+		(goal mech-detection-level 0)
+		(or
+			(goal mech-detection-level 1)
+			(goal mech-detection-level 2)
+		)
+	)
+	(and
+		(players-unit-type-count any-enemy UNIT-MECH4-LINE >= 48)
+		(players-unit-type-count any-enemy UNIT-DESTDROID-LINE >= 6)
+	)
 =>
 	(set-goal mech-detection-level 3)
 )
 
+; Set mech-detection-level=3
 (defrule
-	(or (goal mech-detection-level 0) (or (goal mech-detection-level 1) (goal mech-detection-level 2)))
-	(and (players-unit-type-count any-enemy UNIT-SKISPEEDER-LINE >= 6) (players-unit-type-count any-enemy UNIT-GLADIATORDROID1-LINE >= 6))
+	(or
+		(goal mech-detection-level 0)
+		(or
+			(goal mech-detection-level 1)
+			(goal mech-detection-level 2)
+		)
+	)
+	(and
+		(players-unit-type-count any-enemy UNIT-SKISPEEDER-LINE >= 6)
+		(players-unit-type-count any-enemy UNIT-GLADIATORDROID1-LINE >= 6)
+	)
 =>
 	(set-goal mech-detection-level 3)
 )
 
+; Set mech-detection-level=3
 (defrule
-	(or (goal mech-detection-level 0) (or (goal mech-detection-level 1) (goal mech-detection-level 2)))
-	(and (players-unit-type-count any-enemy UNIT-MECH2-LINE >= 6) (players-unit-type-count any-enemy UNIT-SKISPEEDER-LINE >= 6))
+	(or
+		(goal mech-detection-level 0)
+		(or
+			(goal mech-detection-level 1)
+			(goal mech-detection-level 2)
+		)
+	)
+	(and
+		(players-unit-type-count any-enemy UNIT-MECH2-LINE >= 48)
+		(players-unit-type-count any-enemy UNIT-SKISPEEDER-LINE >= 6)
+	)
 =>
 	(set-goal mech-detection-level 3)
 )
 
+; Set mech-detection-level=4
 (defrule
-	(or (goal mech-detection-level 0) (or (goal mech-detection-level 1) (or (goal mech-detection-level 2) (goal mech-detection-level 3))))
-	(players-unit-type-count any-enemy UNIT-MECH1-LINE > 20)
+	(or
+		(goal mech-detection-level 0)
+		(or
+			(goal mech-detection-level 1)
+			(or
+				(goal mech-detection-level 2)
+				(goal mech-detection-level 3)
+			)
+		)
+	)
+	(players-unit-type-count any-enemy UNIT-MECH1-LINE > 167)
 =>
 	(set-goal mech-detection-level 4)
 )
 
+; Set mech-detection-level=4
 (defrule
-	(or (goal mech-detection-level 0) (or (goal mech-detection-level 1) (or (goal mech-detection-level 2) (goal mech-detection-level 3))))
-	(players-unit-type-count any-enemy UNIT-MECH2-LINE > 20)
+	(or
+		(goal mech-detection-level 0)
+		(or
+			(goal mech-detection-level 1)
+			(or
+				(goal mech-detection-level 2)
+				(goal mech-detection-level 3)
+			)
+		)
+	)
+	(players-unit-type-count any-enemy UNIT-MECH2-LINE > 167)
 =>
 	(set-goal mech-detection-level 4)
 )
 
+; Set mech-detection-level=4
 (defrule
-	(or (goal mech-detection-level 0) (or (goal mech-detection-level 1) (or (goal mech-detection-level 2) (goal mech-detection-level 3))))
-	(players-unit-type-count any-enemy UNIT-MECH3-LINE > 20)
+	(or
+		(goal mech-detection-level 0)
+		(or
+			(goal mech-detection-level 1)
+			(or
+				(goal mech-detection-level 2)
+				(goal mech-detection-level 3)
+			)
+		)
+	)
+	(players-unit-type-count any-enemy UNIT-MECH3-LINE > 167)
 =>
 	(set-goal mech-detection-level 4)
 )
 
+; Set mech-detection-level=4
 (defrule
-	(or (goal mech-detection-level 0) (or (goal mech-detection-level 1) (or (goal mech-detection-level 2) (goal mech-detection-level 3))))
-	(players-unit-type-count any-enemy UNIT-MECH4-LINE > 20)
+	(or
+		(goal mech-detection-level 0)
+		(or
+			(goal mech-detection-level 1)
+			(or
+				(goal mech-detection-level 2)
+				(goal mech-detection-level 3)
+			)
+		)
+	)
+	(players-unit-type-count any-enemy UNIT-MECH4-LINE > 167)
 =>
 	(set-goal mech-detection-level 4)
 )
 
+; Set mech-detection-level=4
 (defrule
-	(or (goal mech-detection-level 0) (or (goal mech-detection-level 1) (or (goal mech-detection-level 2) (goal mech-detection-level 3))))
+	(or
+		(goal mech-detection-level 0)
+		(or
+			(goal mech-detection-level 1)
+			(or
+				(goal mech-detection-level 2)
+				(goal mech-detection-level 3)
+			)
+		)
+	)
 	(players-unit-type-count any-enemy UNIT-DESTDROID-LINE > 20)
 =>
 	(set-goal mech-detection-level 4)
 )
 
+; Set mech-detection-level=4
 (defrule
-	(or (goal mech-detection-level 0) (or (goal mech-detection-level 1) (or (goal mech-detection-level 2) (goal mech-detection-level 3))))
+	(or
+		(goal mech-detection-level 0)
+		(or
+			(goal mech-detection-level 1)
+			(or
+				(goal mech-detection-level 2)
+				(goal mech-detection-level 3)
+			)
+		)
+	)
 	(players-unit-type-count any-enemy UNIT-SKISPEEDER-LINE > 20)
 =>
 	(set-goal mech-detection-level 4)
 )
 
+; Set mech-detection-level=4
 (defrule
-	(or (goal mech-detection-level 0) (or (goal mech-detection-level 1) (or (goal mech-detection-level 2) (goal mech-detection-level 3))))
+	(or
+		(goal mech-detection-level 0)
+		(or
+			(goal mech-detection-level 1)
+			(or
+				(goal mech-detection-level 2)
+				(goal mech-detection-level 3)
+			)
+		)
+	)
 	(players-unit-type-count any-enemy UNIT-GLADIATORDROID1-LINE > 20)
 =>
 	(set-goal mech-detection-level 4)
 )
 
+; Set mech-seen-this-pass=YES
 (defrule
 	(goal mech-seen-this-pass NO)
 	(players-unit-type-count any-enemy UNIT-MECH1-LINE > 0)
@@ -1844,6 +2150,7 @@
 	(set-goal mech-seen-this-pass YES)
 )
 
+; Set mech-seen-this-pass=YES
 (defrule
 	(goal mech-seen-this-pass NO)
 	(players-unit-type-count any-enemy UNIT-MECH2-LINE > 0)
@@ -1851,6 +2158,7 @@
 	(set-goal mech-seen-this-pass YES)
 )
 
+; Set mech-seen-this-pass=YES
 (defrule
 	(goal mech-seen-this-pass NO)
 	(players-unit-type-count any-enemy UNIT-MECH3-LINE > 0)
@@ -1858,6 +2166,7 @@
 	(set-goal mech-seen-this-pass YES)
 )
 
+; Set mech-seen-this-pass=YES
 (defrule
 	(goal mech-seen-this-pass NO)
 	(players-unit-type-count any-enemy UNIT-MECH4-LINE > 0)
@@ -1865,6 +2174,7 @@
 	(set-goal mech-seen-this-pass YES)
 )
 
+; Set mech-seen-this-pass=YES
 (defrule
 	(goal mech-seen-this-pass NO)
 	(players-unit-type-count any-enemy UNIT-DESTDROID-LINE > 0)
@@ -1872,6 +2182,7 @@
 	(set-goal mech-seen-this-pass YES)
 )
 
+; Set mech-seen-this-pass=YES
 (defrule
 	(goal mech-seen-this-pass NO)
 	(players-unit-type-count any-enemy UNIT-SKISPEEDER-LINE > 0)
@@ -1879,6 +2190,7 @@
 	(set-goal mech-seen-this-pass YES)
 )
 
+; Set mech-seen-this-pass=YES
 (defrule
 	(goal mech-seen-this-pass NO)
 	(players-unit-type-count any-enemy UNIT-GLADIATORDROID1-LINE > 0)
@@ -1886,7 +2198,9 @@
 	(set-goal mech-seen-this-pass YES)
 )
 
-; JEDI INTELLIGENCE: COARSE SNAPSHOTS WITH A DELAYED RESPONSE
+; -----------------------------------------------------
+; *** Chapter 14: JEDI INTELLIGENCE ***
+; -----------------------------------------------------
 ; The visible Jedi queries return negative values in controlled engine tests.
 ; Cheat counts are read ONLY in phase 1, never continuously and never at publish.
 ; Cadence: initial wait 105s -> sample -> delay 45s -> Hunter window 15s
@@ -1904,6 +2218,7 @@
 	(enable-timer t-jedi-intel 45)
 )
 
+; Set jedi-intel-pending=0, mech-intel-pending=0 ...
 (defrule
 	(goal jedi-intel-phase 0)
 	(timer-triggered t-jedi-intel)
@@ -1914,6 +2229,7 @@
 	(set-goal jedi-intel-phase 1)
 )
 
+; Set jedi-intel-pending=0, mech-intel-pending=0 ...
 (defrule
 	(goal jedi-intel-phase 4)
 	(timer-triggered t-jedi-intel)
@@ -1933,6 +2249,7 @@
 	(set-goal mech-intel-pending 1)
 )
 
+; Set mech-intel-pending=1
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-MECH2-LINE > 0)
@@ -1940,6 +2257,7 @@
 	(set-goal mech-intel-pending 1)
 )
 
+; Set mech-intel-pending=1
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-MECH3-LINE > 0)
@@ -1947,6 +2265,7 @@
 	(set-goal mech-intel-pending 1)
 )
 
+; Set mech-intel-pending=1
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-MECH4-LINE > 0)
@@ -1954,6 +2273,7 @@
 	(set-goal mech-intel-pending 1)
 )
 
+; Set mech-intel-pending=1
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-DESTDROID-LINE > 0)
@@ -1961,6 +2281,7 @@
 	(set-goal mech-intel-pending 1)
 )
 
+; Set mech-intel-pending=1
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-SKISPEEDER-LINE > 0)
@@ -1968,6 +2289,7 @@
 	(set-goal mech-intel-pending 1)
 )
 
+; Set mech-intel-pending=1
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-GLADIATORDROID1-LINE > 0)
@@ -1975,6 +2297,7 @@
 	(set-goal mech-intel-pending 1)
 )
 
+; Set mech-intel-pending=2
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-MECH1-LINE > 5)
@@ -1982,6 +2305,7 @@
 	(set-goal mech-intel-pending 2)
 )
 
+; Set mech-intel-pending=2
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-MECH2-LINE > 5)
@@ -1989,6 +2313,7 @@
 	(set-goal mech-intel-pending 2)
 )
 
+; Set mech-intel-pending=2
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-MECH3-LINE > 5)
@@ -1996,6 +2321,7 @@
 	(set-goal mech-intel-pending 2)
 )
 
+; Set mech-intel-pending=2
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-MECH4-LINE > 5)
@@ -2003,6 +2329,7 @@
 	(set-goal mech-intel-pending 2)
 )
 
+; Set mech-intel-pending=2
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-DESTDROID-LINE > 5)
@@ -2010,6 +2337,7 @@
 	(set-goal mech-intel-pending 2)
 )
 
+; Set mech-intel-pending=2
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-SKISPEEDER-LINE > 5)
@@ -2017,6 +2345,7 @@
 	(set-goal mech-intel-pending 2)
 )
 
+; Set mech-intel-pending=2
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-GLADIATORDROID1-LINE > 5)
@@ -2024,6 +2353,7 @@
 	(set-goal mech-intel-pending 2)
 )
 
+; Set mech-intel-pending=3
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-MECH1-LINE > 10)
@@ -2031,6 +2361,7 @@
 	(set-goal mech-intel-pending 3)
 )
 
+; Set mech-intel-pending=3
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-MECH2-LINE > 10)
@@ -2038,6 +2369,7 @@
 	(set-goal mech-intel-pending 3)
 )
 
+; Set mech-intel-pending=3
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-MECH3-LINE > 10)
@@ -2045,6 +2377,7 @@
 	(set-goal mech-intel-pending 3)
 )
 
+; Set mech-intel-pending=3
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-MECH4-LINE > 10)
@@ -2052,6 +2385,7 @@
 	(set-goal mech-intel-pending 3)
 )
 
+; Set mech-intel-pending=3
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-DESTDROID-LINE > 10)
@@ -2059,6 +2393,7 @@
 	(set-goal mech-intel-pending 3)
 )
 
+; Set mech-intel-pending=3
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-SKISPEEDER-LINE > 10)
@@ -2066,6 +2401,7 @@
 	(set-goal mech-intel-pending 3)
 )
 
+; Set mech-intel-pending=3
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-GLADIATORDROID1-LINE > 10)
@@ -2073,6 +2409,7 @@
 	(set-goal mech-intel-pending 3)
 )
 
+; Set mech-intel-pending=4
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-MECH1-LINE > 20)
@@ -2080,6 +2417,7 @@
 	(set-goal mech-intel-pending 4)
 )
 
+; Set mech-intel-pending=4
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-MECH2-LINE > 20)
@@ -2087,6 +2425,7 @@
 	(set-goal mech-intel-pending 4)
 )
 
+; Set mech-intel-pending=4
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-MECH3-LINE > 20)
@@ -2094,6 +2433,7 @@
 	(set-goal mech-intel-pending 4)
 )
 
+; Set mech-intel-pending=4
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-MECH4-LINE > 20)
@@ -2101,6 +2441,7 @@
 	(set-goal mech-intel-pending 4)
 )
 
+; Set mech-intel-pending=4
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-DESTDROID-LINE > 20)
@@ -2108,6 +2449,7 @@
 	(set-goal mech-intel-pending 4)
 )
 
+; Set mech-intel-pending=4
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-SKISPEEDER-LINE > 20)
@@ -2115,6 +2457,7 @@
 	(set-goal mech-intel-pending 4)
 )
 
+; Set mech-intel-pending=4
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-GLADIATORDROID1-LINE > 20)
@@ -2122,6 +2465,7 @@
 	(set-goal mech-intel-pending 4)
 )
 
+; Set mech-detection-level=1
 (defrule
 	(goal jedi-intel-phase 2)
 	(timer-triggered t-jedi-intel)
@@ -2131,33 +2475,55 @@
 	(set-goal mech-detection-level 1)
 )
 
+; Set mech-detection-level=2
 (defrule
 	(goal jedi-intel-phase 2)
 	(timer-triggered t-jedi-intel)
 	(goal mech-intel-pending 2)
-	(or (goal mech-detection-level 0) (goal mech-detection-level 1))
+	(or
+		(goal mech-detection-level 0)
+		(goal mech-detection-level 1)
+	)
 =>
 	(set-goal mech-detection-level 2)
 )
 
+; Set mech-detection-level=3
 (defrule
 	(goal jedi-intel-phase 2)
 	(timer-triggered t-jedi-intel)
 	(goal mech-intel-pending 3)
-	(or (or (goal mech-detection-level 0) (goal mech-detection-level 1)) (goal mech-detection-level 2))
+	(or
+		(or
+			(goal mech-detection-level 0)
+			(goal mech-detection-level 1)
+		)
+		(goal mech-detection-level 2)
+	)
 =>
 	(set-goal mech-detection-level 3)
 )
 
+; Set mech-detection-level=4
 (defrule
 	(goal jedi-intel-phase 2)
 	(timer-triggered t-jedi-intel)
 	(goal mech-intel-pending 4)
-	(or (or (or (goal mech-detection-level 0) (goal mech-detection-level 1)) (goal mech-detection-level 2)) (goal mech-detection-level 3))
+	(or
+		(or
+			(or
+				(goal mech-detection-level 0)
+				(goal mech-detection-level 1)
+			)
+			(goal mech-detection-level 2)
+		)
+		(goal mech-detection-level 3)
+	)
 =>
 	(set-goal mech-detection-level 4)
 )
 
+; Start timer t-mech-counter-memory
 (defrule
 	(goal jedi-intel-phase 2)
 	(timer-triggered t-jedi-intel)
@@ -2167,6 +2533,7 @@
 	(enable-timer t-mech-counter-memory 300)
 )
 
+; Set jedi-intel-pending=1
 (defrule
 	(goal jedi-intel-phase 1)
 	(goal jedi-intel-pending 0)
@@ -2175,6 +2542,7 @@
 	(set-goal jedi-intel-pending 1)
 )
 
+; Set jedi-intel-pending=1
 (defrule
 	(goal jedi-intel-phase 1)
 	(goal jedi-intel-pending 0)
@@ -2183,6 +2551,7 @@
 	(set-goal jedi-intel-pending 1)
 )
 
+; Set jedi-intel-pending=1
 (defrule
 	(goal jedi-intel-phase 1)
 	(goal jedi-intel-pending 0)
@@ -2191,6 +2560,7 @@
 	(set-goal jedi-intel-pending 1)
 )
 
+; Set jedi-intel-pending=1
 (defrule
 	(goal jedi-intel-phase 1)
 	(goal jedi-intel-pending 0)
@@ -2199,6 +2569,7 @@
 	(set-goal jedi-intel-pending 1)
 )
 
+; Set jedi-intel-pending=3
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-JEDI-LINE > 5)
@@ -2206,6 +2577,7 @@
 	(set-goal jedi-intel-pending 3)
 )
 
+; Set jedi-intel-pending=3
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-MASTER-LINE > 1)
@@ -2213,6 +2585,7 @@
 	(set-goal jedi-intel-pending 3)
 )
 
+; Set jedi-intel-pending=3
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UNIT-SHADOWTROOPER-LINE > 1)
@@ -2220,6 +2593,7 @@
 	(set-goal jedi-intel-pending 3)
 )
 
+; Set jedi-intel-pending=3
 (defrule
 	(goal jedi-intel-phase 1)
 	(cc-players-unit-type-count any-enemy UU-JEDIALT-LINE > 5)
@@ -2227,6 +2601,7 @@
 	(set-goal jedi-intel-pending 3)
 )
 
+; Set jedi-intel-phase=2
 (defrule
 	(goal jedi-intel-phase 1)
 =>
@@ -2234,6 +2609,7 @@
 	(enable-timer t-jedi-intel 45)
 )
 
+; Set jedi-detection-level=0, bounty-window=NO ...
 (defrule
 	(goal jedi-intel-phase 2)
 	(timer-triggered t-jedi-intel)
@@ -2246,6 +2622,7 @@
 	(enable-timer t-jedi-intel 15)
 )
 
+; Set jedi-detection-level=1, bounty-window=YES ...
 (defrule
 	(goal jedi-intel-phase 2)
 	(timer-triggered t-jedi-intel)
@@ -2258,6 +2635,7 @@
 	(enable-timer t-jedi-intel 15)
 )
 
+; Set jedi-detection-level=3, bounty-window=YES ...
 (defrule
 	(goal jedi-intel-phase 2)
 	(timer-triggered t-jedi-intel)
@@ -2270,78 +2648,6 @@
 	(enable-timer t-jedi-intel 15)
 )
 
-(defrule
-	(goal enemyT4airsighted NO)
-	(players-current-age any-enemy >= tech-level-4)
-	(players-unit-type-count any-enemy UNIT-FIGHTER-LINE > 0)
-=>
-	(set-goal enemyT4airsighted YES)
-)
-
-(defrule
-	(goal enemyT4airsighted NO)
-	(players-current-age any-enemy >= tech-level-4)
-	(players-unit-type-count any-enemy UNIT-BOMBER-LINE > 0)
-=>
-	(set-goal enemyT4airsighted YES)
-)
-
-(defrule
-	(goal enemyT4airsighted NO)
-	(players-current-age any-enemy >= tech-level-4)
-	(players-unit-type-count any-enemy UNIT-ATTACKER-LINE > 0)
-=>
-	(set-goal enemyT4airsighted YES)
-)
-
-(defrule
-	(goal enemyT4airsighted NO)
-	(players-current-age any-enemy >= tech-level-4)
-	(players-unit-type-count any-enemy UNIT-INTERCEPTOR-LINE > 0)
-=>
-	(set-goal enemyT4airsighted YES)
-)
-
-(defrule
-	(goal enemyT4airsighted NO)
-	(players-current-age any-enemy >= tech-level-4)
-	(players-unit-type-count any-enemy UNIT-GEOFLYR-LINE > 0)
-=>
-	(set-goal enemyT4airsighted YES)
-)
-
-(defrule
-	(goal enemyT4airsighted NO)
-	(players-current-age any-enemy >= tech-level-4)
-	(players-unit-type-count any-enemy UNIT-JEDIFGT-LINE > 0)
-=>
-	(set-goal enemyT4airsighted YES)
-)
-
-(defrule
-	(goal enemyT4airsighted NO)
-	(players-current-age any-enemy >= tech-level-4)
-	(players-unit-type-count any-enemy UNIT-VWING-LINE > 0)
-=>
-	(set-goal enemyT4airsighted YES)
-)
-
-(defrule
-	(goal enemyT4airsighted NO)
-	(players-current-age any-enemy >= tech-level-4)
-	(players-unit-type-count any-enemy UNIT-AIRCRUISER-LINE > 0)
-=>
-	(set-goal enemyT4airsighted YES)
-)
-
-(defrule
-	(goal enemyT4airsighted NO)
-	(players-current-age any-enemy >= tech-level-4)
-	(players-unit-type-count any-enemy UNIT-AIRSPEEDER-LINE > 0)
-=>
-	(set-goal enemyT4airsighted YES)
-)
-
 ; COMBINED AIR ALERT: preserve the existing regular/scenario severity matrix
 
 (defrule
@@ -2352,6 +2658,7 @@
 	(set-goal enemyairsighted AIR-ALERT-NONE)
 )
 
+; Set enemyairsighted=AIR-ALERT-LOW
 (defrule
 	(goal air-regular-level 0)
 	(goal air-scenario-level 1)
@@ -2360,6 +2667,7 @@
 	(set-goal enemyairsighted AIR-ALERT-LOW)
 )
 
+; Set enemyairsighted=AIR-ALERT-GUARD
 (defrule
 	(goal air-regular-level 0)
 	(goal air-scenario-level 2)
@@ -2368,6 +2676,7 @@
 	(set-goal enemyairsighted AIR-ALERT-GUARD)
 )
 
+; Set enemyairsighted=AIR-ALERT-DANGER
 (defrule
 	(goal air-regular-level 0)
 	(goal air-scenario-level 3)
@@ -2376,6 +2685,7 @@
 	(set-goal enemyairsighted AIR-ALERT-DANGER)
 )
 
+; Set enemyairsighted=AIR-ALERT-LOW
 (defrule
 	(goal air-regular-level 1)
 	(goal air-scenario-level 0)
@@ -2384,6 +2694,7 @@
 	(set-goal enemyairsighted AIR-ALERT-LOW)
 )
 
+; Set enemyairsighted=AIR-ALERT-LOW
 (defrule
 	(goal air-regular-level 1)
 	(goal air-scenario-level 1)
@@ -2392,6 +2703,7 @@
 	(set-goal enemyairsighted AIR-ALERT-LOW)
 )
 
+; Set enemyairsighted=AIR-ALERT-GUARD
 (defrule
 	(goal air-regular-level 1)
 	(goal air-scenario-level 2)
@@ -2400,6 +2712,7 @@
 	(set-goal enemyairsighted AIR-ALERT-GUARD)
 )
 
+; Set enemyairsighted=AIR-ALERT-DANGER
 (defrule
 	(goal air-regular-level 1)
 	(goal air-scenario-level 3)
@@ -2408,6 +2721,7 @@
 	(set-goal enemyairsighted AIR-ALERT-DANGER)
 )
 
+; Set enemyairsighted=AIR-ALERT-GUARD
 (defrule
 	(goal air-regular-level 2)
 	(goal air-scenario-level 0)
@@ -2416,6 +2730,7 @@
 	(set-goal enemyairsighted AIR-ALERT-GUARD)
 )
 
+; Set enemyairsighted=AIR-ALERT-GUARD
 (defrule
 	(goal air-regular-level 2)
 	(goal air-scenario-level 1)
@@ -2424,6 +2739,7 @@
 	(set-goal enemyairsighted AIR-ALERT-GUARD)
 )
 
+; Set enemyairsighted=AIR-ALERT-DANGER
 (defrule
 	(goal air-regular-level 2)
 	(goal air-scenario-level 2)
@@ -2432,6 +2748,7 @@
 	(set-goal enemyairsighted AIR-ALERT-DANGER)
 )
 
+; Set enemyairsighted=AIR-ALERT-DANGER
 (defrule
 	(goal air-regular-level 2)
 	(goal air-scenario-level 3)
@@ -2440,6 +2757,7 @@
 	(set-goal enemyairsighted AIR-ALERT-DANGER)
 )
 
+; Set enemyairsighted=AIR-ALERT-DANGER
 (defrule
 	(goal air-regular-level 3)
 	(goal air-scenario-level 0)
@@ -2448,6 +2766,7 @@
 	(set-goal enemyairsighted AIR-ALERT-DANGER)
 )
 
+; Set enemyairsighted=AIR-ALERT-DANGER
 (defrule
 	(goal air-regular-level 3)
 	(goal air-scenario-level 1)
@@ -2456,6 +2775,7 @@
 	(set-goal enemyairsighted AIR-ALERT-DANGER)
 )
 
+; Set enemyairsighted=AIR-ALERT-DANGER
 (defrule
 	(goal air-regular-level 3)
 	(goal air-scenario-level 2)
@@ -2464,6 +2784,7 @@
 	(set-goal enemyairsighted AIR-ALERT-DANGER)
 )
 
+; Set enemyairsighted=AIR-ALERT-DANGER
 (defrule
 	(goal air-regular-level 3)
 	(goal air-scenario-level 3)
@@ -2481,6 +2802,7 @@
 	(set-goal enemymechsighted MECH-ALERT-NONE)
 )
 
+; Set enemymechsighted=MECH-ALERT-P1
 (defrule
 	(goal mech-detection-level 1)
 	(not (goal enemymechsighted MECH-ALERT-P1))
@@ -2488,6 +2810,7 @@
 	(set-goal enemymechsighted MECH-ALERT-P1)
 )
 
+; Set enemymechsighted=MECH-ALERT-P2
 (defrule
 	(goal mech-detection-level 2)
 	(not (goal enemymechsighted MECH-ALERT-P2))
@@ -2495,6 +2818,7 @@
 	(set-goal enemymechsighted MECH-ALERT-P2)
 )
 
+; Set enemymechsighted=MECH-ALERT-P3
 (defrule
 	(goal mech-detection-level 3)
 	(not (goal enemymechsighted MECH-ALERT-P3))
@@ -2502,6 +2826,7 @@
 	(set-goal enemymechsighted MECH-ALERT-P3)
 )
 
+; Set enemymechsighted=MECH-ALERT-P4
 (defrule
 	(goal mech-detection-level 4)
 	(not (goal enemymechsighted MECH-ALERT-P4))
@@ -2518,6 +2843,7 @@
 	(set-goal enemyjedisighted JEDI-ALERT-NONE)
 )
 
+; Set enemyjedisighted=JEDI-ALERT-P1
 (defrule
 	(goal jedi-detection-level 1)
 	(not (goal enemyjedisighted JEDI-ALERT-P1))
@@ -2525,6 +2851,7 @@
 	(set-goal enemyjedisighted JEDI-ALERT-P1)
 )
 
+; Set enemyjedisighted=JEDI-ALERT-P2
 (defrule
 	(goal jedi-detection-level 2)
 	(not (goal enemyjedisighted JEDI-ALERT-P2))
@@ -2532,6 +2859,7 @@
 	(set-goal enemyjedisighted JEDI-ALERT-P2)
 )
 
+; Set enemyjedisighted=JEDI-ALERT-P3
 (defrule
 	(goal jedi-detection-level 3)
 	(not (goal enemyjedisighted JEDI-ALERT-P3))
@@ -2539,6 +2867,7 @@
 	(set-goal enemyjedisighted JEDI-ALERT-P3)
 )
 
+; Set enemyjedisighted=JEDI-ALERT-P4
 (defrule
 	(goal jedi-detection-level 4)
 	(not (goal enemyjedisighted JEDI-ALERT-P4))
@@ -2555,6 +2884,7 @@
 	(enable-timer t-air-counter-memory 300)
 )
 
+; Start timer t-mech-counter-memory
 (defrule
 	(goal mech-seen-this-pass YES)
 =>
@@ -2562,7 +2892,9 @@
 	(enable-timer t-mech-counter-memory 300)
 )
 
-; BOAT DETECTION: VISIBLE COMBAT BOATS
+; -----------------------------------------------------
+; *** Chapter 15: BOAT DETECTION ***
+; -----------------------------------------------------
 
 (defrule
 	(strategic-number snc-enemy-boat-detection == 0)
@@ -2583,17 +2915,18 @@
 	(set-strategic-number snc-enemy-boat-detection 1)
 )
 
+; SN snc-enemy-boat-detection=2
 (defrule
 	(strategic-number snc-enemy-boat-detection < 2)
 	(or
-		(players-unit-type-count any-enemy BOAT-LASER-LINE > 5)
+		(players-unit-type-count any-enemy BOAT-LASER-LINE > 47)
 		(or
-			(players-unit-type-count any-enemy BOAT-CUTLASER-LINE > 5)
+			(players-unit-type-count any-enemy BOAT-CUTLASER-LINE > 47)
 			(or
-				(players-unit-type-count any-enemy BOAT-ARTILLERY-LINE > 5)
+				(players-unit-type-count any-enemy BOAT-ARTILLERY-LINE > 47)
 				(or
-					(players-unit-type-count any-enemy BOAT-MISSILE-LINE > 5)
-					(players-unit-type-count any-enemy BOAT-MONITOR-LINE > 5)
+					(players-unit-type-count any-enemy BOAT-MISSILE-LINE > 47)
+					(players-unit-type-count any-enemy BOAT-MONITOR-LINE > 47)
 				)
 			)
 		)
@@ -2602,17 +2935,18 @@
 	(set-strategic-number snc-enemy-boat-detection 2)
 )
 
+; SN snc-enemy-boat-detection=3
 (defrule
 	(strategic-number snc-enemy-boat-detection < 3)
 	(or
-		(players-unit-type-count any-enemy BOAT-LASER-LINE > 10)
+		(players-unit-type-count any-enemy BOAT-LASER-LINE > 87)
 		(or
-			(players-unit-type-count any-enemy BOAT-CUTLASER-LINE > 10)
+			(players-unit-type-count any-enemy BOAT-CUTLASER-LINE > 87)
 			(or
-				(players-unit-type-count any-enemy BOAT-ARTILLERY-LINE > 10)
+				(players-unit-type-count any-enemy BOAT-ARTILLERY-LINE > 87)
 				(or
-					(players-unit-type-count any-enemy BOAT-MISSILE-LINE > 10)
-					(players-unit-type-count any-enemy BOAT-MONITOR-LINE > 10)
+					(players-unit-type-count any-enemy BOAT-MISSILE-LINE > 87)
+					(players-unit-type-count any-enemy BOAT-MONITOR-LINE > 87)
 				)
 			)
 		)
@@ -2621,17 +2955,18 @@
 	(set-strategic-number snc-enemy-boat-detection 3)
 )
 
+; SN snc-enemy-boat-detection=4
 (defrule
 	(strategic-number snc-enemy-boat-detection < 4)
 	(or
-		(players-unit-type-count any-enemy BOAT-LASER-LINE > 20)
+		(players-unit-type-count any-enemy BOAT-LASER-LINE > 167)
 		(or
-			(players-unit-type-count any-enemy BOAT-CUTLASER-LINE > 20)
+			(players-unit-type-count any-enemy BOAT-CUTLASER-LINE > 167)
 			(or
-				(players-unit-type-count any-enemy BOAT-ARTILLERY-LINE > 20)
+				(players-unit-type-count any-enemy BOAT-ARTILLERY-LINE > 167)
 				(or
-					(players-unit-type-count any-enemy BOAT-MISSILE-LINE > 20)
-					(players-unit-type-count any-enemy BOAT-MONITOR-LINE > 20)
+					(players-unit-type-count any-enemy BOAT-MISSILE-LINE > 167)
+					(players-unit-type-count any-enemy BOAT-MONITOR-LINE > 167)
 				)
 			)
 		)
@@ -2649,6 +2984,7 @@
 	(set-goal enemyboatsighted BOAT-ALERT-NONE)
 )
 
+; Set enemyboatsighted=BOAT-ALERT-P1
 (defrule
 	(strategic-number snc-enemy-boat-detection == 1)
 	(not (goal enemyboatsighted BOAT-ALERT-P1))
@@ -2658,6 +2994,7 @@
 	(enable-timer t-boat-counter-memory 300)
 )
 
+; Set enemyboatsighted=BOAT-ALERT-P2
 (defrule
 	(strategic-number snc-enemy-boat-detection == 2)
 	(not (goal enemyboatsighted BOAT-ALERT-P2))
@@ -2667,6 +3004,7 @@
 	(enable-timer t-boat-counter-memory 300)
 )
 
+; Set enemyboatsighted=BOAT-ALERT-P3
 (defrule
 	(strategic-number snc-enemy-boat-detection == 3)
 	(not (goal enemyboatsighted BOAT-ALERT-P3))
@@ -2676,6 +3014,7 @@
 	(enable-timer t-boat-counter-memory 300)
 )
 
+; Set enemyboatsighted=BOAT-ALERT-P4
 (defrule
 	(strategic-number snc-enemy-boat-detection == 4)
 	(not (goal enemyboatsighted BOAT-ALERT-P4))
@@ -2685,6 +3024,7 @@
 	(enable-timer t-boat-counter-memory 300)
 )
 
+; Set enemyboatsighted=BOAT-ALERT-NONE (+1 SN)
 (defrule
 	(timer-triggered t-boat-counter-memory)
 =>
@@ -2693,19 +3033,22 @@
 	(set-goal enemyboatsighted BOAT-ALERT-NONE)
 )
 
-; PURGE BYPASS
+; -----------------------------------------------------
+; *** Chapter 16: PURGE BYPASS ***
+; -----------------------------------------------------
 
 #load-if-not-defined ALL-TECH
 
+; Set purgebypass=YES
 (defrule
-	(not (players-civ any-human EMPIRE)) ; sith master 
+	(game-time > 1)
+	(not (players-civ any-human EMPIRE)) ; sith master
 	(not (players-civ any-human IMPERIALREMNANT))
 	(not (players-civ any-human REBEL)) ; jedi master
 	(not (players-civ any-human NABOO))
 	(not (players-civ any-human REPUBLIC))
 	(not (players-civ any-human NEWREPUBLIC))
 	(not (players-civ any-human BLACKSUN)) ; nightmother
-	(game-time > 1)
 =>
 	(set-shared-goal purgebypass YES) ; this does not neccessarily need to be a shared goal, but it works as one I guess
 	(disable-self)
@@ -2713,7 +3056,9 @@
 
 #end-if
 
-; BUILD QUEUE RECOVERY RULES
+; -----------------------------------------------------
+; *** Chapter 17: BUILD QUEUE RECOVERY ***
+; -----------------------------------------------------
 ; Used as a fix to try and stop build queue from breaking due to really not wanting to release escrow of ore for constructions
 ; No idea if this was actually neccessary or if it was a weird shipyard shore ice fix but this works I guess?
 
@@ -2722,41 +3067,45 @@
 
 (defrule
 	(goal tryingtobuild MECH)
-	(can-build-with-escrow BLDG-TRAINMECH)
 	(metal-amount > 26)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(can-build-with-escrow BLDG-TRAINMECH)
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINMECH)
 	(set-goal tryingtobuild NULL)
 )
 
+; Build BLDG-TRAINHEAVY
 (defrule
 	(goal tryingtobuild HVYWEAP)
-	(can-build-with-escrow BLDG-TRAINHEAVY)
 	(metal-amount > 26)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(can-build-with-escrow BLDG-TRAINHEAVY)
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINHEAVY)
 	(set-goal tryingtobuild NULL)
 )
 
+; Build BLDG-TRAINAIR
 (defrule
 	(goal tryingtobuild AIRBASE)
-	(can-build-with-escrow BLDG-TRAINAIR)
 	(metal-amount > 26)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(can-build-with-escrow BLDG-TRAINAIR)
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINAIR)
 	(set-goal tryingtobuild NULL)
 )
 
-; SCENARIO DETECTION
+; -----------------------------------------------------
+; *** Chapter 18: SCENARIO DETECTION ***
+; -----------------------------------------------------
 
 (defrule
 	(true)
@@ -2765,6 +3114,7 @@
 	(disable-self)
 )
 
+; Set scn-detected=YES
 (defrule
 	(building-type-count 1202 > 0) ; undefeatable object
 =>
@@ -2772,16 +3122,19 @@
 	(disable-self)
 )
 
+; Set scn-detected=YES
 (defrule
+	(game-time < scn-timeout)
 	(building-count == 0)
 	(unit-type-count-total UNIT-WORKER == 0)
-	(game-time < scn-timeout)
 =>
 	(set-goal scn-detected YES)
 	(disable-self)
 )
 
+; Set scn-detected=YES
 (defrule
+	(game-time < scn-timeout)
 	(building-type-count BLDG-MAIN != 1) ; does technically fire on raiders starts but those are broken anyway
 	(not
 		(and
@@ -2789,12 +3142,12 @@
 			(population < 5)
 		)
 	)
-	(game-time < scn-timeout)
 =>
 	(set-goal scn-detected YES)
 	(disable-self)
 )
 
+; Set scn-detected=YES
 (defrule
 	(carbon-amount == 0)
 	(food-amount == 0)
@@ -2806,7 +3159,7 @@
 	(disable-self)
 )
 
-
+; Set scn-detected=YES
 (defrule
 	(event-detected trigger 1)
 	(not (goal scn-detected NO))
@@ -2814,6 +3167,7 @@
 	(set-goal scn-detected YES)
 )
 
+; Set scn-detected=NO
 (defrule
 	(game-time >= 4)
 	(goal scn-detected UNDEFINED)
@@ -2822,8 +3176,9 @@
 	(disable-self)
 )
 
-
-; SHARED TIMER LOGIC
+; -----------------------------------------------------
+; *** Chapter 19: SHARED TIMER LOGIC ***
+; -----------------------------------------------------
 
 (defrule
 	(true)
@@ -2832,6 +3187,7 @@
 	(disable-self)
 )
 
+; Set resource-search=SEARCH
 (defrule
 	(timer-triggered t-tenmin)
 =>
@@ -2855,6 +3211,7 @@
 	(set-goal holocroncollectionservices 4)
 )
 
+; Set holocroncollectionservices=3
 (defrule
 	(timer-triggered t-tenmin)
 	(goal holocroncollectionservices 2)
@@ -2862,6 +3219,7 @@
 	(set-goal holocroncollectionservices 3)
 )
 
+; Set holocroncollectionservices=2
 (defrule
 	(timer-triggered t-tenmin)
 	(goal holocroncollectionservices 1)
@@ -2869,33 +3227,47 @@
 	(set-goal holocroncollectionservices 2)
 )
 
-
-#load-if-not-defined DIFFICULTY-EASIEST
+; Set tl4-key-techs=YES - TL4. The original importantT4research list from research.per
+; (removed in 800c866, goal retired 11-27). Read by the TL4 attack release (attack.per)
+; and the TL4 escrow pair (escrow.per).
 (defrule
 	(current-age == tech-level-4)
-	(goal importantT4research DONE)
+	(not (goal tl4-key-techs YES))
+	(research-completed rt-homing-sensors)
+	(research-completed rt-heavy-fusion-cutter)
+	(research-completed rt-adv-harvesting)
+	(research-completed rt-targetting-sensors)
+	(research-completed rt-optimized-motivator)
+=>
+	(set-goal tl4-key-techs YES)
+)
+
+#load-if-not-defined DIFFICULTY-EASIEST
+; Set lategamecannon=TWO, lategameore=ALLOW ... - TL4
+(defrule
+	(current-age == tech-level-4)
 	(timer-triggered t-tenmin)
 =>
 	(set-goal lategamecannon TWO) ; see warboat for more information
 	(set-goal lategameore ALLOW)
-	(set-goal scouting ALLOW) 
+	(set-goal scouting ALLOW)
 	(set-goal lategamemaster ALLOW)
 )
 
 #load-if-not-defined DIFFICULTY-EASY
 
+; Set lategameac=2 - TL4
 (defrule
 	(current-age == tech-level-4)
-	(goal importantT4research DONE)
 	(timer-triggered t-tenmin)
 	(goal lategameac 1)
 =>
 	(set-goal lategameac 2)
 )
 
+; Set lategameac=1 - TL4
 (defrule
 	(current-age == tech-level-4)
-	(goal importantT4research DONE)
 	(timer-triggered t-tenmin)
 	(goal lategameac 0)
 =>
@@ -2906,6 +3278,7 @@
 
 #end-if
 
+; Start timer t-tenmin
 (defrule
 	(timer-triggered t-tenmin)
 =>

@@ -4,7 +4,7 @@
 ;   Handles animal techs and Geonosian animal-side unique unit production.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 1: TECHS
@@ -17,15 +17,16 @@
 
 (defrule
 	; Stimulants
+	(current-age >= tech-level-3)
 	(unit-type-count-total UNIT-WORKER >= 15)
 	(can-research-with-escrow rt-stimulants)
-	(current-age >= tech-level-3)
 =>
 	(release-escrow food)
 	(release-escrow carbon)
 	(research rt-stimulants)
 )
 
+; Research rt-genetics - TL3+
 (defrule
 	; Genetics
 	(current-age >= tech-level-3)
@@ -37,6 +38,7 @@
 	(research rt-genetics)
 )
 
+; Research rt-cloning - TL3+
 (defrule
 	; Cloning
 	(current-age >= tech-level-3)
@@ -48,10 +50,10 @@
 	(research rt-cloning)
 )
 
+; Research rt-beast-training - TL4+
 (defrule
 	; GO Beast Training
 	(current-age >= tech-level-4)
-	(goal importantT4research DONE)
 	(or
 		(goal support-acklay YES)
 		(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p1)
@@ -63,12 +65,11 @@
 	(research rt-beast-training)
 )
 
+; Research rt-kamino-refit - TL3+
 (defrule
 	; RP Kaminoan Refit
 	(current-age >= tech-level-3)
 	(unit-type-count-total UNIT-WORKER >= 15)
-	(can-research-with-escrow rt-kamino-refit)
-	(goal importantT4research DONE)
 	(building-type-count BLDG-DROPANIM > 0)
 	(or
 		(unit-type-count-total SCN-PREDATOR-LINE > 0)
@@ -77,6 +78,7 @@
 			(unit-type-count-total SCN-TROOP-DEMOLITION-LINE > 0)
 		)
 	)
+	(can-research-with-escrow rt-kamino-refit)
 =>
 	(release-escrow carbon)
 	(research rt-kamino-refit)
@@ -89,14 +91,14 @@
 ; =====================================================
 
 (defrule
-    (current-age >= tech-level-3)
-	(building-type-count BLDG-MAIN > 1) ; wait a bit
-	(building-type-count BLDG-DROPANIM < 3)
-    (can-build BLDG-DROPANIM)
+	(current-age >= tech-level-3)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count BLDG-MAIN > 1) ; wait a bit
+	(building-type-count BLDG-DROPANIM < 3)
+	(can-build BLDG-DROPANIM)
 =>
-    (build BLDG-DROPANIM)
+	(build BLDG-DROPANIM)
 )
 
 ; =====================================================
@@ -110,7 +112,7 @@
 	(goal openingstyle STYLE-RUSH)
 	(unit-type-count-total SCN-TROOP-GUNNER-LINE < unique-nexu-supp)
 	(can-train SCN-TROOP-GUNNER-LINE)
-	=>
+=>
 	(train SCN-TROOP-GUNNER-LINE)
 )
 
@@ -122,7 +124,7 @@
 	(unit-type-count-total SCN-PREDATOR-LINE >= unique-acklay-arm)
 	(unit-type-count-total SCN-TROOP-DEMOLITION-LINE < unique-reek-supp)
 	(can-train SCN-TROOP-DEMOLITION-LINE)
-	=>
+=>
 	(train SCN-TROOP-DEMOLITION-LINE)
 )
 
@@ -133,7 +135,7 @@
 	(goal support-acklay YES)
 	(unit-type-count-total SCN-PREDATOR-LINE < unique-acklay-arm) ;note: now part of unitline
 	(can-train SCN-PREDATOR-LINE)
-	=>
+=>
 	(train SCN-PREDATOR-LINE)
 )
 #end-if

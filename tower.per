@@ -4,7 +4,7 @@
 ;   Controls walls and tower-side defensive building behavior.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 0: SETUP
@@ -18,22 +18,24 @@
 ; =====================================================
 
 (defrule
-        (goal wall-build YES)
-        (wall-invisible-percentage 2 > 0)
+	(goal wall-build YES)
+	(wall-invisible-percentage 2 > 0)
 =>
-        (set-strategic-number sn-blot-exploration-map 1)
+	(set-strategic-number sn-blot-exploration-map 1)
 )
 
+; Set allow-wall=NO, wall-build=NO
 (defrule
 	(or
 		(not (goal allow-wall NO))
 		(not (goal wall-build NO))
 	)
- =>
+=>
 	(set-goal allow-wall NO)
 	(set-goal wall-build NO)
 )
 
+; Set allow-wall=NO, wall-build=NO - Defensive
 (defrule
 	(goal openingstyle STYLE-DEFENSIVE)
 	(or
@@ -45,6 +47,7 @@
 	(set-goal wall-build NO)
 )
 
+; Set allow-wall=NO
 (defrule
 	(goal scn-detected YES)
 	(not (goal allow-wall NO)) ; scenario catching
@@ -52,14 +55,16 @@
 	(set-goal allow-wall NO)
 )
 
+; Set allow-wall=NO - Defensive TL2
 (defrule
 	(goal openingstyle STYLE-DEFENSIVE)
 	(current-age == tech-level-2)
-	(building-type-count-total BLDG-TURRET-LINE >= 3)
+	(building-type-count-total BLDG-TURRET-LINE >= 2)
 =>
 	(set-goal allow-wall NO)
 )
 
+; Set allow-wall=NO, wall-build=NO
 (defrule
 	(true)
 =>
@@ -68,7 +73,7 @@
 	(disable-self)
 )
 
-
+; Set allow-wall=NO
 (defrule
 	(game-time < 10)
 	(or
@@ -76,14 +81,13 @@
 		(or
 			(building-type-count BLDG-LTWALL > 0) ; light wall
 			(building-type-count BLDG-BARRIER-LINE > 0) ; med+ wall
-		
+
 		)
 	)
 =>
 	(set-goal allow-wall NO)
 	(disable-self)
 )
-
 
 ; =====================================================
 ; *** Chapter 1: WALL STATE AND PLACEMENT ***
@@ -92,113 +96,110 @@
 ; Mostly original GB code follows, which is why it is hard to read.
 ; Start the pass.
 (defrule
-        (nor
-				(map-type star-wars-world-kashyyyk)
-				(nor
-					(map-type fortress) 
-					(map-type arena)
-				)
-        )
-		(not (goal openingstyle STYLE-DEFENSIVE))
-		(goal allow-wall YES)
+	(nor
+		(map-type star-wars-world-kashyyyk)
+		(nor
+			(map-type fortress)
+			(map-type arena)
+		)
+	)
+	(not (goal openingstyle STYLE-DEFENSIVE))
+	(goal allow-wall YES)
 =>
-        (enable-wall-placement 2)
-        (disable-self)
+	(enable-wall-placement 2)
+	(disable-self)
 )
 
-
+; enable-wall-placement
 (defrule
-        (nor
-                (map-type fortress) 
-                (map-type arena)
-        )
-		(not (goal openingstyle STYLE-DEFENSIVE))
-		(goal allow-wall YES)
+	(nor
+		(map-type fortress)
+		(map-type arena)
+	)
+	(not (goal openingstyle STYLE-DEFENSIVE))
+	(goal allow-wall YES)
 =>
-        (enable-wall-placement 2)
-        (disable-self)
+	(enable-wall-placement 2)
+	(disable-self)
 )
 
+; enable-wall-placement - Defensive
 (defrule
-        (goal openingstyle STYLE-DEFENSIVE)
-		(goal allow-wall YES)
+	(goal openingstyle STYLE-DEFENSIVE)
+	(goal allow-wall YES)
 =>
-        (enable-wall-placement 1)
+	(enable-wall-placement 1)
 )
 
-
-; compare SWGB CC rule
-;(defrule
-;        (difficulty <= easy)
-;        (nor
-;                (map-type fortress) 
-;                (map-type arena)
-;        )
 ;=>
 ;        (enable-wall-placement 2)
 ;        (disable-self)
 ;)
 
-
 (defrule
-        (current-age > tech-level-1)
-		(not (goal openingstyle STYLE-DEFENSIVE))
-		(goal allow-wall YES)
+	(current-age > tech-level-1)
+	(not (goal openingstyle STYLE-DEFENSIVE))
+	(goal allow-wall YES)
 =>
-        (set-goal wall-build NOTICE)
-        (disable-self)
+	(set-goal wall-build NOTICE)
+	(disable-self)
 )
 
+; Set wall-build=YES - Defensive >TL1
 (defrule
-        (goal openingstyle STYLE-DEFENSIVE)
-        (current-age > tech-level-1)
-		(goal allow-wall YES)
+	(goal openingstyle STYLE-DEFENSIVE)
+	(current-age > tech-level-1)
+	(goal allow-wall YES)
 =>
-        (set-goal wall-build YES)
+	(set-goal wall-build YES)
 )
 
+; Set wall-build=NO
 (defrule
-        (goal wall-build NOTICE)
-        (or
-                (difficulty >= easy)
-                (map-type fortress)
-        )
+	(goal wall-build NOTICE)
+	(or
+		(difficulty >= easy)
+		(map-type fortress)
+	)
 =>
-        (set-goal wall-build NO)
-        (disable-self)
+	(set-goal wall-build NO)
+	(disable-self)
 )
 
+; Set wall-build=YES
 (defrule
-        (goal wall-build NOTICE)
+	(goal wall-build NOTICE)
 =>
-        (set-goal wall-build YES)
-        (disable-self)
+	(set-goal wall-build YES)
+	(disable-self)
 )
 
+; Set wall-build=YES - TL4
 (defrule
-        (goal wall-build NO)
-        (current-age == tech-level-4)
-        (nor 
-                (map-type fortress)
-                (false)
-        )
+	(goal wall-build NO)
+	(current-age == tech-level-4)
+	(nor
+		(map-type fortress)
+		(false)
+	)
 =>
-        (set-goal wall-build YES)
-        (disable-self)
+	(set-goal wall-build YES)
+	(disable-self)
 )
 
+; Set wall-build=YES
 (defrule
-        (goal wall-build NO)
-        (building-type-count-total BLDG-MONUMENT > 0)
-        (nor 
-                (map-type fortress) 
-                (or
-                        (map-type tundra)
-                        (map-type ice-lake)
-                )
-        )
+	(goal wall-build NO)
+	(nor
+		(map-type fortress)
+		(or
+			(map-type tundra)
+			(map-type ice-lake)
+		)
+	)
+	(building-type-count-total BLDG-MONUMENT > 0)
 =>
-        (set-goal wall-build YES)
+	(set-goal wall-build YES)
 )
 
 ; =====================================================
@@ -208,174 +209,79 @@
 ; Fortress owns static defenses so metal/ore spending is kept in one place.
 ; Escrow is used for research, not defensive construction.
 
-; --- TL2 laser turret shell ---
+; Two TL2 turrets after the completed spine; no defensive builder surge.
 (defrule
 	(current-age == tech-level-2)
-	(can-build-with-escrow BLDG-TURRET-LINE)
-	(not (goal raid-turret-query 1))
+	(not (goal raid-builder-mode 3))
 =>
-	(set-goal raid-turret-query 1)
-	(do-nothing) ; RAID diagnostics disabled
+	(set-builders-type 79 3)
+	(set-builders-type 234 3)
+	(set-builders-type 235 3)
+	(set-builders-type 3599 3)
+	(set-builders-type 3600 3)
+	(set-builders-type 3601 3)
+	(set-builders-type 7088 3)
+	(set-goal raid-builder-mode 3)
 )
 
+; Build BLDG-TURRET-LINE (< 2) - TL2
 (defrule
 	(current-age == tech-level-2)
-	(not (can-build-with-escrow BLDG-TURRET-LINE))
-	(not (goal raid-turret-query 2))
-=>
-	(set-goal raid-turret-query 2)
-	(do-nothing) ; RAID diagnostics disabled
-)
-
-
-(defrule
-	(current-age == tech-level-2)
-	(goal openingstyle STYLE-DEFENSIVE)
-	(goal raid-build-open NO)
-=>
-	(set-builders-type 79 8)
-	(set-builders-type 234 8)
-	(set-builders-type 235 8)
-	(set-builders-type 3599 8)
-	(set-builders-type 3600 8)
-	(set-builders-type 3601 8)
-	(set-builders-type 7088 8)
-)
-
-(defrule
-	(current-age >= tech-level-2)
-	(goal raid-build-open YES)
-=>
-	(set-builders-type 79 5)
-	(set-builders-type 234 5)
-	(set-builders-type 235 5)
-	(set-builders-type 3599 5)
-	(set-builders-type 3600 5)
-	(set-builders-type 3601 5)
-	(set-builders-type 7088 5)
-)
-
-(defrule
-	(current-age == tech-level-2)
-	(goal raid-build-open NO)
-	(not (goal raid-builder-mode 8))
-=>
-	(set-goal raid-builder-mode 8)
-	(do-nothing) ; RAID diagnostics disabled
-)
-
-(defrule
-	(current-age == tech-level-2)
-	(goal raid-build-open YES)
-	(not (goal raid-builder-mode 5))
-=>
-	(set-goal raid-builder-mode 5)
-	(do-nothing) ; RAID diagnostics disabled
-)
-
-(defrule
-	(current-age == tech-level-2)
-	(goal openingstyle STYLE-DEFENSIVE)
-	(goal raid-build-open NO)
-	(not (goal buildpause YES))
-	(building-type-count-total BLDG-TURRET-LINE < 3)
-	(can-build-with-escrow BLDG-TURRET-LINE)
-=>
-	(release-escrow carbon)
-	(release-escrow metal)
-	(build BLDG-TURRET-LINE)
-	(do-nothing) ; RAID diagnostics disabled
-)
-
-
-
-; Give Defensive extra builders on laser turrets before the first turret rule
-; can even fire. If this sits below the build rule, the first turret starts
-; with the old/default builder count and the whole shell comes in late.
-
-
-(defrule
-	(building-type-count-total BLDG-TURRET-LINE < 4)
-	(can-build BLDG-TURRET-LINE)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
-=>
-	(build BLDG-TURRET-LINE)
-	(do-nothing) ; RAID diagnostics disabled
-)
-
-(defrule
+	(building-type-count BLDG-WARCTR > 0)
+	(building-type-count BLDG-TRAINMECH > 0)
 	(building-type-count-total BLDG-TURRET-LINE < 2)
 	(can-build BLDG-TURRET-LINE)
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
 =>
 	(build BLDG-TURRET-LINE)
-	(do-nothing) ; RAID diagnostics disabled
 )
 
-; Defensive should lean on laser turrets as its primary TL2 protection instead
-; of waiting for the broader home-defense plan to come online later.
-(defrule
-	(current-age == tech-level-2)
-	(goal openingstyle STYLE-DEFENSIVE)
-	(building-type-count-total BLDG-TURRET-LINE < 6)
-	(can-build BLDG-TURRET-LINE)
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
-=>
-	(build BLDG-TURRET-LINE)
-	(do-nothing) ; RAID diagnostics disabled
-)
+; --- TL3+ keeps the same two-turret cap; these rules only replace losses ---
 
+; Build BLDG-TURRET-LINE (< 2) - TL3+
 (defrule
-	(current-age == tech-level-2)
-	(goal openingstyle STYLE-DEFENSIVE)
-	(building-type-count-total BLDG-TURRET-LINE < 4)
-	(can-build BLDG-TURRET-LINE)
+	(current-age >= tech-level-3)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count-total BLDG-TURRET-LINE < 2)
+	(can-build BLDG-TURRET-LINE)
 =>
 	(build BLDG-TURRET-LINE)
-	(do-nothing) ; RAID diagnostics disabled
 )
 
 ; --- TL3 fortress and static AA shell ---
 
 (defrule
-	(building-type-count-total BLDG-GOVTCTR < 1)
-	(or
-		(and
-			(not (goal openingstyle STYLE-DEFENSIVE))
-			(building-type-count-total BLDG-TURRET-LINE >= 4)
-		)
-		(or
-			(building-type-count-total BLDG-TURRET-LINE >= 6)
-			(current-age-time > 420)
-		)
-	)
-	(can-build BLDG-GOVTCTR)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count-total BLDG-GOVTCTR < 1)
+	(or
+		(building-type-count-total BLDG-TURRET-LINE >= 2)
+		(current-age-time > 420)
+	)
+	(or
+		(building-type-count-total BLDG-MAIN >= 3) ; economy first: 3 CCs before the first Fortress (tester 2026-12-03)
+		(or
+			(current-age == tech-level-4)
+			(goal special-map WATER)
+		) ; TL4 or WATER (2 CCs in TL3): no wait
+	)
+	(can-build BLDG-GOVTCTR)
 =>
 	(build BLDG-GOVTCTR)
 )
 
+; Build BLDG-MISSILE-LINE (< 2)
 (defrule
-	(building-type-count-total BLDG-MISSILE-LINE < 2)
-	(or
-		(and
-			(not (goal openingstyle STYLE-DEFENSIVE))
-			(building-type-count-total BLDG-TURRET-LINE >= 4)
-		)
-		(or
-			(building-type-count-total BLDG-TURRET-LINE >= 6)
-			(current-age-time > 420)
-		)
-	)
-	(can-build BLDG-MISSILE-LINE)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count-total BLDG-MISSILE-LINE < 2)
+	(or
+		(building-type-count-total BLDG-TURRET-LINE >= 2)
+		(current-age-time > 420)
+	)
+	(can-build BLDG-MISSILE-LINE)
 =>
 	(build BLDG-MISSILE-LINE)
 )
@@ -386,42 +292,30 @@
 
 ; Higher difficulties maintain a stronger starting AA shell.
 (defrule
-	(building-type-count-total BLDG-MISSILE-LINE < 6)
-	(or
-		(and
-			(not (goal openingstyle STYLE-DEFENSIVE))
-			(building-type-count-total BLDG-TURRET-LINE >= 4)
-		)
-		(or
-			(building-type-count-total BLDG-TURRET-LINE >= 6)
-			(current-age-time > 420)
-		)
-	)
-	(can-build BLDG-MISSILE-LINE)
 	(metal-amount >= 350)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count-total BLDG-MISSILE-LINE < 6)
+	(or
+		(building-type-count-total BLDG-TURRET-LINE >= 2)
+		(current-age-time > 420)
+	)
+	(can-build BLDG-MISSILE-LINE)
 =>
 	(build BLDG-MISSILE-LINE)
 )
 
 ; If metal is short, give a small nudge before starting the AA turret.
 (defrule
-	(building-type-count-total BLDG-MISSILE-LINE < 6)
-	(or
-		(and
-			(not (goal openingstyle STYLE-DEFENSIVE))
-			(building-type-count-total BLDG-TURRET-LINE >= 4)
-		)
-		(or
-			(building-type-count-total BLDG-TURRET-LINE >= 6)
-			(current-age-time > 420)
-		)
-	)
-	(can-build BLDG-MISSILE-LINE)
 	(metal-amount < 350)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count-total BLDG-MISSILE-LINE < 6)
+	(or
+		(building-type-count-total BLDG-TURRET-LINE >= 2)
+		(current-age-time > 420)
+	)
+	(can-build BLDG-MISSILE-LINE)
 =>
 	(cc-add-resource metal 30)
 	(build BLDG-MISSILE-LINE)
@@ -430,40 +324,39 @@
 #end-if
 #end-if
 
-
 ; Once a fortress exists, allow the broader static defense package.
 (defrule
-	(building-type-count-total BLDG-GOVTCTR > 0)
-	(building-type-count-total BLDG-MISSILE-LINE < 4) 
-	(building-type-count-total BLDG-MAIN > 1)
-	(can-build BLDG-MISSILE-LINE)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count-total BLDG-GOVTCTR > 0)
+	(building-type-count-total BLDG-MISSILE-LINE < 4)
+	(building-type-count-total BLDG-MAIN > 1)
+	(can-build BLDG-MISSILE-LINE)
 =>
 	(build BLDG-MISSILE-LINE)
 )
 
 ; Shield generator.
 (defrule
-    (building-type-count-total BLDG-GOVTCTR > 0)
-    (building-type-count-total BLDG-SHLDGEN == 0)
-	(building-type-count-total BLDG-MAIN > 1)
-    (can-build BLDG-SHLDGEN)
 	(not (goal buildpause YES))
-        	(goal raid-build-open YES)
+	(goal raid-build-open YES)
+	(building-type-count BLDG-GOVTCTR > 0)
+	(building-type-count-total BLDG-SHLDGEN == 0)
+	(building-type-count-total BLDG-MAIN > 1)
+	(can-build BLDG-SHLDGEN)
 =>
-    (build BLDG-SHLDGEN)
+	(build BLDG-SHLDGEN)
 )
 
 ; Once AA turrets are mostly done, allow second and third fortresses.
 
 (defrule
-	(building-type-count-total BLDG-MISSILE-LINE > 2)
-	(building-type-count-total BLDG-GOVTCTR < 3)
-	(building-type-count-total BLDG-MAIN > 1)
-	(can-build BLDG-GOVTCTR)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count-total BLDG-MISSILE-LINE > 2)
+	(building-type-count-total BLDG-GOVTCTR < 3)
+	(building-type-count-total BLDG-MAIN >= 3) ; 3 CCs before more Fortresses (tester 2026-12-03)
+	(can-build BLDG-GOVTCTR)
 =>
 	(build BLDG-GOVTCTR)
 )
@@ -472,46 +365,36 @@
 
 ; When the second fortress is up, allow more static defenses.
 (defrule
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
 	(building-type-count-total BLDG-MISSILE-LINE < 5)
 	(building-type-count-total BLDG-GOVTCTR > 1)
 	(can-build BLDG-MISSILE-LINE)
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
 =>
 	(build BLDG-MISSILE-LINE)
 )
 
+; Build BLDG-TURRET-LINE (< 2) - TL3+
 (defrule
-	(building-type-count-total BLDG-TURRET-LINE < 4)
-	(building-type-count-total BLDG-GOVTCTR > 1)
-	(can-build BLDG-TURRET-LINE)
+	(current-age >= tech-level-3)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
-=>
-	(build BLDG-TURRET-LINE)
-	(do-nothing) ; RAID diagnostics disabled
-)
-
-(defrule
 	(building-type-count-total BLDG-TURRET-LINE < 2)
 	(building-type-count-total BLDG-GOVTCTR > 1)
 	(can-build BLDG-TURRET-LINE)
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
 =>
 	(build BLDG-TURRET-LINE)
-	(do-nothing) ; RAID diagnostics disabled
 )
-
 
 ; Allow up to five fortresses once the defensive shell is established.
 (defrule
-	(building-type-count-total BLDG-MISSILE-LINE > 4)
-	(building-type-count-total BLDG-TURRET-LINE > 2)
-	(building-type-count-total BLDG-GOVTCTR < 3)
-	(can-build BLDG-GOVTCTR)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count-total BLDG-MISSILE-LINE > 4)
+	(building-type-count-total BLDG-TURRET-LINE >= 2)
+	(building-type-count-total BLDG-GOVTCTR < 3)
+	(building-type-count-total BLDG-MAIN >= 3) ; 3 CCs before more Fortresses (tester 2026-12-03)
+	(can-build BLDG-GOVTCTR)
 =>
 	(build BLDG-GOVTCTR)
 )
@@ -520,40 +403,117 @@
 
 ; Shields.
 (defrule
-	(building-type-count-total BLDG-GOVTCTR > 2)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
+	(building-type-count BLDG-GOVTCTR > 2)
 	(building-type-count-total BLDG-SHLDGEN < 2)
 	(can-build BLDG-SHLDGEN)
-	(not (goal buildpause YES))
-		(goal raid-build-open YES)
 =>
 	(build BLDG-SHLDGEN)
 )
 
+; Build BLDG-SHLDGEN (< 4)
 (defrule
-	(building-type-count-total BLDG-GOVTCTR > 3)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
+	(building-type-count BLDG-GOVTCTR > 3)
 	(building-type-count-total BLDG-SHLDGEN < 4)
 	(can-build BLDG-SHLDGEN)
-	(not (goal buildpause YES))
-		(goal raid-build-open YES)
 =>
 	(build BLDG-SHLDGEN)
 )
 
 ; Troop armies need earlier forward shield cover once they can hold a position.
 (defrule
-	(current-age == tech-level-4)
-	(current-age-time > 420)
-	(or
-		(goal combat-arm TROOP)
-		(goal combat-arm TROOP/HW)
+	(true)
+=>
+	(set-goal rule-gate YES)
+)
+
+(defrule
+	(goal rule-gate YES)
+	(not (building-type-count BLDG-GOVTCTR > 0))
+=>
+	(set-goal rule-gate NO)
+)
+
+(defrule
+	(goal rule-gate YES)
+	(not (current-age == tech-level-4))
+=>
+	(set-goal rule-gate NO)
+)
+
+(defrule
+	(goal rule-gate YES)
+	(not (current-age-time > 420))
+=>
+	(set-goal rule-gate NO)
+)
+
+(defrule
+	(goal rule-gate YES)
+	(not
+		(or
+			(goal combat-arm TROOP)
+			(goal combat-arm TROOP/HW)
+		)
 	)
-	(building-type-count-total BLDG-SHLDGEN < 5)
-	(military-population >= MIL_POP_A)
-	(carbon-amount > 900)
-	(nova-amount > 250)
-	(can-build-with-escrow BLDG-SHLDGEN)
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
+=>
+	(set-goal rule-gate NO)
+)
+
+(defrule
+	(goal rule-gate YES)
+	(not (building-type-count-total BLDG-SHLDGEN < 5))
+=>
+	(set-goal rule-gate NO)
+)
+
+(defrule
+	(goal rule-gate YES)
+	(not (military-population >= MIL_POP_A))
+=>
+	(set-goal rule-gate NO)
+)
+
+(defrule
+	(goal rule-gate YES)
+	(not (carbon-amount > 900))
+=>
+	(set-goal rule-gate NO)
+)
+
+(defrule
+	(goal rule-gate YES)
+	(not (nova-amount > 250))
+=>
+	(set-goal rule-gate NO)
+)
+
+(defrule
+	(goal rule-gate YES)
+	(not (can-build-with-escrow BLDG-SHLDGEN))
+=>
+	(set-goal rule-gate NO)
+)
+
+(defrule
+	(goal rule-gate YES)
+	(not (not (goal buildpause YES)))
+=>
+	(set-goal rule-gate NO)
+)
+
+(defrule
+	(goal rule-gate YES)
+	(not (goal raid-build-open YES))
+=>
+	(set-goal rule-gate NO)
+)
+
+(defrule
+	(goal rule-gate YES)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -566,12 +526,13 @@
 	(current-age == tech-level-4)
 	(current-age-time > 600)
 	(goal forward-ground-core YES)
-	(military-population >= MIL_POP_B)
 	(carbon-amount > 1500)
 	(nova-amount > 400)
-	(can-build-with-escrow BLDG-SHLDGEN)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count BLDG-GOVTCTR > 0)
+	(military-population >= MIL_POP_B)
+	(can-build-with-escrow BLDG-SHLDGEN)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -584,12 +545,13 @@
 	(current-age == tech-level-4)
 	(current-age-time > 600)
 	(goal forward-ground-core YES)
-	(military-population >= MIL_POP_B)
 	(carbon-amount > 2500)
 	(nova-amount > 600)
-	(can-build-with-escrow BLDG-SHLDGEN)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count BLDG-GOVTCTR > 0)
+	(military-population >= MIL_POP_B)
+	(can-build-with-escrow BLDG-SHLDGEN)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -599,15 +561,14 @@
 ; Additional AA turrets.
 
 (defrule
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
 	(building-type-count-total BLDG-GOVTCTR > 4)
 	(building-type-count-total BLDG-MISSILE-LINE < 8)
 	(can-build BLDG-MISSILE-LINE)
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
 =>
 	(build BLDG-MISSILE-LINE)
 )
-
 
 #load-if-not-defined DIFFICULTY-EASIEST
 #load-if-not-defined DIFFICULTY-EASY
@@ -615,177 +576,64 @@
 
 ; Hard and Hardest expand the static shell further while TSA is active.
 
-(defrule 
-	(building-type-count-total BLDG-GOVTCTR < 3) 
-	(can-build BLDG-GOVTCTR)
+(defrule
 	(not (goal attackTSAhold EXHAUSTED))
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count-total BLDG-GOVTCTR < 3)
+	(building-type-count-total BLDG-MAIN >= 3) ; 3 CCs before more Fortresses (tester 2026-12-03)
+	(can-build BLDG-GOVTCTR)
 =>
 	(build BLDG-GOVTCTR)
 )
 
+; Build BLDG-MISSILE-LINE (< 10)
 (defrule
+	(not (goal attackTSAhold EXHAUSTED))
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
 	(building-type-count-total BLDG-GOVTCTR > 4)
-	(building-type-count-total BLDG-MISSILE-LINE < 10) 
+	(building-type-count-total BLDG-MISSILE-LINE < 10)
 	(building-type-count-total BLDG-SHLDGEN > 1)
-	(not (goal attackTSAhold EXHAUSTED))
 	(can-build BLDG-MISSILE-LINE)
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
 =>
 	(build BLDG-MISSILE-LINE)
 )
+; Build BLDG-MISSILE-LINE (< 15)
 (defrule
-	(building-type-count-total BLDG-GOVTCTR > 5)
-	(building-type-count-total BLDG-MISSILE-LINE < 15) 
 	(not (goal attackTSAhold EXHAUSTED))
-	(can-build BLDG-MISSILE-LINE)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count-total BLDG-GOVTCTR > 5)
+	(building-type-count-total BLDG-MISSILE-LINE < 15)
+	(can-build BLDG-MISSILE-LINE)
 =>
 	(build BLDG-MISSILE-LINE)
-)
-
-(defrule
-	(building-type-count-total BLDG-GOVTCTR > 4)
-	(building-type-count-total BLDG-TURRET-LINE < 8)
-	(not (goal openingstyle STYLE-DEFENSIVE))
-	(not (goal attackTSAhold EXHAUSTED))
-	(can-build BLDG-TURRET-LINE)
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
-=>
-	(build BLDG-TURRET-LINE)
-	(do-nothing) ; RAID diagnostics disabled
-)
-
-(defrule
-	(building-type-count-total BLDG-GOVTCTR > 4)
-	(building-type-count-total BLDG-TURRET-LINE < 6)
-	(not (goal openingstyle STYLE-DEFENSIVE))
-	(not (goal attackTSAhold EXHAUSTED))
-	(can-build BLDG-TURRET-LINE)
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
-=>
-	(build BLDG-TURRET-LINE)
-	(do-nothing) ; RAID diagnostics disabled
-)
-
-(defrule
-	(building-type-count-total BLDG-GOVTCTR > 5)
-	(building-type-count-total BLDG-TURRET-LINE < 10)
-	(not (goal openingstyle STYLE-DEFENSIVE))
-	(not (goal attackTSAhold EXHAUSTED))
-	(can-build BLDG-TURRET-LINE)
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
-=>
-	(build BLDG-TURRET-LINE)
-	(do-nothing) ; RAID diagnostics disabled
-)
-
-(defrule
-	(building-type-count-total BLDG-GOVTCTR > 5)
-	(building-type-count-total BLDG-TURRET-LINE < 8)
-	(not (goal openingstyle STYLE-DEFENSIVE))
-	(not (goal attackTSAhold EXHAUSTED))
-	(can-build BLDG-TURRET-LINE)
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
-=>
-	(build BLDG-TURRET-LINE)
-	(do-nothing) ; RAID diagnostics disabled
 )
 
 ; Outside TSA, keep a smaller home shell.
 (defrule
-	(building-type-count-total BLDG-GOVTCTR < 3)
 	(goal attackTSAhold EXHAUSTED)
-	(can-build BLDG-GOVTCTR)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count-total BLDG-GOVTCTR < 3)
+	(building-type-count-total BLDG-MAIN >= 3) ; 3 CCs before more Fortresses (tester 2026-12-03)
+	(can-build BLDG-GOVTCTR)
 =>
 	(build BLDG-GOVTCTR)
 )
 
+; Build BLDG-MISSILE-LINE (< 8)
 (defrule
+	(goal attackTSAhold EXHAUSTED)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
 	(building-type-count-total BLDG-GOVTCTR > 4)
 	(building-type-count-total BLDG-MISSILE-LINE < 8)
 	(building-type-count-total BLDG-SHLDGEN > 1)
-	(goal attackTSAhold EXHAUSTED)
 	(can-build BLDG-MISSILE-LINE)
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
 =>
 	(build BLDG-MISSILE-LINE)
-)
-
-(defrule
-	(building-type-count-total BLDG-GOVTCTR > 4)
-	(building-type-count-total BLDG-TURRET-LINE < 6)
-	(building-type-count-total BLDG-SHLDGEN > 1)
-	(goal attackTSAhold EXHAUSTED)
-	(can-build BLDG-TURRET-LINE)
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
-=>
-	(build BLDG-TURRET-LINE)
-	(do-nothing) ; RAID diagnostics disabled
-)
-
-(defrule
-	(building-type-count-total BLDG-GOVTCTR > 4)
-	(building-type-count-total BLDG-TURRET-LINE < 4)
-	(building-type-count-total BLDG-SHLDGEN > 1)
-	(goal attackTSAhold EXHAUSTED)
-	(can-build BLDG-TURRET-LINE)
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
-=>
-	(build BLDG-TURRET-LINE)
-	(do-nothing) ; RAID diagnostics disabled
-)
-
-; Defensive fortification plan should top out at six laser turrets instead of
-; drifting into the larger TSA/home-defense caps meant for the other openings.
-(defrule
-	(goal openingstyle STYLE-DEFENSIVE)
-	(building-type-count-total BLDG-TURRET-LINE < 6)
-	(can-build BLDG-TURRET-LINE)
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
-=>
-	(build BLDG-TURRET-LINE)
-	(do-nothing) ; RAID diagnostics disabled
-)
-
-(defrule
-	(goal openingstyle STYLE-DEFENSIVE)
-	(building-type-count-total BLDG-TURRET-LINE < 4)
-	(can-build BLDG-TURRET-LINE)
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
-=>
-	(build BLDG-TURRET-LINE)
-	(do-nothing) ; RAID diagnostics disabled
-)
-
-; Rich TL4 forward laser turret support for established forward bases.
-(defrule
-	(current-age == tech-level-4)
-	(current-age-time > 600)
-	(goal forward-ground-core YES)
-	(building-type-count-total BLDG-POWERCORE >= 5)
-	(building-type-count-total BLDG-TURRET-LINE < 14)
-	(military-population >= MIL_POP_B)
-	(carbon-amount > 1800)
-	(can-build-with-escrow BLDG-TURRET-LINE)
-	(not (goal buildpause YES))
-=>
-	(release-escrow carbon)
-	(build-forward BLDG-TURRET-LINE)
 )
 
 #end-if
@@ -803,39 +651,57 @@
 ; locked behind research. All difficulties maintain a small battery shell.
 
 (defrule
-	(can-build BLDG-AABATTERY)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
 	(building-type-count-total BLDG-AABATTERY < 3)
 	(or
 		(not (town-under-attack))
 		(goal openingstyle STYLE-DEFENSIVE)
 	)
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
+	(or
+		(not (current-age == tech-level-3))
+		(or
+			(building-type-count-total BLDG-MAIN >= 3)
+			(goal special-map WATER)
+		)
+	) ; TL3: after 3 CCs (2026-12-05)
+	(can-build BLDG-AABATTERY)
 =>
 	(build BLDG-AABATTERY)
 )
 
 #load-if-not-defined DIFFICULTY-EASIEST
 
-; Higher difficulties maintain four in TL3 and six in TL4.
+; Higher difficulties maintain four in TL3 (after 3 CCs, 2026-12-05) and six in TL4.
 (defrule
-	(can-build BLDG-AABATTERY)
-	(or
-		(and
-			(current-age == tech-level-3)
-			(building-type-count-total BLDG-AABATTERY < 4)
-		)
-		(and
-			(current-age == tech-level-4)
-			(building-type-count-total BLDG-AABATTERY < 6)
-		)
-	)
+	(current-age == tech-level-3)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
+	(building-type-count-total BLDG-AABATTERY < 4)
 	(or
 		(not (town-under-attack))
 		(goal openingstyle STYLE-DEFENSIVE)
 	)
+	(or
+		(building-type-count-total BLDG-MAIN >= 3)
+		(goal special-map WATER)
+	)
+	(can-build BLDG-AABATTERY)
+=>
+	(build BLDG-AABATTERY)
+)
+
+; Build BLDG-AABATTERY (< 6) - TL4
+(defrule
+	(current-age == tech-level-4)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count-total BLDG-AABATTERY < 6)
+	(or
+		(not (town-under-attack))
+		(goal openingstyle STYLE-DEFENSIVE)
+	)
+	(can-build BLDG-AABATTERY)
 =>
 	(build BLDG-AABATTERY)
 )
@@ -845,11 +711,11 @@
 
 ; Hard and Hardest build more while TSA is active.
 (defrule
-	(can-build BLDG-AABATTERY)
 	(not (goal attackTSAhold EXHAUSTED))
-	(building-type-count-total BLDG-AABATTERY < 10)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count-total BLDG-AABATTERY < 10)
+	(can-build BLDG-AABATTERY)
 =>
 	(build BLDG-AABATTERY)
 )
@@ -857,21 +723,22 @@
 ; Air alerts punch through escrow so the AI actually throws down the battery net.
 (defrule
 	(goal enemyairsighted AIR-ALERT-GUARD)
-	(building-type-count-total BLDG-AABATTERY < 8)
-	(can-build-with-escrow BLDG-AABATTERY)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count-total BLDG-AABATTERY < 8)
+	(can-build-with-escrow BLDG-AABATTERY)
 =>
 	(release-escrow carbon)
 	(build BLDG-AABATTERY)
 )
 
+; Build BLDG-AABATTERY (< 12)
 (defrule
 	(goal enemyairsighted AIR-ALERT-DANGER)
-	(building-type-count-total BLDG-AABATTERY < 12)
-	(can-build-with-escrow BLDG-AABATTERY)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
+	(building-type-count-total BLDG-AABATTERY < 12)
+	(can-build-with-escrow BLDG-AABATTERY)
 =>
 	(release-escrow carbon)
 	(build BLDG-AABATTERY)
@@ -883,14 +750,14 @@
 	(current-age == tech-level-4)
 	(current-age-time > 600)
 	(goal forward-ground-core YES)
+	(carbon-amount > 2000)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
 	(building-type-count-total BLDG-POWERCORE >= 5)
 	(building-type-count-total BLDG-AABATTERY >= 3)
 	(building-type-count-total BLDG-AABATTERY < 12)
 	(military-population >= MIL_POP_B)
-	(carbon-amount > 2000)
 	(can-build-with-escrow BLDG-AABATTERY)
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
 =>
 	(release-escrow carbon)
 	(build-forward BLDG-AABATTERY)
@@ -905,149 +772,320 @@
 ; =====================================================
 
 (defrule
-        (current-age == tech-level-2)
-        (not (goal openingstyle STYLE-DEFENSIVE))
-        (goal wall-build YES)
-        (can-build-wall-with-escrow 2 BLDG-BARRIER-LINE)
-        (or
-                (can-afford-complete-wall 2 BLDG-BARRIER-LINE)
-                (metal-amount > 125)
-        )
+	(current-age == tech-level-2)
+	(not (goal openingstyle STYLE-DEFENSIVE))
+	(goal wall-build YES)
 	(goal buildpause NO)
+	(can-build-wall-with-escrow 2 BLDG-BARRIER-LINE)
+	(or
+		(can-afford-complete-wall 2 BLDG-BARRIER-LINE)
+		(metal-amount > 125)
+	)
 =>
-        (release-escrow metal)
-        (build-wall 2 BLDG-BARRIER-LINE)
+	(release-escrow metal)
+	(build-wall 2 BLDG-BARRIER-LINE)
 )
 
+; Build wall/gate - Defensive TL2
 (defrule
-        (goal openingstyle STYLE-DEFENSIVE)
-        (current-age == tech-level-2)
-        (goal wall-build YES)
-        (can-build-wall-with-escrow 1 BLDG-BARRIER-LINE)
-        (or
-                (can-afford-complete-wall 1 BLDG-BARRIER-LINE)
-                (metal-amount > 125)
-        )
+	(goal openingstyle STYLE-DEFENSIVE)
+	(current-age == tech-level-2)
+	(goal wall-build YES)
 	(goal buildpause NO)
+	(can-build-wall-with-escrow 1 BLDG-BARRIER-LINE)
+	(or
+		(can-afford-complete-wall 1 BLDG-BARRIER-LINE)
+		(metal-amount > 125)
+	)
 =>
-        (release-escrow metal)
-        (build-wall 1 BLDG-BARRIER-LINE)
+	(release-escrow metal)
+	(build-wall 1 BLDG-BARRIER-LINE)
 )
 
+; Build wall/gate
 (defrule
-        (goal wall-build YES)
-        (not (goal openingstyle STYLE-DEFENSIVE))
-        (can-build-wall-with-escrow 2 BLDG-BARRIER-LINE)
-        (or
-                (can-afford-complete-wall 2 BLDG-BARRIER-LINE)
-                (metal-amount > 300)
-        )
+	(goal wall-build YES)
+	(not (goal openingstyle STYLE-DEFENSIVE))
 	(goal buildpause NO)
+	(can-build-wall-with-escrow 2 BLDG-BARRIER-LINE)
+	(or
+		(can-afford-complete-wall 2 BLDG-BARRIER-LINE)
+		(metal-amount > 300)
+	)
 =>
-        (release-escrow metal)
-        (build-wall 2 BLDG-BARRIER-LINE)
+	(release-escrow metal)
+	(build-wall 2 BLDG-BARRIER-LINE)
 )
 
+; Build wall/gate - Defensive
 (defrule
-        (goal openingstyle STYLE-DEFENSIVE)
-        (goal wall-build YES)
-        (can-build-wall-with-escrow 1 BLDG-BARRIER-LINE)
-        (or
-                (can-afford-complete-wall 1 BLDG-BARRIER-LINE)
-                (metal-amount > 300)
-        )
+	(goal openingstyle STYLE-DEFENSIVE)
+	(goal wall-build YES)
 	(goal buildpause NO)
+	(can-build-wall-with-escrow 1 BLDG-BARRIER-LINE)
+	(or
+		(can-afford-complete-wall 1 BLDG-BARRIER-LINE)
+		(metal-amount > 300)
+	)
 =>
-        (release-escrow metal)
-        (build-wall 1 BLDG-BARRIER-LINE)
+	(release-escrow metal)
+	(build-wall 1 BLDG-BARRIER-LINE)
 )
 
+; Build wall/gate
 (defrule
-        (goal wall-build NO)
-        (not (goal openingstyle STYLE-DEFENSIVE))
-        (building-type-count-total BLDG-GATE > 0)
-        (wall-completed-percentage 2 >= 75)
-        (wall-completed-percentage 2 < 100)
-        (can-build-wall-with-escrow 2 BLDG-BARRIER-LINE)
+	(goal wall-build NO)
+	(not (goal openingstyle STYLE-DEFENSIVE))
 	(goal buildpause NO)
+	(building-type-count-total BLDG-GATE > 0)
+	(wall-completed-percentage 2 >= 75)
+	(wall-completed-percentage 2 < 100)
+	(can-build-wall-with-escrow 2 BLDG-BARRIER-LINE)
 =>
-        (release-escrow metal)
-        (build-wall 2 BLDG-BARRIER-LINE)
+	(release-escrow metal)
+	(build-wall 2 BLDG-BARRIER-LINE)
 )
 
+; Build wall/gate - Defensive
 (defrule
-        (goal openingstyle STYLE-DEFENSIVE)
-        (goal wall-build NO)
-        (building-type-count-total BLDG-GATE > 0)
-        (wall-completed-percentage 1 >= 75)
-        (wall-completed-percentage 1 < 100)
-        (can-build-wall-with-escrow 1 BLDG-BARRIER-LINE)
+	(goal openingstyle STYLE-DEFENSIVE)
+	(goal wall-build NO)
 	(goal buildpause NO)
+	(building-type-count-total BLDG-GATE > 0)
+	(wall-completed-percentage 1 >= 75)
+	(wall-completed-percentage 1 < 100)
+	(can-build-wall-with-escrow 1 BLDG-BARRIER-LINE)
 =>
-        (release-escrow metal)
-        (build-wall 1 BLDG-BARRIER-LINE)
+	(release-escrow metal)
+	(build-wall 1 BLDG-BARRIER-LINE)
 )
 
+; Build wall/gate
 (defrule
-        (goal wall-build YES)
-        (not (goal openingstyle STYLE-DEFENSIVE))
-        (building-type-count-total BLDG-GATE < 10)
-        (can-build-gate-with-escrow 2)
+	(goal wall-build YES)
+	(not (goal openingstyle STYLE-DEFENSIVE))
 	(goal buildpause NO)
+	(building-type-count-total BLDG-GATE < 10)
+	(can-build-gate-with-escrow 2)
 =>
-        (release-escrow metal)
-        (build-gate 2)
+	(release-escrow metal)
+	(build-gate 2)
 )
 
+; Build wall/gate - Defensive
 (defrule
-        (goal openingstyle STYLE-DEFENSIVE)
-        (goal wall-build YES)
-        (building-type-count-total BLDG-GATE < 10)
-        (can-build-gate-with-escrow 1)
+	(goal openingstyle STYLE-DEFENSIVE)
+	(goal wall-build YES)
 	(goal buildpause NO)
+	(building-type-count-total BLDG-GATE < 10)
+	(can-build-gate-with-escrow 1)
 =>
-        (release-escrow metal)
-        (build-gate 1)
+	(release-escrow metal)
+	(build-gate 1)
 )
 
+; Set wall-build=NO
 (defrule
-        (goal wall-build YES)
-        (not (goal openingstyle STYLE-DEFENSIVE))
-        (wall-completed-percentage 2 == 100)
-        (building-type-count-total BLDG-GATE == 0)
+	(goal wall-build YES)
+	(not (goal openingstyle STYLE-DEFENSIVE))
+	(building-type-count-total BLDG-GATE == 0)
+	(wall-completed-percentage 2 == 100)
 =>
-        (delete-complete-building BLDG-BARRIER-LINE)
-        (set-goal wall-build NO)
+	(delete-complete-building BLDG-BARRIER-LINE)
+	(set-goal wall-build NO)
 )
 
+; Set wall-build=NO - Defensive
 (defrule
-        (goal openingstyle STYLE-DEFENSIVE)
-        (goal wall-build YES)
-        (wall-completed-percentage 1 == 100)
-        (building-type-count-total BLDG-GATE == 0)
+	(goal openingstyle STYLE-DEFENSIVE)
+	(goal wall-build YES)
+	(building-type-count-total BLDG-GATE == 0)
+	(wall-completed-percentage 1 == 100)
 =>
-        (delete-complete-building BLDG-BARRIER-LINE)
-        (set-goal wall-build NO)
+	(delete-complete-building BLDG-BARRIER-LINE)
+	(set-goal wall-build NO)
 )
 
+; Set wall-build=NO
 (defrule
-        (goal wall-build YES)
-        (not (goal openingstyle STYLE-DEFENSIVE))
-        (wall-completed-percentage 2 == 100)
+	(goal wall-build YES)
+	(not (goal openingstyle STYLE-DEFENSIVE))
+	(wall-completed-percentage 2 == 100)
 =>
-        (set-goal wall-build NO)
+	(set-goal wall-build NO)
 )
 
+; Set wall-build=NO - Defensive
 (defrule
-        (goal openingstyle STYLE-DEFENSIVE)
-        (goal wall-build YES)
-        (wall-completed-percentage 1 == 100)
+	(goal openingstyle STYLE-DEFENSIVE)
+	(goal wall-build YES)
+	(wall-completed-percentage 1 == 100)
 =>
-        (set-goal wall-build NO)
+	(set-goal wall-build NO)
 )
 
 ; wall-completed-percentage goes up to exactly 50% it seems, no higher
 ; it also counts foundations, so if all the foundations are laid, wall-completed-percentage reports 100
+
+; Existing live mines occupy the same two-mine spending budget.
+(defrule
+	(current-age == tech-level-2)
+	(player-number 1)
+	(goal tl2-mine-orders 0)
+	(cc-players-unit-type-count 1 RAID-MINE-UNIT >= 2)
+=>
+	(set-goal tl2-mine-orders 2)
+)
+
+; Set tl2-mine-orders=1 - TL2
+(defrule
+	(current-age == tech-level-2)
+	(player-number 1)
+	(goal tl2-mine-orders 0)
+	(cc-players-unit-type-count 1 RAID-MINE-UNIT >= 1)
+=>
+	(set-goal tl2-mine-orders 1)
+)
+
+; Set tl2-mine-orders=2 - TL2
+(defrule
+	(current-age == tech-level-2)
+	(player-number 2)
+	(goal tl2-mine-orders 0)
+	(cc-players-unit-type-count 2 RAID-MINE-UNIT >= 2)
+=>
+	(set-goal tl2-mine-orders 2)
+)
+
+; Set tl2-mine-orders=1 - TL2
+(defrule
+	(current-age == tech-level-2)
+	(player-number 2)
+	(goal tl2-mine-orders 0)
+	(cc-players-unit-type-count 2 RAID-MINE-UNIT >= 1)
+=>
+	(set-goal tl2-mine-orders 1)
+)
+
+; Set tl2-mine-orders=2 - TL2
+(defrule
+	(current-age == tech-level-2)
+	(player-number 3)
+	(goal tl2-mine-orders 0)
+	(cc-players-unit-type-count 3 RAID-MINE-UNIT >= 2)
+=>
+	(set-goal tl2-mine-orders 2)
+)
+
+; Set tl2-mine-orders=1 - TL2
+(defrule
+	(current-age == tech-level-2)
+	(player-number 3)
+	(goal tl2-mine-orders 0)
+	(cc-players-unit-type-count 3 RAID-MINE-UNIT >= 1)
+=>
+	(set-goal tl2-mine-orders 1)
+)
+
+; Set tl2-mine-orders=2 - TL2
+(defrule
+	(current-age == tech-level-2)
+	(player-number 4)
+	(goal tl2-mine-orders 0)
+	(cc-players-unit-type-count 4 RAID-MINE-UNIT >= 2)
+=>
+	(set-goal tl2-mine-orders 2)
+)
+
+; Set tl2-mine-orders=1 - TL2
+(defrule
+	(current-age == tech-level-2)
+	(player-number 4)
+	(goal tl2-mine-orders 0)
+	(cc-players-unit-type-count 4 RAID-MINE-UNIT >= 1)
+=>
+	(set-goal tl2-mine-orders 1)
+)
+
+; Set tl2-mine-orders=2 - TL2
+(defrule
+	(current-age == tech-level-2)
+	(player-number 5)
+	(goal tl2-mine-orders 0)
+	(cc-players-unit-type-count 5 RAID-MINE-UNIT >= 2)
+=>
+	(set-goal tl2-mine-orders 2)
+)
+
+; Set tl2-mine-orders=1 - TL2
+(defrule
+	(current-age == tech-level-2)
+	(player-number 5)
+	(goal tl2-mine-orders 0)
+	(cc-players-unit-type-count 5 RAID-MINE-UNIT >= 1)
+=>
+	(set-goal tl2-mine-orders 1)
+)
+
+; Set tl2-mine-orders=2 - TL2
+(defrule
+	(current-age == tech-level-2)
+	(player-number 6)
+	(goal tl2-mine-orders 0)
+	(cc-players-unit-type-count 6 RAID-MINE-UNIT >= 2)
+=>
+	(set-goal tl2-mine-orders 2)
+)
+
+; Set tl2-mine-orders=1 - TL2
+(defrule
+	(current-age == tech-level-2)
+	(player-number 6)
+	(goal tl2-mine-orders 0)
+	(cc-players-unit-type-count 6 RAID-MINE-UNIT >= 1)
+=>
+	(set-goal tl2-mine-orders 1)
+)
+
+; Set tl2-mine-orders=2 - TL2
+(defrule
+	(current-age == tech-level-2)
+	(player-number 7)
+	(goal tl2-mine-orders 0)
+	(cc-players-unit-type-count 7 RAID-MINE-UNIT >= 2)
+=>
+	(set-goal tl2-mine-orders 2)
+)
+
+; Set tl2-mine-orders=1 - TL2
+(defrule
+	(current-age == tech-level-2)
+	(player-number 7)
+	(goal tl2-mine-orders 0)
+	(cc-players-unit-type-count 7 RAID-MINE-UNIT >= 1)
+=>
+	(set-goal tl2-mine-orders 1)
+)
+
+; Set tl2-mine-orders=2 - TL2
+(defrule
+	(current-age == tech-level-2)
+	(player-number 8)
+	(goal tl2-mine-orders 0)
+	(cc-players-unit-type-count 8 RAID-MINE-UNIT >= 2)
+=>
+	(set-goal tl2-mine-orders 2)
+)
+
+; Set tl2-mine-orders=1 - TL2
+(defrule
+	(current-age == tech-level-2)
+	(player-number 8)
+	(goal tl2-mine-orders 0)
+	(cc-players-unit-type-count 8 RAID-MINE-UNIT >= 1)
+=>
+	(set-goal tl2-mine-orders 1)
+)
 
 ; TL2 mine defense; placement is engine controlled.
 ; Count spawned mines by explicit owner. Do not mix construction objects with
@@ -1058,106 +1096,100 @@
 	(set-goal raid-mine-open NO)
 )
 
+; Set raid-mine-open=YES
 (defrule
 	(player-number 1)
-	(cc-players-unit-type-count 1 RAID-MINE-UNIT < 5)
+	(cc-players-unit-type-count 1 RAID-MINE-UNIT < 2)
 =>
 	(set-goal raid-mine-open YES)
 )
 
+; Set raid-mine-open=YES
 (defrule
 	(player-number 2)
-	(cc-players-unit-type-count 2 RAID-MINE-UNIT < 5)
+	(cc-players-unit-type-count 2 RAID-MINE-UNIT < 2)
 =>
 	(set-goal raid-mine-open YES)
 )
 
+; Set raid-mine-open=YES
 (defrule
 	(player-number 3)
-	(cc-players-unit-type-count 3 RAID-MINE-UNIT < 5)
+	(cc-players-unit-type-count 3 RAID-MINE-UNIT < 2)
 =>
 	(set-goal raid-mine-open YES)
 )
 
+; Set raid-mine-open=YES
 (defrule
 	(player-number 4)
-	(cc-players-unit-type-count 4 RAID-MINE-UNIT < 5)
+	(cc-players-unit-type-count 4 RAID-MINE-UNIT < 2)
 =>
 	(set-goal raid-mine-open YES)
 )
 
+; Set raid-mine-open=YES
 (defrule
 	(player-number 5)
-	(cc-players-unit-type-count 5 RAID-MINE-UNIT < 5)
+	(cc-players-unit-type-count 5 RAID-MINE-UNIT < 2)
 =>
 	(set-goal raid-mine-open YES)
 )
 
+; Set raid-mine-open=YES
 (defrule
 	(player-number 6)
-	(cc-players-unit-type-count 6 RAID-MINE-UNIT < 5)
+	(cc-players-unit-type-count 6 RAID-MINE-UNIT < 2)
 =>
 	(set-goal raid-mine-open YES)
 )
 
+; Set raid-mine-open=YES
 (defrule
 	(player-number 7)
-	(cc-players-unit-type-count 7 RAID-MINE-UNIT < 5)
+	(cc-players-unit-type-count 7 RAID-MINE-UNIT < 2)
 =>
 	(set-goal raid-mine-open YES)
 )
 
+; Set raid-mine-open=YES
 (defrule
 	(player-number 8)
-	(cc-players-unit-type-count 8 RAID-MINE-UNIT < 5)
+	(cc-players-unit-type-count 8 RAID-MINE-UNIT < 2)
 =>
 	(set-goal raid-mine-open YES)
 )
 
-
+; Build RAID-MINE - TL2
 (defrule
 	(current-age == tech-level-2)
 	(goal raid-build-open YES)
-	(or
-		(building-type-count BLDG-DROPCARBON >= 1)
-		(or
-			(building-type-count BLDG-DROPNOVA >= 1)
-			(building-type-count BLDG-TURRET-LINE >= 1)
-		)
-	)
 	(not (goal buildpause YES))
 	(carbon-amount > 300)
 	(goal raid-mine-open YES)
+	(goal tl2-mine-orders 0)
+	(building-type-count BLDG-WARCTR > 0)
+	(building-type-count BLDG-TRAINMECH > 0)
 	(can-build RAID-MINE)
 =>
 	(set-builders-type RAID-MINE 1)
 	(build RAID-MINE)
+	(set-goal tl2-mine-orders 1)
 )
 
+; Build RAID-MINE - TL2
 (defrule
 	(current-age == tech-level-2)
-	(building-type-count BLDG-TURRET-LINE >= 1)
-	(goal raid-turret-progress 0)
+	(goal raid-build-open YES)
+	(not (goal buildpause YES))
+	(carbon-amount > 300)
+	(goal raid-mine-open YES)
+	(goal tl2-mine-orders 1)
+	(building-type-count BLDG-WARCTR > 0)
+	(building-type-count BLDG-TRAINMECH > 0)
+	(can-build RAID-MINE)
 =>
-	(set-goal raid-turret-progress 1)
-	(do-nothing) ; RAID diagnostics disabled
+	(set-builders-type RAID-MINE 1)
+	(build RAID-MINE)
+	(set-goal tl2-mine-orders 2)
 )
-
-(defrule
-	(current-age == tech-level-2)
-	(building-type-count BLDG-TURRET-LINE >= 2)
-	(goal raid-turret-progress 1)
-=>
-	(set-goal raid-turret-progress 2)
-	(do-nothing) ; RAID diagnostics disabled
-)
-
-(defrule
-	(current-age == tech-level-2)
-	(building-type-count BLDG-TURRET-LINE >= 3)
-	(goal raid-turret-progress 2)
-=>
-	(set-goal raid-turret-progress 3)
-	(do-nothing) ; RAID diagnostics disabled
-)
-

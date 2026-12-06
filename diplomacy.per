@@ -4,7 +4,7 @@
 ;   Mirrors diplomacy state and handles alliance, enemy, and tribute behavior.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 0: SETUP
@@ -18,12 +18,13 @@
 ; =====================================================
 
 #load-if-not-defined TEAMS-LOCKED
+; Start timer t-chathelp
 (defrule
-        (true)
+	(true)
 =>
-        (disable-timer t-chathelp)
-        (enable-timer t-chathelp 120)
-        (disable-self)
+	(disable-timer t-chathelp)
+	(enable-timer t-chathelp 120)
+	(disable-self)
 )
 
 ; =====================================================
@@ -31,57 +32,62 @@
 ; =====================================================
 
 (defrule
-        (current-age >= tech-level-2)
-        (players-stance any-computer-ally neutral)
-		(goal scn-detected NO)
-		(game-time > 20)
+	(current-age >= tech-level-2)
+	(goal scn-detected NO)
+	(game-time > 20)
+	(players-stance any-computer-ally neutral)
 =>
-        (set-stance this-any-computer-ally neutral)
+	(set-stance this-any-computer-ally neutral)
 )
 
+; Set stance - TL2+
 (defrule
-        (current-age >= tech-level-2)
-        (players-stance any-computer-ally enemy)
-		(goal scn-detected NO)
-		(game-time > 20)
+	(current-age >= tech-level-2)
+	(goal scn-detected NO)
+	(game-time > 20)
+	(players-stance any-computer-ally enemy)
 =>
-        (set-stance this-any-computer-ally enemy)
+	(set-stance this-any-computer-ally enemy)
 )
 
+; Set stance - TL2+
 (defrule
-        (current-age >= tech-level-2)
-        (players-stance any-computer-neutral ally)
-		(goal scn-detected NO)
-		(game-time > 20)
+	(current-age >= tech-level-2)
+	(goal scn-detected NO)
+	(game-time > 20)
+	(players-stance any-computer-neutral ally)
 =>
-        (set-stance this-any-computer-neutral ally)
+	(set-stance this-any-computer-neutral ally)
 )
 
+; Set stance - TL2+
 (defrule
-        (current-age >= tech-level-2)
-        (players-stance any-computer-neutral enemy)
-		(goal scn-detected NO)
-		(game-time > 20)
+	(current-age >= tech-level-2)
+	(goal scn-detected NO)
+	(game-time > 20)
+	(players-stance any-computer-neutral enemy)
 =>
-        (set-stance this-any-computer-neutral enemy)
+	(set-stance this-any-computer-neutral enemy)
 )
 
+; Set stance - TL2+
 (defrule
-        (current-age >= tech-level-2)
-        (players-stance any-computer-enemy ally)
-		(goal scn-detected NO)
-		(game-time > 20)
+	(current-age >= tech-level-2)
+	(goal scn-detected NO)
+	(game-time > 20)
+	(players-stance any-computer-enemy ally)
 =>
-        (set-stance this-any-computer-enemy ally)
+	(set-stance this-any-computer-enemy ally)
 )
 
+; Set stance - TL2+
 (defrule
-        (current-age >= tech-level-2)
-        (players-stance any-computer-enemy neutral)
-		(goal scn-detected NO)
-		(game-time > 20)
+	(current-age >= tech-level-2)
+	(goal scn-detected NO)
+	(game-time > 20)
+	(players-stance any-computer-enemy neutral)
 =>
-        (set-stance this-any-computer-enemy neutral)
+	(set-stance this-any-computer-enemy neutral)
 )
 
 ; =====================================================
@@ -99,183 +105,185 @@
 
 ; If a human player does not go neutral at our request.
 (defrule
-        (goal get-mad NO)
-        (timer-triggered t-chathelp)
-        (players-stance any-human-neutral enemy)
+	(goal get-mad NO)
+	(timer-triggered t-chathelp)
+	(players-stance any-human-neutral enemy)
 =>
-        (chat-to-player-using-id this-any-human-neutral 22027)
-                ;"41 We are Neutral to you.  Please set your diplomacy to Neutral to us."
-        (disable-timer t-chathelp)
-        (enable-timer t-chathelp 120)
-        (set-goal get-mad ANGRY)
+	(chat-to-player-using-id this-any-human-neutral 22027)
+	;"41 We are Neutral to you.  Please set your diplomacy to Neutral to us."
+	(disable-timer t-chathelp)
+	(enable-timer t-chathelp 120)
+	(set-goal get-mad ANGRY)
 )
 
+; Chat
 (defrule
-        (or
-                (goal get-mad ANGRY) 
-                (or
-                        (goal get-mad ANGRIER)
-                        (goal get-mad ANGRIEST)
-                )
-        )
-        (or
-                (players-stance any-human-neutral neutral)
-                (players-stance any-human-neutral ally)
-        )
+	(or
+		(goal get-mad ANGRY)
+		(or
+			(goal get-mad ANGRIER)
+			(goal get-mad ANGRIEST)
+		)
+	)
+	(or
+		(players-stance any-human-neutral neutral)
+		(players-stance any-human-neutral ally)
+	)
 =>
-        (chat-to-player-using-id this-any-human-neutral 22028)
-                ;"39 Welcome aboard."
-        (disable-timer t-chathelp)
-        (enable-timer t-chathelp 120)
-        (set-goal get-mad NO)
+	(chat-to-player-using-id this-any-human-neutral 22028)
+	;"39 Welcome aboard."
+	(disable-timer t-chathelp)
+	(enable-timer t-chathelp 120)
+	(set-goal get-mad NO)
 )
 
+; Chat
 (defrule
-        (goal get-mad ANGRY)
-        (timer-triggered t-chathelp)
-        (players-stance any-human-neutral enemy)
+	(goal get-mad ANGRY)
+	(timer-triggered t-chathelp)
+	(players-stance any-human-neutral enemy)
 =>
-        (set-goal get-mad ANGRIER)
-        (disable-timer t-chathelp)
-        (enable-timer t-chathelp 120)
-        (chat-to-player-using-id this-any-human-neutral 22030)
-                ;"41 So you choose to ignore my good will?  I'll give you one more chance."
+	(set-goal get-mad ANGRIER)
+	(disable-timer t-chathelp)
+	(enable-timer t-chathelp 120)
+	(chat-to-player-using-id this-any-human-neutral 22030)
+;"41 So you choose to ignore my good will?  I'll give you one more chance."
 )
 
+; Chat
 (defrule
-        (goal get-mad ANGRIER)
-        (timer-triggered t-chathelp)
-        (players-stance any-human-neutral enemy)
+	(goal get-mad ANGRIER)
+	(timer-triggered t-chathelp)
+	(players-stance any-human-neutral enemy)
 =>
-        (set-goal get-mad ANGRIEST)
-        (disable-timer t-chathelp)
-        (enable-timer t-chathelp 120)
-        (chat-to-player-using-id this-any-human-neutral 22032)
-                ;"41 You do not have any other alternative - set your stance to Neutral towards me."
+	(set-goal get-mad ANGRIEST)
+	(disable-timer t-chathelp)
+	(enable-timer t-chathelp 120)
+	(chat-to-player-using-id this-any-human-neutral 22032)
+;"41 You do not have any other alternative - set your stance to Neutral towards me."
 )
 
+; Chat
 (defrule
-        (goal get-mad ANGRIEST)
-        (timer-triggered t-chathelp)
-        (players-stance any-human-neutral enemy)
+	(goal get-mad ANGRIEST)
+	(timer-triggered t-chathelp)
+	(players-stance any-human-neutral enemy)
 =>
-        (set-goal get-mad YES)
-        (chat-to-player-using-id this-any-human-neutral 22025)
-                ;"40 We do not look kindly on your lack of good faith." 
-        (set-stance this-any-human-neutral enemy)
-        (set-stance every-computer ally)
-        (disable-timer t-chathelp)
-        (disable-self)
+	(set-goal get-mad YES)
+	(chat-to-player-using-id this-any-human-neutral 22025)
+	;"40 We do not look kindly on your lack of good faith."
+	(set-stance this-any-human-neutral enemy)
+	(set-stance every-computer ally)
+	(disable-timer t-chathelp)
+	(disable-self)
 )
 
 ; If an ally turns on us by going neutral.
 (defrule
-        (goal get-mad NO)
-        (players-stance any-human-ally neutral)
-        ;(players-stance any-human-ally enemy)
+	(goal get-mad NO)
+	(players-stance any-human-ally neutral)
+;(players-stance any-human-ally enemy)
 =>
-        ;(chat-to-player-using-id this-any-human-ally 22147) ;"39 I have professed my friendship.  Now set your stance to Ally as well."
-		(chat-to-player this-any-human-ally "89 You are my Ally! Please set your stance to Ally as well.")
-        (disable-timer t-chathelp)
-        (enable-timer t-chathelp 30)
-        (set-goal get-mad ANGRY)
+	(chat-to-player this-any-human-ally "89 You are my Ally! Please set your stance to Ally as well.")
+	(disable-timer t-chathelp)
+	(enable-timer t-chathelp 30)
+	(set-goal get-mad ANGRY)
 )
 
 ; If an ally turns enemy, skip the first warning stage.
 (defrule
-        (goal get-mad NO)
-        ; (players-stance any-human-ally neutral)
-        (players-stance any-human-ally enemy)
+	(goal get-mad NO)
+	; (players-stance any-human-ally neutral)
+	(players-stance any-human-ally enemy)
 =>
-        (set-goal get-mad ANGRIER)
-        (disable-timer t-chathelp)
-        (enable-timer t-chathelp 30)
-        ;(chat-to-player-using-id this-any-human-ally 22149) ;"41 I sense a deception.  You're still not my Ally?"
-		(chat-to-player this-any-human-ally "243 I sense a deception. Please set your stance towards me to Ally!")
+	(set-goal get-mad ANGRIER)
+	(disable-timer t-chathelp)
+	(enable-timer t-chathelp 30)
+	(chat-to-player this-any-human-ally "243 I sense a deception. Please set your stance towards me to Ally!")
 )
 
+; Chat "202 Thank you for remaining my Ally."
 (defrule
-        (or
-                (goal get-mad ANGRY) 
-                (or
-                        (goal get-mad ANGRIER)
-                        (goal get-mad ANGRIEST)
-                )
-        )
-        (players-stance any-human-ally ally)
+	(or
+		(goal get-mad ANGRY)
+		(or
+			(goal get-mad ANGRIER)
+			(goal get-mad ANGRIEST)
+		)
+	)
+	(players-stance any-human-ally ally)
 =>
-        ; (chat-to-player-using-id this-any-human-ally 22148) ;"39 Thanks for remaining my Ally."
-		(chat-to-player this-any-human-ally "202 Thank you for remaining my Ally.")
-        (disable-timer t-chathelp)
-        (enable-timer t-chathelp 120)
-        (set-goal get-mad NO)
+	(chat-to-player this-any-human-ally "202 Thank you for remaining my Ally.")
+	(disable-timer t-chathelp)
+	(enable-timer t-chathelp 120)
+	(set-goal get-mad NO)
 )
 
+; Chat "243 I sense a deception. Please set your stan..."
 (defrule
-        (goal get-mad ANGRY)
-        (timer-triggered t-chathelp)
-        (or
-                (players-stance any-human-ally neutral)
-                (players-stance any-human-ally enemy)
-        )
+	(goal get-mad ANGRY)
+	(timer-triggered t-chathelp)
+	(or
+		(players-stance any-human-ally neutral)
+		(players-stance any-human-ally enemy)
+	)
 =>
-        (set-goal get-mad ANGRIER)
-        (disable-timer t-chathelp)
-        (enable-timer t-chathelp 30)
-        ;(chat-to-player-using-id this-any-human-ally 22149) ;"41 I sense a deception.  You're still not my Ally?"
-		(chat-to-player this-any-human-ally "243 I sense a deception. Please set your stance towards me to Ally!")
+	(set-goal get-mad ANGRIER)
+	(disable-timer t-chathelp)
+	(enable-timer t-chathelp 30)
+	(chat-to-player this-any-human-ally "243 I sense a deception. Please set your stance towards me to Ally!")
 )
 
+; Chat "92 The Dark Side flows through you! Set your ..."
 (defrule
-        (goal get-mad ANGRIER)
-        (timer-triggered t-chathelp)
-        (or
-                (players-stance any-human-ally neutral)
-                (players-stance any-human-ally enemy)
-        )
+	(goal get-mad ANGRIER)
+	(timer-triggered t-chathelp)
+	(or
+		(players-stance any-human-ally neutral)
+		(players-stance any-human-ally enemy)
+	)
 =>
-        (set-goal get-mad ANGRIEST)
-        (disable-timer t-chathelp)
-        (enable-timer t-chathelp 30)
-        ;(chat-to-player-using-id this-any-human-ally 22151) ;"41 You're dark indeed.  I'm running out of patience."
-		(chat-to-player this-any-human-ally "92 The Dark Side flows through you! Set your stance to Ally. Now.")
+	(set-goal get-mad ANGRIEST)
+	(disable-timer t-chathelp)
+	(enable-timer t-chathelp 30)
+	(chat-to-player this-any-human-ally "92 The Dark Side flows through you! Set your stance to Ally. Now.")
 )
 
+; Chat "293 We do not look kindly on your lack of goo..."
 (defrule
-        (goal get-mad ANGRIEST)
-        (timer-triggered t-chathelp)
-        (or
-                (players-stance any-human-ally neutral)
-                (players-stance any-human-ally enemy)
-        )
+	(goal get-mad ANGRIEST)
+	(timer-triggered t-chathelp)
+	(or
+		(players-stance any-human-ally neutral)
+		(players-stance any-human-ally enemy)
+	)
 =>
-        (set-goal get-mad YES)
-        ; (chat-to-player-using-id this-any-human-ally 22025) ;"40 We do not look kindly on your lack of good faith." 
-		(chat-to-player this-any-human-ally "293 We do not look kindly on your lack of good faith.")
-        (set-stance this-any-human-ally enemy)
-        (set-stance every-computer ally)
-        (disable-timer t-chathelp)
-        (disable-self)
+	(set-goal get-mad YES)
+	(chat-to-player this-any-human-ally "293 We do not look kindly on your lack of good faith.")
+	(set-stance this-any-human-ally enemy)
+	(set-stance every-computer ally)
+	(disable-timer t-chathelp)
+	(disable-self)
 )
 
 ; If we are neutral to a human and no other bots remain, turn hostile.
 (defrule
-        (stance-toward any-human neutral)
-        (nor
-                (player-in-game any-computer-ally)
-                (or
-                        (player-in-game any-computer-enemy)
-                        (player-in-game any-computer-neutral)
-                )
-        )
-		(goal scn-detected NO)
+	(goal scn-detected NO)
+	(stance-toward any-human neutral)
+	(nor
+		(player-in-game any-computer-ally)
+		(or
+			(player-in-game any-computer-enemy)
+			(player-in-game any-computer-neutral)
+		)
+	)
 =>
-        (set-goal get-mad YES)
-        (chat-to-player-using-id this-any-human 22034)
-                ;"40 Your chances have just run out."
-        (set-stance this-any-human enemy)
-        (disable-timer t-chathelp)
-        (disable-self)
+	(set-goal get-mad YES)
+	(chat-to-player-using-id this-any-human 22034)
+	;"40 Your chances have just run out."
+	(set-stance this-any-human enemy)
+	(disable-timer t-chathelp)
+	(disable-self)
 )
 
 
@@ -299,6 +307,7 @@
 	(disable-self)
 )
 
+; Set 51=ally
 (defrule
 	(game-time < 10)
 	(not (player-number 1))
@@ -307,6 +316,7 @@
 	(set-goal 51 ally)
 	(disable-self)
 )
+; Set 51=neutral
 (defrule
 	(game-time < 10)
 	(not (player-number 1))
@@ -315,6 +325,7 @@
 	(set-goal 51 neutral)
 	(disable-self)
 )
+; Set 51=enemy
 (defrule
 	(game-time < 10)
 	(not (player-number 1))
@@ -324,6 +335,7 @@
 	(disable-self)
 )
 
+; Set 52=ally
 (defrule
 	(game-time < 10)
 	(not (player-number 2))
@@ -332,6 +344,7 @@
 	(set-goal 52 ally)
 	(disable-self)
 )
+; Set 52=neutral
 (defrule
 	(game-time < 10)
 	(not (player-number 2))
@@ -340,6 +353,7 @@
 	(set-goal 52 neutral)
 	(disable-self)
 )
+; Set 52=enemy
 (defrule
 	(game-time < 10)
 	(not (player-number 2))
@@ -349,6 +363,7 @@
 	(disable-self)
 )
 
+; Set 53=ally
 (defrule
 	(game-time < 10)
 	(not (player-number 3))
@@ -357,6 +372,7 @@
 	(set-goal 53 ally)
 	(disable-self)
 )
+; Set 53=neutral
 (defrule
 	(game-time < 10)
 	(not (player-number 3))
@@ -365,6 +381,7 @@
 	(set-goal 53 neutral)
 	(disable-self)
 )
+; Set 53=enemy
 (defrule
 	(game-time < 10)
 	(not (player-number 3))
@@ -374,6 +391,7 @@
 	(disable-self)
 )
 
+; Set 54=ally
 (defrule
 	(game-time < 10)
 	(not (player-number 4))
@@ -382,6 +400,7 @@
 	(set-goal 54 ally)
 	(disable-self)
 )
+; Set 54=neutral
 (defrule
 	(game-time < 10)
 	(not (player-number 4))
@@ -390,6 +409,7 @@
 	(set-goal 54 neutral)
 	(disable-self)
 )
+; Set 54=enemy
 (defrule
 	(game-time < 10)
 	(not (player-number 4))
@@ -399,6 +419,7 @@
 	(disable-self)
 )
 
+; Set 55=ally
 (defrule
 	(game-time < 10)
 	(not (player-number 5))
@@ -407,6 +428,7 @@
 	(set-goal 55 ally)
 	(disable-self)
 )
+; Set 55=neutral
 (defrule
 	(game-time < 10)
 	(not (player-number 5))
@@ -415,6 +437,7 @@
 	(set-goal 55 neutral)
 	(disable-self)
 )
+; Set 55=enemy
 (defrule
 	(game-time < 10)
 	(not (player-number 5))
@@ -424,6 +447,7 @@
 	(disable-self)
 )
 
+; Set 56=ally
 (defrule
 	(game-time < 10)
 	(not (player-number 6))
@@ -432,6 +456,7 @@
 	(set-goal 56 ally)
 	(disable-self)
 )
+; Set 56=neutral
 (defrule
 	(game-time < 10)
 	(not (player-number 6))
@@ -440,6 +465,7 @@
 	(set-goal 56 neutral)
 	(disable-self)
 )
+; Set 56=enemy
 (defrule
 	(game-time < 10)
 	(not (player-number 6))
@@ -449,6 +475,7 @@
 	(disable-self)
 )
 
+; Set 57=ally
 (defrule
 	(game-time < 10)
 	(not (player-number 7))
@@ -457,6 +484,7 @@
 	(set-goal 57 ally)
 	(disable-self)
 )
+; Set 57=neutral
 (defrule
 	(game-time < 10)
 	(not (player-number 7))
@@ -465,6 +493,7 @@
 	(set-goal 57 neutral)
 	(disable-self)
 )
+; Set 57=enemy
 (defrule
 	(game-time < 10)
 	(not (player-number 7))
@@ -474,6 +503,7 @@
 	(disable-self)
 )
 
+; Set 58=ally
 (defrule
 	(game-time < 10)
 	(not (player-number 8))
@@ -482,6 +512,7 @@
 	(set-goal 58 ally)
 	(disable-self)
 )
+; Set 58=neutral
 (defrule
 	(game-time < 10)
 	(not (player-number 8))
@@ -490,6 +521,7 @@
 	(set-goal 58 neutral)
 	(disable-self)
 )
+; Set 58=enemy
 (defrule
 	(game-time < 10)
 	(not (player-number 8))
@@ -508,15 +540,16 @@
 			(shared-goal treatytimer 1)
 		)
 	)
+	(game-time > 10)
 	(or
 		(stance-toward any-human neutral)
 		(stance-toward any-human enemy)
 	)
-	(game-time > 10)
 =>
 	(set-stance this-any-human ally)
 	(chat-to-player this-any-human "This alliance will last... for as long as the treaty.")
 )
+; Chat "BOT: This alliance will last... for as long a..."
 (defrule
 	(not
 		(or
@@ -524,11 +557,11 @@
 			(shared-goal treatytimer 1)
 		)
 	)
+	(game-time > 10)
 	(or
 		(stance-toward any-computer neutral)
 		(stance-toward any-computer enemy)
 	)
-	(game-time > 10)
 =>
 	(set-stance this-any-computer ally)
 	(chat-to-player this-any-computer "BOT: This alliance will last... for as long as the treaty.")
@@ -548,14 +581,16 @@
 	(set-stance 1 neutral)
 	(disable-self)
 )
+; Set stance
 (defrule
 	(shared-goal treatytimer 1)
 	(goal 51 enemy)
 =>
 	(set-stance 1 enemy)
-	(disable-self) 
+	(disable-self)
 )
 
+; Set stance
 (defrule
 	(shared-goal treatytimer 1)
 	(goal 52 neutral)
@@ -563,14 +598,16 @@
 	(set-stance 2 neutral)
 	(disable-self)
 )
+; Set stance
 (defrule
 	(shared-goal treatytimer 1)
 	(goal 52 enemy)
 =>
 	(set-stance 2 enemy)
-	(disable-self) 
+	(disable-self)
 )
 
+; Set stance
 (defrule
 	(shared-goal treatytimer 1)
 	(goal 53 neutral)
@@ -578,14 +615,16 @@
 	(set-stance 3 neutral)
 	(disable-self)
 )
+; Set stance
 (defrule
 	(shared-goal treatytimer 1)
 	(goal 53 enemy)
 =>
 	(set-stance 3 enemy)
-	(disable-self) 
+	(disable-self)
 )
 
+; Set stance
 (defrule
 	(shared-goal treatytimer 1)
 	(goal 54 neutral)
@@ -593,14 +632,16 @@
 	(set-stance 4 neutral)
 	(disable-self)
 )
+; Set stance
 (defrule
 	(shared-goal treatytimer 1)
 	(goal 54 enemy)
 =>
 	(set-stance 4 enemy)
-	(disable-self) 
+	(disable-self)
 )
 
+; Set stance
 (defrule
 	(shared-goal treatytimer 1)
 	(goal 55 neutral)
@@ -608,14 +649,16 @@
 	(set-stance 5 neutral)
 	(disable-self)
 )
+; Set stance
 (defrule
 	(shared-goal treatytimer 1)
 	(goal 55 enemy)
 =>
 	(set-stance 5 enemy)
-	(disable-self) 
+	(disable-self)
 )
 
+; Set stance
 (defrule
 	(shared-goal treatytimer 1)
 	(goal 56 neutral)
@@ -623,14 +666,16 @@
 	(set-stance 6 neutral)
 	(disable-self)
 )
+; Set stance
 (defrule
 	(shared-goal treatytimer 1)
 	(goal 56 enemy)
 =>
 	(set-stance 6 enemy)
-	(disable-self) 
+	(disable-self)
 )
 
+; Set stance
 (defrule
 	(shared-goal treatytimer 1)
 	(goal 57 neutral)
@@ -638,14 +683,16 @@
 	(set-stance 7 neutral)
 	(disable-self)
 )
+; Set stance
 (defrule
 	(shared-goal treatytimer 1)
 	(goal 57 enemy)
 =>
 	(set-stance 7 enemy)
-	(disable-self) 
+	(disable-self)
 )
 
+; Set stance
 (defrule
 	(shared-goal treatytimer 1)
 	(goal 58 neutral)
@@ -653,12 +700,13 @@
 	(set-stance 8 neutral)
 	(disable-self)
 )
+; Set stance
 (defrule
 	(shared-goal treatytimer 1)
 	(goal 58 enemy)
 =>
 	(set-stance 8 enemy)
-	(disable-self) 
+	(disable-self)
 )
 
 

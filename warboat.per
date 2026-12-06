@@ -4,7 +4,7 @@
 ;   Legacy late-game utility hooks retained under the warboat name.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
 ;	Chapter 0: SETUP
@@ -34,22 +34,24 @@
 	(set-goal lategamemaster DONE)
 )
 
+; Train SIEGE-CANNON-LINE (< 1) - TL4
 (defrule
 	(goal lategamecannon TWO)						; option a: as part of 10min timer lategame
-	(unit-type-count-total SIEGE-CANNON-LINE < 1) 
 	(current-age == tech-level-4)
 	(goal bounty-priority NO)
-	(can-train SIEGE-CANNON-LINE)
 	(goal raid-cannon-cooldown 0)
+	(unit-type-count-total SIEGE-CANNON-LINE < 1)
+	(can-train SIEGE-CANNON-LINE)
 =>
 	(train SIEGE-CANNON-LINE)
 	(set-goal raid-cannon-cooldown 13)
-	; Late-game fallback provides at most one cannon, using spendable resources.
+; Late-game fallback provides at most one cannon, using spendable resources.
 )
 
+; Set lategamecannon=NO
 (defrule
-	(unit-type-count-total SIEGE-CANNON-LINE >= 1)
 	(goal lategamecannon TWO)
+	(unit-type-count-total SIEGE-CANNON-LINE >= 1)
 =>
 	(set-goal lategamecannon NO)
 )
@@ -57,54 +59,57 @@
 ; The late-game one-Master fallback also waits for completed P1 Cannons.
 (defrule
 	(goal lategamemaster ALLOW)
-	(unit-type-count-total UNIT-MASTER-LINE < 1)
-	(can-train-with-escrow UNIT-MASTER-LINE)
-	(research-completed rt-jedi-concentration)
 	(goal special-map LAND)
+	(unit-type-count-total UNIT-MASTER-LINE < 1)
+	(research-completed rt-jedi-concentration)
 	(unit-type-count SIEGE-CANNON-LINE > 0)
 	(unit-type-count SIEGE-CANNON-LINE >= TL4-cannon-arm-p1)
+	(can-train-with-escrow UNIT-MASTER-LINE)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(train UNIT-MASTER-LINE)
 )
 
+; Train UNIT-MASTER-LINE (< 1) - WATER
 (defrule
 	(goal lategamemaster ALLOW)
-	(unit-type-count-total UNIT-MASTER-LINE < 1)
-	(can-train-with-escrow UNIT-MASTER-LINE)
-	(research-completed rt-jedi-concentration)
 	(goal special-map WATER)
+	(unit-type-count-total UNIT-MASTER-LINE < 1)
+	(research-completed rt-jedi-concentration)
 	(unit-type-count SIEGE-CANNON-LINE > 0)
 	(unit-type-count SIEGE-CANNON-LINE >= TL4-cannon-arm-p1-water)
+	(can-train-with-escrow UNIT-MASTER-LINE)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(train UNIT-MASTER-LINE)
 )
 
+; Train UNIT-MASTER-LINE (< 1) - ASTEROID
 (defrule
 	(goal lategamemaster ALLOW)
-	(unit-type-count-total UNIT-MASTER-LINE < 1)
-	(can-train-with-escrow UNIT-MASTER-LINE)
-	(research-completed rt-jedi-concentration)
 	(goal special-map ASTEROID)
+	(unit-type-count-total UNIT-MASTER-LINE < 1)
+	(research-completed rt-jedi-concentration)
 	(unit-type-count SIEGE-CANNON-LINE > 0)
 	(unit-type-count SIEGE-CANNON-LINE >= TL4-cannon-arm-p1-asteroid)
+	(can-train-with-escrow UNIT-MASTER-LINE)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(train UNIT-MASTER-LINE)
 )
 
+; Train UNIT-MASTER-LINE (< 1) - HYBRID
 (defrule
 	(goal lategamemaster ALLOW)
-	(unit-type-count-total UNIT-MASTER-LINE < 1)
-	(can-train-with-escrow UNIT-MASTER-LINE)
-	(research-completed rt-jedi-concentration)
 	(goal special-map HYBRID)
+	(unit-type-count-total UNIT-MASTER-LINE < 1)
+	(research-completed rt-jedi-concentration)
 	(unit-type-count SIEGE-CANNON-LINE > 0)
 	(unit-type-count SIEGE-CANNON-LINE >= TL4-cannon-arm-p1-hybrid)
+	(can-train-with-escrow UNIT-MASTER-LINE)
 =>
 	(release-escrow food)
 	(release-escrow nova)
@@ -120,31 +125,31 @@
 	(set-goal lategameore THREE)
 )
 
+; Trade at market
 (defrule
 	(goal lategameore ALLOW)
 	(can-buy-commodity metal)
 =>
 	(buy-commodity metal)
 	(set-goal lategameore ONE)
-	; (chat-local-to-self "WAFFLE: Ore Purchase up to 3")
 )
 
+; Trade at market
 (defrule
 	(goal lategameore ONE)
 	(can-buy-commodity metal)
 =>
 	(buy-commodity metal)
 	(set-goal lategameore TWO)
-	;(chat-local-to-self "WAFFLE: Ore Purchase 2")
 )
 
+; Trade at market
 (defrule
 	(goal lategameore TWO)
 	(can-buy-commodity metal)
 =>
 	(buy-commodity metal)
 	(set-goal lategameore THREE)
-	;(chat-local-to-self "WAFFLE: Ore Purchase 3")
 )
 
 ; try with escrow
@@ -152,84 +157,82 @@
 ; lower amount
 (defrule
 	(goal lategameore ALLOW)
-	(not (can-buy-commodity metal))
 	(commodity-buying-price metal < 250)
 	(escrow-amount nova > 250)
 	(building-type-count BLDG-SPACEPORT > 0)
+	(not (can-buy-commodity metal))
 =>
 	(release-escrow nova)
 	(buy-commodity metal)
 	(set-goal lategameore ONE)
-	; (chat-local-to-self "WAFFLE: Escrow Low Ore Purchase up to 3")
 )
 
+; Release escrow
 (defrule
 	(goal lategameore ONE)
-	(not (can-buy-commodity metal))
 	(commodity-buying-price metal < 250)
 	(escrow-amount nova > 250)
 	(building-type-count BLDG-SPACEPORT > 0)
+	(not (can-buy-commodity metal))
 =>
 	(release-escrow nova)
 	(buy-commodity metal)
 	(set-goal lategameore TWO)
-	;(chat-local-to-self "WAFFLE: Escrow Low Ore Purchase 2")
 )
 
+; Release escrow
 (defrule
 	(goal lategameore TWO)
-	(not (can-buy-commodity metal))
 	(commodity-buying-price metal < 250)
 	(escrow-amount nova > 250)
 	(building-type-count BLDG-SPACEPORT > 0)
+	(not (can-buy-commodity metal))
 =>
 	(release-escrow nova)
 	(buy-commodity metal)
 	(set-goal lategameore THREE)
-	;(chat-local-to-self "WAFFLE: Escrow Low Ore Purchase 3")
 )
 
 ;upper amount: give up at 350
 (defrule
 	(goal lategameore ALLOW)
-	(not (can-buy-commodity metal))
 	(commodity-buying-price metal >= 250)
 	(commodity-buying-price metal < 350)
 	(escrow-amount nova > 350)
 	(building-type-count BLDG-SPACEPORT > 0)
+	(not (can-buy-commodity metal))
 =>
 	(release-escrow nova)
 	(buy-commodity metal)
 	(set-goal lategameore ONE)
-	; (chat-local-to-self "WAFFLE: Escrow High Ore Purchase up to 3")
 )
 
+; Release escrow
 (defrule
 	(goal lategameore ONE)
-	(not (can-buy-commodity metal))
 	(commodity-buying-price metal >= 250)
 	(commodity-buying-price metal < 350)
 	(escrow-amount nova > 350)
 	(building-type-count BLDG-SPACEPORT > 0)
+	(not (can-buy-commodity metal))
 =>
 	(release-escrow nova)
 	(buy-commodity metal)
 	(set-goal lategameore TWO)
-	;(chat-local-to-self "WAFFLE: Escrow High Ore Purchase 2")
 )
 
+; Release escrow
 (defrule
 	(goal lategameore TWO)
-	(not (can-buy-commodity metal))
 	(commodity-buying-price metal >= 250)
 	(commodity-buying-price metal < 350)
 	(escrow-amount nova > 350)
 	(building-type-count BLDG-SPACEPORT > 0)
+	(not (can-buy-commodity metal))
 =>
 	(release-escrow nova)
 	(buy-commodity metal)
 	(set-goal lategameore THREE)
-	;(chat-local-to-self "WAFFLE: Escrow High Ore Purchase 3")
 )
 
 #load-if-not-defined DIFFICULTY-EASIEST
@@ -256,7 +259,6 @@
 	(release-escrow nova)
 	(train UNIT-AIRCRUISER-LINE)
 	(set-goal lategameac 0)
-	; (chat-local-to-self "WAFFLE: Escrow AC")
 )
 
 #end-if

@@ -4,30 +4,26 @@
 ;   Defines economic population, worker, trade, and pop-limit constants.
 ;
 ; =====================================================
-; *** Table of Contents *** 
+; *** Table of Contents ***
 ; =====================================================
 ;
-;	Chapter 0: SETUP
-;	Chapter 1: WORKERS
-;	Chapter 2: TRADE
-;	Chapter 3: ECONOMIC POP
-;	Chapter 4: POP LIMITS
+;	Chapter 0: POP-CAP PACKAGES
 ;
 ; =====================================================
-; *** Chapter 0: SETUP ***
+; *** Chapter 0: POP-CAP PACKAGES ***
 ; =====================================================
 
 #load-if-defined POPULATION-CAP-25
 
 
 		(defconst worker-easiest 4) ; is used
-		(defconst worker-easy 6) ; is used 
+		(defconst worker-easy 6) ; is used
 		(defconst civ-dark-rush 5) ; does nothing
 		(defconst civ-dark 6) ; does nothing
 		(defconst civ-dark-mod 7) ; does nothing
 		(defconst civ-dark-hard 8) ; is used
 
-		(defconst civ-feudal-mod 9) ; does nothing 
+		(defconst civ-feudal-mod 9) ; does nothing
 		(defconst civ-feudal-rush 8) ; clobbered
 		(defconst civ-feudal 9) ; IS USED
 		(defconst civ-castle 10) ; IS USED
@@ -41,8 +37,8 @@
 		(defconst town-center-count 2) ; does nothing
 
 #load-if-defined DIFFICULTY-EASIEST
-		
-		(defconst unit-max 17) ; does nothing 
+
+		(defconst unit-max 17) ; does nothing
 
 #end-if
 
@@ -213,7 +209,7 @@
 
 		(defconst civ-feudal-mod 40)
 		(defconst civ-feudal-rush 35)
-		(defconst civ-feudal 40)		
+		(defconst civ-feudal 40)
 		(defconst civ-castle 43)
 		(defconst civ-castle-hard 47)
 		(defconst pop-cap 100)
@@ -223,10 +219,10 @@
 		(defconst castle-town-size 40)
 		(defconst imperial-town-size 50)
 		(defconst town-center-count 5)
-	
+
 
 #load-if-defined DIFFICULTY-EASIEST
-	
+
 		(defconst unit-max 65)
 
 #end-if
@@ -275,7 +271,7 @@
 
 		(defconst civ-feudal-mod 50)
 		(defconst civ-feudal-rush 45)
-		(defconst civ-feudal 50)		
+		(defconst civ-feudal 50)
 		(defconst civ-castle 55)
 		(defconst civ-castle-hard 58)
 		(defconst pop-cap 125)
@@ -285,7 +281,7 @@
 		(defconst castle-town-size 45)
 		(defconst imperial-town-size 60)
 		(defconst town-center-count 6)
-	
+
 
 #load-if-defined DIFFICULTY-EASIEST
 
@@ -337,7 +333,7 @@
 
 		(defconst civ-feudal-mod 60)
 		(defconst civ-feudal-rush 50)
-		(defconst civ-feudal 60)		
+		(defconst civ-feudal 60)
 		(defconst civ-castle 65)
 		(defconst civ-castle-hard 70)
 		(defconst pop-cap 150)
@@ -347,7 +343,7 @@
 		(defconst castle-town-size 45)
 		(defconst imperial-town-size 60)
 		(defconst town-center-count 7)
-	
+
 
 #load-if-defined DIFFICULTY-EASIEST
 
@@ -398,7 +394,7 @@
 		(defconst civ-dark-hard 58)
 
 		(defconst civ-feudal-mod 70)
-		(defconst civ-feudal-rush 60)   
+		(defconst civ-feudal-rush 60)
 		(defconst civ-feudal 70)
 		(defconst civ-castle 80)
 		(defconst civ-castle-hard 82)
@@ -409,7 +405,7 @@
 		(defconst castle-town-size 50)
 		(defconst imperial-town-size 60)
 		(defconst town-center-count 8)
-	
+
 
 #load-if-defined DIFFICULTY-EASIEST
 
@@ -461,7 +457,7 @@
 
 		(defconst civ-feudal-mod 80)
 		(defconst civ-feudal-rush 70)
-		(defconst civ-feudal 80)		
+		(defconst civ-feudal 80)
 		(defconst civ-castle 90)
 		(defconst civ-castle-hard 93)
 		(defconst pop-cap 200)
@@ -471,7 +467,7 @@
 		(defconst castle-town-size 50)
 		(defconst imperial-town-size 60)
 		(defconst town-center-count 9)
-	
+
 
 #load-if-defined DIFFICULTY-EASIEST
 
@@ -523,7 +519,7 @@
 		(defconst civ-dark-hard 75)
 
 		(defconst civ-feudal-mod 80)
-		(defconst civ-feudal-rush 70)   
+		(defconst civ-feudal-rush 70)
 		(defconst civ-feudal 80)
 		(defconst civ-castle 95)
 		(defconst civ-castle-hard 105)
@@ -534,7 +530,7 @@
 		(defconst castle-town-size 50)
 		(defconst imperial-town-size 60)
 		(defconst town-center-count 10)
-	
+
 
 #load-if-defined DIFFICULTY-EASIEST
 
@@ -586,7 +582,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 80)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 90)
 		(defconst civ-castle 100)
 		(defconst civ-castle-hard 117)
@@ -597,7 +593,7 @@
 		(defconst castle-town-size 50)
 		(defconst imperial-town-size 60)
 		(defconst town-center-count 12)
-	
+
 
 #load-if-defined DIFFICULTY-EASIEST
 
@@ -635,7 +631,7 @@
 		(defconst twenty-percent-pop 63)
 		(defconst thirty-percent-pop 75)
 		(defconst fifty-percent-pop 125)
-		
+
 #else
 ;*************************************************************
 #load-if-defined POPULATION-CAP-275
@@ -648,7 +644,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 82)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 100)
 		(defconst civ-castle 125)
 		(defconst civ-castle-hard 137)
@@ -659,7 +655,7 @@
 		(defconst castle-town-size 50)
 		(defconst imperial-town-size 65)
 		(defconst town-center-count 12)
-		
+
 
 #load-if-defined DIFFICULTY-EASIEST
 
@@ -710,7 +706,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 88)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 113)
 		(defconst civ-castle 138)
 		(defconst civ-castle-hard 150)
@@ -721,7 +717,7 @@
 		(defconst castle-town-size 60)
 		(defconst imperial-town-size 70)
 		(defconst town-center-count 12)
-		
+
 
 #load-if-defined DIFFICULTY-EASIEST
 
@@ -742,7 +738,7 @@
 #end-if
 
 #load-if-defined DIFFICULTY-HARD
-	
+
 		(defconst unit-max 290)
 
 #end-if
@@ -772,7 +768,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 100)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 125)
 		(defconst civ-castle 150)
 		(defconst civ-castle-hard 162)
@@ -783,7 +779,7 @@
 		(defconst castle-town-size 60)
 		(defconst imperial-town-size 70)
 		(defconst town-center-count 12)
-		
+
 
 #load-if-defined DIFFICULTY-EASIEST
 
@@ -834,7 +830,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 113)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 138)
 		(defconst civ-castle 163)
 		(defconst civ-castle-hard 175)
@@ -845,12 +841,12 @@
 		(defconst castle-town-size 60)
 		(defconst imperial-town-size 70)
 		(defconst town-center-count 12)
-		
+
 
 #load-if-defined DIFFICULTY-EASIEST
 
 		(defconst unit-max 300)
-	
+
 #end-if
 
 #load-if-defined DIFFICULTY-EASY
@@ -896,7 +892,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 125)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 150)
 		(defconst civ-castle 175)
 		(defconst civ-castle-hard 187)
@@ -907,7 +903,7 @@
 		(defconst castle-town-size 60)
 		(defconst imperial-town-size 70)
 		(defconst town-center-count 13)
-		
+
 
 #load-if-defined DIFFICULTY-EASIEST
 
@@ -958,7 +954,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 138)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 163)
 		(defconst civ-castle 188)
 		(defconst civ-castle-hard 200)
@@ -1020,7 +1016,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 150)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 175)
 		(defconst civ-castle 200)
 		(defconst civ-castle-hard 212)
@@ -1054,7 +1050,7 @@
 #load-if-defined DIFFICULTY-HARD
 
 		(defconst unit-max 415)
-	
+
 #end-if
 
 #load-if-defined DIFFICULTY-HARDEST
@@ -1082,7 +1078,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 163)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 188)
 		(defconst civ-castle 213)
 		(defconst civ-castle-hard 225)
@@ -1144,7 +1140,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 175)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 200)
 		(defconst civ-castle 225)
 		(defconst civ-castle-hard 237)
@@ -1206,7 +1202,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 188)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 213)
 		(defconst civ-castle 238)
 		(defconst civ-castle-hard 250)
@@ -1268,7 +1264,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 200)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 225)
 		(defconst civ-castle 250)
 		(defconst civ-castle-hard 262)
@@ -1330,7 +1326,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 213)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 238)
 		(defconst civ-castle 263)
 		(defconst civ-castle-hard 275)
@@ -1392,13 +1388,13 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 222)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 247)
 		(defconst civ-castle 272)
 		(defconst civ-castle-hard 287)
 		(defconst pop-cap 575)
 		(defconst deathmatch-unit-max 525)
-	
+
 		(defconst feudal-town-size 40)
 		(defconst castle-town-size 60)
 		(defconst imperial-town-size 70)
@@ -1455,7 +1451,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 238)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 263)
 		(defconst civ-castle 288)
 		(defconst civ-castle-hard 300)
@@ -1517,7 +1513,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 250)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 275)
 		(defconst civ-castle 300)
 		(defconst civ-castle-hard 312)
@@ -1579,7 +1575,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 262)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 287)
 		(defconst civ-castle 312)
 		(defconst civ-castle-hard 325)
@@ -1641,7 +1637,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 275)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 300)
 		(defconst civ-castle 325)
 		(defconst civ-castle-hard 337)
@@ -1703,7 +1699,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 288)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 313)
 		(defconst civ-castle 338)
 		(defconst civ-castle-hard 350)
@@ -1765,7 +1761,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 300)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 325)
 		(defconst civ-castle 350)
 		(defconst civ-castle-hard 362)
@@ -1827,7 +1823,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 313)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 338)
 		(defconst civ-castle 363)
 		(defconst civ-castle-hard 375)
@@ -1889,7 +1885,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 325)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 350)
 		(defconst civ-castle 375)
 		(defconst civ-castle-hard 387)
@@ -1951,13 +1947,13 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 338)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 363)
 		(defconst civ-castle 388)
 		(defconst civ-castle-hard 400)
 		(defconst pop-cap 800)
 		(defconst deathmatch-unit-max 750)
-	
+
 		(defconst feudal-town-size 40)
 		(defconst castle-town-size 60)
 		(defconst imperial-town-size 70)
@@ -2013,7 +2009,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 350)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 375)
 		(defconst civ-castle 400)
 		(defconst civ-castle-hard 412)
@@ -2075,7 +2071,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 362)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 387)
 		(defconst civ-castle 412)
 		(defconst civ-castle-hard 425)
@@ -2137,7 +2133,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 375)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 400)
 		(defconst civ-castle 425)
 		(defconst civ-castle-hard 437)
@@ -2199,7 +2195,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 388)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 413)
 		(defconst civ-castle 438)
 		(defconst civ-castle-hard 450)
@@ -2261,7 +2257,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 400)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 425)
 		(defconst civ-castle 450)
 		(defconst civ-castle-hard 462)
@@ -2323,7 +2319,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 413)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 438)
 		(defconst civ-castle 463)
 		(defconst civ-castle-hard 475)
@@ -2372,7 +2368,7 @@
 		(defconst twenty-percent-pop 190)
 		(defconst thirty-percent-pop 285)
 		(defconst fifty-percent-pop 475)
-		
+
 #else
 ;*************************************************************
 #load-if-defined POPULATION-CAP-975
@@ -2385,7 +2381,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 425)
-		(defconst civ-feudal-rush 75)  
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 450)
 		(defconst civ-castle 475)
 		(defconst civ-castle-hard 487)
@@ -2447,7 +2443,7 @@
 		(defconst civ-dark-hard 83)
 
 		(defconst civ-feudal-mod 438)
-		(defconst civ-feudal-rush 75)   
+		(defconst civ-feudal-rush 75)
 		(defconst civ-feudal 463)
 		(defconst civ-castle 488)
 		(defconst civ-castle-hard 500)
@@ -2505,7 +2501,7 @@
 
 (defrule
 	(game-time > 2)
-	=>
+=>
 	(chat-to-all "WARNING: Population limit check broke, defaulting to 75. ")
 	(chat-to-all "Check that the population limit is what it's supposed to be.")
 	(chat-to-all "Do not use the Restart button, instead exit all the way to the main menu and re-enter.")
