@@ -13,6 +13,7 @@
 ;	Chapter 3: TROOPER ARMOR
 ;	Chapter 4: MECH PLATING
 ;	Chapter 5: SUPPORT / UNIQUE TECHS
+;	Chapter 6: TL4 RETIREMENT
 ;
 ; =====================================================
 ; *** Chapter 0: BUILDINGS ***
@@ -21,17 +22,22 @@
 (defrule
 	(current-age == tech-level-2)
 	(not (goal buildpause YES))
+	(not (goal warctr-retired YES))
 	(building-type-count-total BLDG-WARCTR == 0)
 	(building-type-count BLDG-POWERCORE > 0)
 	(can-build-with-escrow BLDG-WARCTR)
+	(goal build-retry-wait NO)
 =>
 	(release-escrow carbon)
 	(build BLDG-WARCTR)
+	(set-goal build-retry-wait YES)
+	(enable-timer t-build-retry 10)
 )
 
 (defrule
 	(current-age >= tech-level-3)
 	(not (goal buildpause YES))
+	(not (goal warctr-retired YES))
 	(or
 		(building-type-count-total BLDG-TRAINHEAVY >= 1)
 		(or
@@ -46,26 +52,33 @@
 			(building-type-count-total BLDG-MAIN >= 3)
 			(goal special-map WATER)
 		)
-	) ; TL3: after 3 CCs (2026-12-05)
+	) ; TL3: after 3 CCs
 	(building-type-count-total BLDG-SPACEPORT > 0)
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(can-build-with-escrow BLDG-WARCTR)
+	(goal build-retry-wait NO)
 =>
 	(release-escrow carbon)
 	(build BLDG-WARCTR)
+	(set-goal build-retry-wait YES)
+	(enable-timer t-build-retry 10)
 )
 
 (defrule
 	(current-age >= tech-level-4)
 	(not (goal buildpause YES))
+	(not (goal warctr-retired YES))
 	(current-age-time > 120)
 	(building-type-count-total BLDG-WARCTR < 2)
 	(building-type-count-total BLDG-SPACEPORT > 0)
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(can-build-with-escrow BLDG-WARCTR)
+	(goal build-retry-wait NO)
 =>
 	(release-escrow carbon)
 	(build BLDG-WARCTR)
+	(set-goal build-retry-wait YES)
+	(enable-timer t-build-retry 10)
 )
 
 ; -----------------------------------------------------
@@ -147,9 +160,14 @@
 ; *** Chapter 3: TROOPER ARMOR ***
 ; -----------------------------------------------------
 
+; rt-basic-armor: Normal for TROOP, TROOP/HW; other lineups late (research plan)
 (defrule
 	; Basic Armor, TL2
 	(current-age >= tech-level-3)
+	(or
+		(goal combat-arm TROOP)
+		(goal combat-arm TROOP/HW)
+	)
 	(or
 		(goal support-repeater YES)
 		(or
@@ -166,10 +184,33 @@
 	(research rt-basic-armor)
 )
 
-; Research rt-light-armor - TL3+
+(defrule
+	; Basic Armor, TL2
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
+	(or
+		(goal support-repeater YES)
+		(or
+			(goal support-mounted YES)
+			(or
+				(goal support-grenadiers YES)
+				(goal uu-kind TROOP)
+			)
+		)
+	)
+	(can-research rt-basic-armor)
+=>
+	(research rt-basic-armor)
+)
+
+; rt-light-armor: Normal for TROOP, TROOP/HW; other lineups late (research plan)
 (defrule
 	; Light Armor, TL3
 	(current-age >= tech-level-3)
+	(or
+		(goal combat-arm TROOP)
+		(goal combat-arm TROOP/HW)
+	)
 	(building-type-count-total BLDG-TRAINTROOPER > 2)
 	(or
 		(goal support-repeater YES)
@@ -188,10 +229,35 @@
 	(research rt-light-armor)
 )
 
-; Research rt-heavy-armor - TL3+
+; Research rt-light-armor - TL3+
+(defrule
+	; Light Armor, TL3
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
+	(building-type-count-total BLDG-TRAINTROOPER > 2)
+	(or
+		(goal support-repeater YES)
+		(or
+			(goal support-mounted YES)
+			(or
+				(goal support-grenadiers YES)
+				(goal uu-kind TROOP)
+			)
+		)
+	)
+	(can-research rt-light-armor)
+=>
+	(research rt-light-armor)
+)
+
+; rt-heavy-armor: Normal for TROOP, TROOP/HW; other lineups late (research plan)
 (defrule
 	; Heavy Armor, TL4
 	(current-age >= tech-level-3)
+	(or
+		(goal combat-arm TROOP)
+		(goal combat-arm TROOP/HW)
+	)
 	(building-type-count-total BLDG-TRAINTROOPER > 2)
 	(or
 		(goal support-repeater YES)
@@ -210,13 +276,42 @@
 	(research rt-heavy-armor)
 )
 
+; Research rt-heavy-armor - TL3+
+(defrule
+	; Heavy Armor, TL4
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
+	(building-type-count-total BLDG-TRAINTROOPER > 2)
+	(or
+		(goal support-repeater YES)
+		(or
+			(goal support-mounted YES)
+			(or
+				(goal support-grenadiers YES)
+				(goal uu-kind TROOP)
+			)
+		)
+	)
+	(can-research rt-heavy-armor)
+=>
+	(research rt-heavy-armor)
+)
+
 ; -----------------------------------------------------
 ; *** Chapter 4: MECH PLATING ***
 ; -----------------------------------------------------
 
+; rt-light-plating: Normal for STRIKE/HW, MECHBALL, DEATHBALL; other lineups late (research plan)
 (defrule
 	; Light Plating, TL2
 	(current-age >= tech-level-3)
+	(or
+		(goal combat-arm STRIKE/HW)
+		(or
+			(goal combat-arm MECHBALL)
+			(goal combat-arm DEATHBALL)
+		)
+	)
 	(or
 		(goal support-strike YES)
 		(or
@@ -237,10 +332,40 @@
 	(research rt-light-plating)
 )
 
-; Research rt-medium-plating - TL3+
+(defrule
+	; Light Plating, TL2
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
+	(or
+		(goal support-strike YES)
+		(or
+			(goal support-destroyer YES)
+			(or
+				(goal support-apc YES)
+				(or
+					(goal support-assault-mech YES)
+					(goal uu-kind MECH)
+				)
+			)
+		)
+	)
+	(research-completed rt-elevation-tracking)
+	(can-research rt-light-plating)
+=>
+	(research rt-light-plating)
+)
+
+; rt-medium-plating: Normal for STRIKE/HW, MECHBALL, DEATHBALL; other lineups late (research plan)
 (defrule
 	; Medium Plating, TL3
 	(current-age >= tech-level-3)
+	(or
+		(goal combat-arm STRIKE/HW)
+		(or
+			(goal combat-arm MECHBALL)
+			(goal combat-arm DEATHBALL)
+		)
+	)
 	(or
 		(goal support-strike YES)
 		(or
@@ -262,10 +387,41 @@
 	(research rt-medium-plating)
 )
 
-; Research rt-heavy-plating - TL3+
+; Research rt-medium-plating - TL3+
+(defrule
+	; Medium Plating, TL3
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
+	(or
+		(goal support-strike YES)
+		(or
+			(goal support-destroyer YES)
+			(or
+				(goal support-apc YES)
+				(or
+					(goal support-assault-mech YES)
+					(goal uu-kind MECH)
+				)
+			)
+		)
+	)
+	(research-completed rt-external-sensor-pod)
+	(can-research rt-medium-plating)
+=>
+	(research rt-medium-plating)
+)
+
+; rt-heavy-plating: Normal for STRIKE/HW, MECHBALL, DEATHBALL; other lineups late (research plan)
 (defrule
 	; Heavy Plating, TL4
 	(current-age >= tech-level-3)
+	(or
+		(goal combat-arm STRIKE/HW)
+		(or
+			(goal combat-arm MECHBALL)
+			(goal combat-arm DEATHBALL)
+		)
+	)
 	(or
 		(goal support-strike YES)
 		(or
@@ -287,13 +443,52 @@
 	(research rt-heavy-plating)
 )
 
+; Research rt-heavy-plating - TL3+
+(defrule
+	; Heavy Plating, TL4
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
+	(or
+		(goal support-strike YES)
+		(or
+			(goal support-destroyer YES)
+			(or
+				(goal support-apc YES)
+				(or
+					(goal support-assault-mech YES)
+					(goal uu-kind MECH)
+				)
+			)
+		)
+	)
+	(research-completed rt-targetting-sensors)
+	(can-research rt-heavy-plating)
+=>
+	(research rt-heavy-plating)
+)
+
 ; -----------------------------------------------------
 ; *** Chapter 5: SUPPORT / UNIQUE TECHS ***
 ; -----------------------------------------------------
 
+; rt-stimpacks: Early for TROOP, TROOP/HW (research plan)
+(defrule
+	(current-age >= tech-level-3)
+	(or
+		(goal combat-arm TROOP)
+		(goal combat-arm TROOP/HW)
+	)
+	(can-research-with-escrow rt-stimpacks)
+=>
+	(release-escrow food)
+	(release-escrow nova)
+	(research rt-stimpacks)
+)
+
 (defrule
 	; Stimpacks
-	(current-age >= tech-level-3)
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late for other lineups: core TL4 techs first
 	(building-type-count-total BLDG-TRAINTROOPER > 2)
 	(or
 		(goal support-repeater YES)
@@ -305,19 +500,19 @@
 			)
 		)
 	)
-	(can-research-with-escrow rt-stimpacks)
+	(can-research rt-stimpacks)
 =>
-	(release-escrow food)
-	(release-escrow nova)
 	(research rt-stimpacks)
 )
 
-; Research rt-gren-reload - TL3+
+; rt-gren-reload: ASAP for TROOP, TROOP/HW (research plan)
 (defrule
-	; Grenadier Training
 	(current-age >= tech-level-3)
-	(goal support-grenadiers YES)
-	(unit-type-count-total UNIT-GRENADE-LINE >= TL3-grenade-core-p1)
+	(or
+		(goal combat-arm TROOP)
+		(goal combat-arm TROOP/HW)
+	)
+	(goal support-grenadiers YES) ; grenadiers only
 	(can-research-with-escrow rt-gren-reload)
 =>
 	(release-escrow food)
@@ -325,14 +520,45 @@
 	(research rt-gren-reload)
 )
 
-; Research rt-black-market-components - TL4+
+; Research rt-gren-reload - TL3+
 (defrule
-	; ZC Black Market Components
+	; Grenadier Training
 	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late for other lineups: core TL4 techs first
+	(goal support-grenadiers YES)
+	(unit-type-count-total UNIT-GRENADE-LINE >= TL3-grenade-core-p1)
+	(can-research rt-gren-reload)
+=>
+	(research rt-gren-reload)
+)
+
+; rt-black-market-components: Early for MECHBALL, STRIKE/HW, DEATHBALL, TROOP/HW (research plan)
+(defrule
+	(current-age >= tech-level-4)
+	(or
+		(goal combat-arm MECHBALL)
+		(or
+			(goal combat-arm STRIKE/HW)
+			(or
+				(goal combat-arm DEATHBALL)
+				(goal combat-arm TROOP/HW)
+			)
+		)
+	)
 	(can-research-with-escrow rt-black-market-components)
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
+	(research rt-black-market-components)
+)
+
+; Research rt-black-market-components - TL4+
+(defrule
+	; ZC Black Market Components
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late for other lineups: core TL4 techs first
+	(can-research rt-black-market-components)
+=>
 	(research rt-black-market-components)
 )
 
@@ -358,10 +584,16 @@
 	(research rt-tougher-armor)
 )
 
-; Research rt-kamclonr - TL4+
+; rt-kamclonr: Early for AIR, TROOP, TROOP/HW (research plan)
 (defrule
-	; RP Kaminoan Cloners
 	(current-age >= tech-level-4)
+	(or
+		(goal combat-arm AIR)
+		(or
+			(goal combat-arm TROOP)
+			(goal combat-arm TROOP/HW)
+		)
+	)
 	(can-research-with-escrow rt-kamclonr)
 =>
 	(release-escrow food)
@@ -369,15 +601,24 @@
 	(research rt-kamclonr)
 )
 
+; Research rt-kamclonr - TL4+
+(defrule
+	; RP Kaminoan Cloners
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late for other lineups: core TL4 techs first
+	(can-research rt-kamclonr)
+=>
+	(research rt-kamclonr)
+)
+
 ; Research rt-battlefield-scanners - TL4+
 (defrule
 	; CF Battlefield Scanners
 	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
 	(military-population >= MIL_POP_B)
-	(can-research-with-escrow rt-battlefield-scanners)
+	(can-research rt-battlefield-scanners)
 =>
-	(release-escrow carbon)
-	(release-escrow food)
 	(research rt-battlefield-scanners)
 )
 
@@ -410,4 +651,299 @@
 	(release-escrow food)
 	(release-escrow carbon)
 	(research rt-fast-growth-chambers)
+)
+
+; =====================================================
+; *** Chapter 6: TL4 RETIREMENT ***
+; =====================================================
+; Delete War Centers in TL4 once none of its 25 techs (genie_x2.dat, location 103)
+; can be researched: each one is done or not available to the civ.
+; Nothing left must hold for 180 s (longest War Center research is 155 s), so a
+; research in progress finishes first. A tech that becomes available again allows a rebuild.
+; On LAND maps the 5 water techs (Redesigned Specs, Adv Propulsion, Redoubled Efforts,
+; Adv Scanners, Fast Growth Chambers) do not count.
+; A lineup-only tech counts only when this AI would research it: same lineup goals and
+; counts as its late research rule. Before, unwanted troop/mech/airlift techs
+; stayed available forever and the War Center was never deleted.
+
+(defrule
+	(true)
+=>
+	(set-goal warctr-techs-left NO)
+)
+
+(defrule
+	(research-available rt-adv-power-pack)
+=>
+	(set-goal warctr-techs-left YES)
+)
+
+(defrule
+	(not (goal special-map LAND)) ; water tech
+	(research-available rt-adv-propulsion)
+=>
+	(set-goal warctr-techs-left YES)
+)
+
+(defrule
+	(not (goal special-map LAND)) ; water tech
+	(research-available rt-adv-scanners)
+=>
+	(set-goal warctr-techs-left YES)
+)
+
+(defrule
+	(research-available rt-basic-armor)
+	(or
+		(goal support-repeater YES)
+		(or
+			(goal support-mounted YES)
+			(or
+				(goal support-grenadiers YES)
+				(goal uu-kind TROOP)
+			)
+		)
+	)
+=>
+	(set-goal warctr-techs-left YES) ; only if its research rule would fire
+)
+
+(defrule
+	(research-available rt-battlefield-scanners)
+	(military-population >= MIL_POP_B)
+=>
+	(set-goal warctr-techs-left YES) ; only if its research rule would fire
+)
+
+(defrule
+	(research-available rt-black-market-components)
+=>
+	(set-goal warctr-techs-left YES)
+)
+
+(defrule
+	(research-available rt-cooling-sleeves)
+=>
+	(set-goal warctr-techs-left YES)
+)
+
+(defrule
+	(research-available rt-elevation-tracking)
+=>
+	(set-goal warctr-techs-left YES)
+)
+
+(defrule
+	(research-available rt-external-sensor-pod)
+=>
+	(set-goal warctr-techs-left YES)
+)
+
+(defrule
+	(not (goal special-map LAND)) ; water tech
+	(research-available rt-fast-growth-chambers)
+=>
+	(set-goal warctr-techs-left YES)
+)
+
+(defrule
+	(research-available rt-gren-reload)
+	(goal support-grenadiers YES)
+	(unit-type-count-total UNIT-GRENADE-LINE >= TL3-grenade-core-p1)
+=>
+	(set-goal warctr-techs-left YES) ; only if its research rule would fire
+)
+
+(defrule
+	(research-available rt-heavy-armor)
+	(building-type-count-total BLDG-TRAINTROOPER > 2)
+	(or
+		(goal support-repeater YES)
+		(or
+			(goal support-mounted YES)
+			(or
+				(goal support-grenadiers YES)
+				(goal uu-kind TROOP)
+			)
+		)
+	)
+=>
+	(set-goal warctr-techs-left YES) ; only if its research rule would fire
+)
+
+(defrule
+	(research-available rt-heavy-plating)
+	(or
+		(goal support-strike YES)
+		(or
+			(goal support-destroyer YES)
+			(or
+				(goal support-apc YES)
+				(or
+					(goal support-assault-mech YES)
+					(goal uu-kind MECH)
+				)
+			)
+		)
+	)
+=>
+	(set-goal warctr-techs-left YES) ; only if its research rule would fire
+)
+
+(defrule
+	(research-available rt-kamclonr)
+=>
+	(set-goal warctr-techs-left YES)
+)
+
+(defrule
+	(research-available rt-light-armor)
+	(building-type-count-total BLDG-TRAINTROOPER > 2)
+	(or
+		(goal support-repeater YES)
+		(or
+			(goal support-mounted YES)
+			(or
+				(goal support-grenadiers YES)
+				(goal uu-kind TROOP)
+			)
+		)
+	)
+=>
+	(set-goal warctr-techs-left YES) ; only if its research rule would fire
+)
+
+(defrule
+	(research-available rt-light-plating)
+	(or
+		(goal support-strike YES)
+		(or
+			(goal support-destroyer YES)
+			(or
+				(goal support-apc YES)
+				(or
+					(goal support-assault-mech YES)
+					(goal uu-kind MECH)
+				)
+			)
+		)
+	)
+=>
+	(set-goal warctr-techs-left YES) ; only if its research rule would fire
+)
+
+(defrule
+	(research-available rt-medium-plating)
+	(or
+		(goal support-strike YES)
+		(or
+			(goal support-destroyer YES)
+			(or
+				(goal support-apc YES)
+				(or
+					(goal support-assault-mech YES)
+					(goal uu-kind MECH)
+				)
+			)
+		)
+	)
+=>
+	(set-goal warctr-techs-left YES) ; only if its research rule would fire
+)
+
+(defrule
+	(research-available rt-potent-plasma)
+=>
+	(set-goal warctr-techs-left YES)
+)
+
+(defrule
+	(research-available rt-primary-focus-coils)
+=>
+	(set-goal warctr-techs-left YES)
+)
+
+(defrule
+	(not (goal special-map LAND)) ; water tech
+	(research-available rt-redesigned-specs)
+=>
+	(set-goal warctr-techs-left YES)
+)
+
+(defrule
+	(not (goal special-map LAND)) ; water tech
+	(research-available rt-redoubled-efforts)
+=>
+	(set-goal warctr-techs-left YES)
+)
+
+(defrule
+	(research-available rt-sensorcloak)
+	(goal support-airlift YES)
+=>
+	(set-goal warctr-techs-left YES) ; only if its research rule would fire
+)
+
+(defrule
+	(research-available rt-stimpacks)
+	(building-type-count-total BLDG-TRAINTROOPER > 2)
+	(or
+		(goal support-repeater YES)
+		(or
+			(goal support-mounted YES)
+			(or
+				(goal support-grenadiers YES)
+				(goal uu-kind TROOP)
+			)
+		)
+	)
+=>
+	(set-goal warctr-techs-left YES) ; only if its research rule would fire
+)
+
+(defrule
+	(research-available rt-targetting-sensors)
+=>
+	(set-goal warctr-techs-left YES)
+)
+
+(defrule
+	(research-available rt-tougher-armor)
+=>
+	(set-goal warctr-techs-left YES)
+)
+
+(defrule
+	(goal warctr-techs-left YES)
+	(not (goal warctr-retired NO))
+=>
+	(set-goal warctr-retired NO)
+	(disable-timer t-warctr-retire)
+)
+
+(defrule
+	(current-age >= tech-level-4)
+	(current-age-time > 300)
+	(building-type-count BLDG-WARCTR >= 1)
+	(goal warctr-techs-left NO)
+	(goal warctr-retired NO)
+=>
+	(set-goal warctr-retired WARCTR-PENDING)
+	(enable-timer t-warctr-retire 180)
+)
+
+(defrule
+	(goal warctr-retired WARCTR-PENDING)
+	(goal warctr-techs-left NO)
+	(timer-triggered t-warctr-retire)
+=>
+	(set-goal warctr-retired YES)
+	(disable-timer t-warctr-retire)
+)
+
+(defrule
+	(goal warctr-retired YES)
+	(building-type-count BLDG-WARCTR >= 1)
+=>
+	(delete-building BLDG-WARCTR)
 )

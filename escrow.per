@@ -112,15 +112,15 @@
 )
 
 ; Set escrow - TL4, once the key TL4 techs are in. This rule used to need
-; importantT4research DONE and nothing else; retiring that goal on 11-27 turned it into
-; (true), so it escrowed 33% carbon / 50% metal from the first second of TL1 (2026-12-04).
+; importantT4research DONE and nothing else; retiring that goal turned it into
+; (true), so it escrowed 33% carbon / 50% metal from the first second of TL1.
 (defrule
 	(current-age == tech-level-4)
 	(goal tl4-key-techs YES)
 =>
 	(set-escrow-percentage food 20)
 	(set-escrow-percentage carbon 33)
-	(set-escrow-percentage nova 20)
+	(set-escrow-percentage nova 40) ; core nova units train from escrow
 	(set-escrow-percentage metal 50)
 	(disable-self)
 )
@@ -146,6 +146,38 @@
 ; Release escrow
 (defrule
 	(escrow-amount nova > 1500)
+=>
+	(release-escrow nova)
+)
+
+; TL4 army release. The core TL4 train rules (Strike Mech, Mech Destroyer, troopers,
+; most unique units) spend free resources only, so escrow sat at 1000-1500 while the army
+; trickled out (LuckyLlama: ~1k of each unspent; 1-10 Mech Destroyers per 2 min from 5 factories).
+; Once the key TL4 techs are in and no core unit upgrade is pending (tl4-upgrade-hold, attack.per),
+; escrow over 500 food / 400 carbon / 500 nova goes back to the free pool. Metal is unchanged.
+(defrule
+	(current-age == tech-level-4)
+	(goal tl4-key-techs YES)
+	(goal tl4-upgrade-hold NO)
+	(escrow-amount food > 500)
+=>
+	(release-escrow food)
+)
+
+(defrule
+	(current-age == tech-level-4)
+	(goal tl4-key-techs YES)
+	(goal tl4-upgrade-hold NO)
+	(escrow-amount carbon > 400)
+=>
+	(release-escrow carbon)
+)
+
+(defrule
+	(current-age == tech-level-4)
+	(goal tl4-key-techs YES)
+	(goal tl4-upgrade-hold NO)
+	(escrow-amount nova > 500)
 =>
 	(release-escrow nova)
 )

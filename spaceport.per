@@ -813,13 +813,12 @@
 ; Research rt-hutt-endorsement - TL3+
 (defrule
 	; Hutt Endorsement
-	(current-age >= tech-level-3)
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
 	(military-population >= MIL_POP_B)
-	(can-research-with-escrow rt-hutt-endorsement)
+	(can-research rt-hutt-endorsement)
 	(player-in-game any-ally)
 =>
-	(release-escrow food)
-	(release-escrow nova)
 	(research rt-hutt-endorsement)
 )
 
@@ -840,6 +839,7 @@
 (defrule
 	; Galactic Trade Commission
 	(current-age >= tech-level-3)
+	(not (goal tl4-upgrade-hold YES)) ; TL4: core unit upgrades first (opens by 900 s)
 	(can-research-with-escrow rt-galactic-trade-comm)
 =>
 	(release-escrow food)
@@ -908,9 +908,8 @@
 
 ; Research rt-piracy - TL3+ TL4+
 (defrule
-	; ZC Piracy
+	; ZC Piracy: TL3 tech, Early for all lineups (research plan)
 	(current-age >= tech-level-3)
-	(current-age >= tech-level-4)
 	(can-research-with-escrow rt-piracy)
 	(player-in-game any-ally)
 =>
@@ -922,24 +921,22 @@
 ; Research rt-supplylines - TL3+
 (defrule
 	; RS Supply Lines
-	(current-age >= tech-level-3)
-	(can-research-with-escrow rt-supplylines)
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
+	(can-research rt-supplylines)
 	(player-in-game any-ally)
 =>
-	(release-escrow metal)
-	(release-escrow nova)
 	(research rt-supplylines)
 )
 
 ; Research rt-cloakedsmug - TL4
 (defrule
 	; BS Cloaked Smuggling
-	(current-age == tech-level-4)
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
 	(unit-type-count-total UNIT-CARGO-GROUND-LINE > 0)
-	(can-research-with-escrow rt-cloakedsmug)
+	(can-research rt-cloakedsmug)
 	(player-in-game any-ally)
 =>
-	(release-escrow food)
-	(release-escrow nova)
 	(research rt-cloakedsmug)
 )

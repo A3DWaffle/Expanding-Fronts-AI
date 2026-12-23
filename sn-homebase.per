@@ -38,7 +38,7 @@
 	(true)
 =>
 	(set-strategic-number sn-food-dropsite-distance 3)
-	(set-strategic-number sn-carbon-dropsite-distance 7) ; first Carbon Proc: lone trees near the CC count as served, so it goes to a forest
+	(set-strategic-number sn-carbon-dropsite-distance 10) ; first Carbon Proc: lone trees near the CC count as served, so it goes to a forest (was 7: put it beside 2 lone trees 8-9 tiles out)
 	(set-strategic-number sn-metal-dropsite-distance 3)
 	(set-strategic-number sn-nova-dropsite-distance 3)
 	(set-strategic-number sn-retask-gather-amount 5)
@@ -113,14 +113,16 @@
 
 ; FIRST CARBON PROC: closest-first ladder. The engine places Processors as close
 ; to sn-camp-max-distance as it can (AI Scripters: scripter64/marathon), so a fixed
-; 13 put the first one far out even with trees beside the Command Center. Start at 9
-; (camps need at least 7) and widen by 2 every 15 s that a build was wanted but
-; nothing was placed, up to 19. Steps run highest first so one tick moves one step.
+; 13 put the first one far out even with trees beside the Command Center. Start at 11,
+; just past the 10 tiles the CC serves (sn-carbon-dropsite-distance; was 9 with 7, which
+; let 2 lone trees 8-9 tiles out take the first Proc), and widen by 2
+; every 15 s that a build was wanted but nothing was placed, up to 19. Steps run highest
+; first so one tick moves one step.
 (defrule
 	(game-time > 3)
 	(building-type-count-total BLDG-DROPCARBON == 0) ; none built, none under construction
 =>
-	(set-strategic-number sn-camp-max-distance 9)
+	(set-strategic-number sn-camp-max-distance 11)
 	(disable-self)
 )
 
@@ -164,16 +166,147 @@
 	(set-goal carbon-proc-wanted NO)
 )
 
+
+; FIRST CARBON PROC AIM: the ladder alone put the first Proc in open
+; ground short of the forest - the engine places it near the edge of the camp ring,
+; not at the trees. While none exists, size the ring to the reported distance of the
+; nearest carbon (dropsite-min-distance) + 1 so it lands at the treeline. Below 8 or
+; off the table the ladder above still applies. carbon-proc-dist logs the reading.
 (defrule
-	(timer-triggered t-proc-ladder)
-	(goal carbon-proc-wanted YES)
-	(strategic-number sn-camp-max-distance == 9)
 	(building-type-count-total BLDG-DROPCARBON == 0)
+	(dropsite-min-distance carbon == 8)
 =>
-	(set-strategic-number sn-camp-max-distance 11)
-	(set-goal carbon-proc-wanted NO)
+	(set-strategic-number sn-camp-max-distance 9)
+	(set-goal carbon-proc-dist 8)
 )
 
+(defrule
+	(building-type-count-total BLDG-DROPCARBON == 0)
+	(dropsite-min-distance carbon == 9)
+=>
+	(set-strategic-number sn-camp-max-distance 10)
+	(set-goal carbon-proc-dist 9)
+)
+
+(defrule
+	(building-type-count-total BLDG-DROPCARBON == 0)
+	(dropsite-min-distance carbon == 10)
+=>
+	(set-strategic-number sn-camp-max-distance 11)
+	(set-goal carbon-proc-dist 10)
+)
+
+(defrule
+	(building-type-count-total BLDG-DROPCARBON == 0)
+	(dropsite-min-distance carbon == 11)
+=>
+	(set-strategic-number sn-camp-max-distance 12)
+	(set-goal carbon-proc-dist 11)
+)
+
+(defrule
+	(building-type-count-total BLDG-DROPCARBON == 0)
+	(dropsite-min-distance carbon == 12)
+=>
+	(set-strategic-number sn-camp-max-distance 13)
+	(set-goal carbon-proc-dist 12)
+)
+
+(defrule
+	(building-type-count-total BLDG-DROPCARBON == 0)
+	(dropsite-min-distance carbon == 13)
+=>
+	(set-strategic-number sn-camp-max-distance 14)
+	(set-goal carbon-proc-dist 13)
+)
+
+(defrule
+	(building-type-count-total BLDG-DROPCARBON == 0)
+	(dropsite-min-distance carbon == 14)
+=>
+	(set-strategic-number sn-camp-max-distance 15)
+	(set-goal carbon-proc-dist 14)
+)
+
+(defrule
+	(building-type-count-total BLDG-DROPCARBON == 0)
+	(dropsite-min-distance carbon == 15)
+=>
+	(set-strategic-number sn-camp-max-distance 16)
+	(set-goal carbon-proc-dist 15)
+)
+
+(defrule
+	(building-type-count-total BLDG-DROPCARBON == 0)
+	(dropsite-min-distance carbon == 16)
+=>
+	(set-strategic-number sn-camp-max-distance 17)
+	(set-goal carbon-proc-dist 16)
+)
+
+(defrule
+	(building-type-count-total BLDG-DROPCARBON == 0)
+	(dropsite-min-distance carbon == 17)
+=>
+	(set-strategic-number sn-camp-max-distance 18)
+	(set-goal carbon-proc-dist 17)
+)
+
+(defrule
+	(building-type-count-total BLDG-DROPCARBON == 0)
+	(dropsite-min-distance carbon == 18)
+=>
+	(set-strategic-number sn-camp-max-distance 19)
+	(set-goal carbon-proc-dist 18)
+)
+
+(defrule
+	(building-type-count-total BLDG-DROPCARBON == 0)
+	(dropsite-min-distance carbon == 19)
+=>
+	(set-strategic-number sn-camp-max-distance 20)
+	(set-goal carbon-proc-dist 19)
+)
+
+(defrule
+	(building-type-count-total BLDG-DROPCARBON == 0)
+	(dropsite-min-distance carbon == 20)
+=>
+	(set-strategic-number sn-camp-max-distance 21)
+	(set-goal carbon-proc-dist 20)
+)
+
+(defrule
+	(building-type-count-total BLDG-DROPCARBON == 0)
+	(dropsite-min-distance carbon == 21)
+=>
+	(set-strategic-number sn-camp-max-distance 22)
+	(set-goal carbon-proc-dist 21)
+)
+
+(defrule
+	(building-type-count-total BLDG-DROPCARBON == 0)
+	(dropsite-min-distance carbon == 22)
+=>
+	(set-strategic-number sn-camp-max-distance 23)
+	(set-goal carbon-proc-dist 22)
+)
+
+(defrule
+	(building-type-count-total BLDG-DROPCARBON == 0)
+	(dropsite-min-distance carbon == 23)
+=>
+	(set-strategic-number sn-camp-max-distance 24)
+	(set-goal carbon-proc-dist 23)
+)
+
+(defrule
+	(building-type-count-total BLDG-DROPCARBON == 0)
+	(dropsite-min-distance carbon == 24)
+=>
+	(set-strategic-number sn-camp-max-distance 25)
+	(set-goal carbon-proc-dist 24)
+)
 
 ; SN sn-camp-max-distance=18
 (defrule
@@ -480,7 +613,7 @@
 (defrule
 	(true)
 =>
-	(set-strategic-number sn-sentry-distance 16) ; TL1 town size raised 2 tiles at each step (2026-11-25)
+	(set-strategic-number sn-sentry-distance 16) ; TL1 town size raised 2 tiles at each step
 	(set-strategic-number sn-maximum-town-size 16)
 	(set-strategic-number sn-zero-priority-distance 250)
 
@@ -956,7 +1089,7 @@
 	(set-strategic-number sn-percent-civilian-gatherers 50)
 
 	(set-strategic-number sn-maximum-food-drop-distance 9)
-	(set-strategic-number sn-maximum-hunt-drop-distance 50)
+	(set-strategic-number sn-maximum-hunt-drop-distance 0) ; TL4 hunting off (user 2026-12-18), was 50
 
 	; (set-strategic-number sn-max-unpowered-buildings 1) ; was originally 0
 	(set-strategic-number sn-allow-civilian-defense 0)
@@ -975,7 +1108,7 @@
 =>
 	(set-strategic-number sn-maximum-carbon-drop-distance 50)
 	(set-strategic-number sn-maximum-food-drop-distance 9)
-	(set-strategic-number sn-maximum-hunt-drop-distance 50)
+	(set-strategic-number sn-maximum-hunt-drop-distance 0) ; TL4 hunting off (user 2026-12-18), was 50
 
 	(set-strategic-number sn-maximum-fish-boat-drop-distance 45)
 	(set-strategic-number sn-maximum-nova-drop-distance 20)
@@ -984,21 +1117,23 @@
 	(disable-self)
 )
 
-; upon reaching TL4
-; set the AI's TS to SMOL
-; so it doesn't all wander off
-
-(defrule
-	(current-age == tech-level-4)
-=>
-	(set-goal townsizetrackertwo WAITING)
-	(set-goal townsizetracker SMOL)
-	(set-strategic-number sn-maximum-town-size TL4-townsize-smol)
-	(set-strategic-number sn-sentry-distance TL4-sentry-distance)
-	(disable-timer t-townsize)
-	(enable-timer t-townsize 420)
-	(disable-self)
-)
+; upon reaching TL4 the town used to drop to SMOL (32) for 7 minutes "so it doesn't all wander off".
+; Removed: TL4 is when the AI adds its Research Center, Mech and Heavy Weapons factories,
+; and a full TL3 base had no 4x4 spot inside 32 tiles. The engine re-ordered the same invalid spot
+; about every 0.2 s for the whole 7 minutes (1,940 build orders, a different worker each time, no
+; buildings). TL4 now stays at NORM (TL4-townsize) from the TL4 rule above.
+;
+;(defrule
+;	(current-age == tech-level-4)
+;=>
+;	(set-goal townsizetrackertwo WAITING)
+;	(set-goal townsizetracker SMOL)
+;	(set-strategic-number sn-maximum-town-size TL4-townsize-smol)
+;	(set-strategic-number sn-sentry-distance TL4-sentry-distance)
+;	(disable-timer t-townsize)
+;	(enable-timer t-townsize 420)
+;	(disable-self)
+;)
 
 
 

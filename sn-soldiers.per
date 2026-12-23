@@ -16,6 +16,7 @@
 ;	Chapter 6: SCOUTING
 ;	Chapter 7: BONUS SCOUT RULES
 ;	Chapter 8: SCENARIO LOGIC
+;	Chapter 9: DEFENSE RALLY
 ;
 ; =====================================================
 ; *** Chapter 0: SETUP ***
@@ -32,12 +33,27 @@
 	(set-strategic-number sn-task-ungrouped-soldiers 0)
 )
 
-; SN sn-gather-defense-units=1
+; SN sn-gather-defense-units=1 - town quiet (Chapter 9 sets 0 while it is under attack)
 (defrule
 	(strategic-number sn-gather-idle-soldiers-at-center == 0)
+	(goal defense-rally 0)
 	(not (strategic-number sn-gather-defense-units == 1))
 =>
 	(set-strategic-number sn-gather-defense-units 1)
+)
+
+; Building lock-on: attack groups shot prefab shelters and other buildings for
+; minutes instead of looking for workers. sn-target-evaluation-siege-weapon above 0
+; steers siege weapons toward stationary targets and every other unit away from them
+; (Computer Player Strategy Builder Guide, Extras folder). Never set before, so the
+; engine default applied; the constants.per debug readout reports that default.
+; The special-attack preferences (workers, Command Centers, turrets) still win when
+; they apply; with nothing else in sight units still attack buildings.
+(defrule
+	(goal sn-readout-done YES) ; after the 0:03 default readout (constants.per)
+	(not (strategic-number sn-target-evaluation-siege-weapon == 500))
+=>
+	(set-strategic-number sn-target-evaluation-siege-weapon 500)
 )
 
 ; stuff about moving to center has been moved elsewhere
@@ -186,7 +202,7 @@
 ; Groups leave as soon as they reach the MINIMUM (the maximum is ignored without
 ; sn-attack-group-size-randomness), so the minimum is the wave: land-rebuild-rush
 ; (16 at 250 pop). It was land-wave-rush (8), an 8-unit trickle that re-formed as
-; soon as it died (2026-12-04, AI Scripters archive: Finaldeath, Bari tests).
+; soon as it died (AI Scripters archive: Finaldeath, Bari tests).
 (defrule
 	(current-age >= tech-level-3)
 	(goal attack-overwhelm NO) ; attack.per raises the size while clearly stronger
@@ -205,20 +221,123 @@
 	(set-strategic-number sn-minimum-attack-group-size land-rebuild-rush)
 )
 
+; Wave size follows the home army (user 2026-12-14: "Rush isn't sending 100% ... one wave of
+; 25% to 50%"). The one ground group left at the flat size above (16 at 250 pop) and
+; groups.per then sets sn-percent-attack-soldiers 0, so the rest stayed home. Rush and every TL4
+; attack (TL4 commits 100% for all personalities) size the group to the home army; TL3
+; Aggressive to about 75% of it. 40 is the engine group limit (attack.per overwhelm rule).
+; TL3 Defensive and the overwhelm sizes are unchanged.
+(defrule
+	(true)
+=>
+	(set-goal wave-ladder NO)
+)
+
+(defrule
+	(current-age >= tech-level-3)
+	(goal attack-overwhelm NO)
+	(or
+		(goal special-map LAND)
+		(goal special-map HYBRID)
+	)
+	(not (goal combat-arm AIR))
+	(not (goal combat-arm SEA))
+	(or
+		(goal openingstyle STYLE-RUSH)
+		(current-age == tech-level-4)
+	)
+=>
+	(set-goal wave-ladder YES)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal attack-overwhelm NO)
+	(or
+		(goal special-map LAND)
+		(goal special-map HYBRID)
+	)
+	(not (goal combat-arm AIR))
+	(not (goal combat-arm SEA))
+	(goal openingstyle STYLE-AGGRESSIVE)
+=>
+	(set-goal wave-ladder WAVE-THREEQ)
+)
+
+(defrule
+	(goal wave-ladder YES)
+	(defend-soldier-count >= 24)
+=>
+	(set-strategic-number sn-maximum-attack-group-size 24)
+	(set-strategic-number sn-minimum-attack-group-size 24)
+)
+
+(defrule
+	(goal wave-ladder YES)
+	(defend-soldier-count >= 32)
+=>
+	(set-strategic-number sn-maximum-attack-group-size 32)
+	(set-strategic-number sn-minimum-attack-group-size 32)
+)
+
+(defrule
+	(goal wave-ladder YES)
+	(defend-soldier-count >= 40)
+=>
+	(set-strategic-number sn-maximum-attack-group-size 40)
+	(set-strategic-number sn-minimum-attack-group-size 40)
+)
+
+(defrule
+	(goal wave-ladder WAVE-THREEQ)
+	(defend-soldier-count >= 32)
+=>
+	(set-strategic-number sn-maximum-attack-group-size 24)
+	(set-strategic-number sn-minimum-attack-group-size 24)
+)
+
+(defrule
+	(goal wave-ladder WAVE-THREEQ)
+	(defend-soldier-count >= 43)
+=>
+	(set-strategic-number sn-maximum-attack-group-size 32)
+	(set-strategic-number sn-minimum-attack-group-size 32)
+)
+
+(defrule
+	(goal wave-ladder WAVE-THREEQ)
+	(defend-soldier-count >= 54)
+=>
+	(set-strategic-number sn-maximum-attack-group-size 40)
+	(set-strategic-number sn-minimum-attack-group-size 40)
+)
+
 ; Air groups: the SWGB-only min/max air group SNs were never set, so up to 40
 ; tiny engine air groups streamed into AA one at a time. Form one air group no
 ; smaller than the TL3 Fighter core (land-wave-rush, the readiness count) and
 ; capped like ground groups. attack.per raises the size while clearly stronger.
 ; Groups leave at the MINIMUM. TL3 stays at land-wave-rush (8 at 250 pop): TL3 air
 ; caps total at most 14 at 250 pop, so a bigger group would never form.
-; AIR opening raid (user 2026-12-05: "air openings ... attack quickly with fighters
+; AIR opening raid ("air openings ... attack quickly with fighters
 ; targeting workers"). TL3 targeting already prefers workers (attack.per); the first air
 ; group now leaves at the readiness core, land-core-spare-0 (4 Fighters at 250 pop),
 ; instead of waiting for land-wave-rush (8). Later TL3 air groups use the full wave.
 ; WATER clears the worker target every pass, so it keeps the normal size.
+; Every lineup that trains TL3 Fighters gets the raid, not only AIR.
+; Unset goals start at -1, so this NO check never passed and the opening raid never ran.
+(defrule
+	(true)
+=>
+	(set-goal fighter-opening NO)
+	(disable-self)
+)
+
 (defrule
 	(current-age == tech-level-3)
-	(goal combat-arm AIR)
+	(or
+		(goal combat-arm AIR)
+		(goal support-aircraft YES)
+	)
 	(not (goal special-map WATER))
 	(goal fighter-opening NO)
 =>
@@ -264,7 +383,7 @@
 )
 
 ; TL4: the full wave, land-rebuild-rush (16 at 250 pop), not an 8-aircraft trickle into
-; AA (2026-12-04). Smaller TL4 air packages that cannot reach it still fly with the
+; AA. Smaller TL4 air packages that cannot reach it still fly with the
 ; ordinary attack-now waves.
 (defrule
 	(current-age == tech-level-4)
@@ -301,6 +420,70 @@
 	(set-strategic-number sn-maximum-attack-group-size land-rebuild-rush)
 	(set-strategic-number sn-minimum-attack-group-size land-wave-rush)
 )
+
+; SENTRY POST RALLY REVERTED 2026-12-16 (did not work). Kept for reference:
+; ; Forward rally (user 2026-12-14 experiment): "a time window where the AI places a sentry post
+; ; as a forward building and everyone rallys to defend it". With sn-gather-defense-units 1, new
+; ; units go to the newest building (AI Scripters hint), and build-forward places it 20-25 tiles
+; ; from the enemy's buildings. While a ground attack is out, one forward Sentry Post makes
+; ; reinforcements gather at the front instead of at home. The post stays up (user 2026-12-14:
+; ; "as long as its forward structure"); a new one is ordered only once it is gone, while an attack
+; ; is out, at most every 2 minutes. The engine itself deletes a foundation that comes under attack
+; ; and re-places it (autoreplay 12-14: delete then rebuild 0.16 s later).
+; (defrule
+; 	(true)
+; =>
+; 	(set-goal fwd-rally NO)
+; 	(enable-timer t-fwd-rally 1)
+; 	(disable-self)
+; )
+
+; (defrule
+; 	(goal fwd-rally NO)
+; 	(timer-triggered t-fwd-rally)
+; 	(or
+; 		(current-age == tech-level-4)
+; 		(and
+; 			(current-age == tech-level-3)
+; 			(not (goal openingstyle STYLE-DEFENSIVE))
+; 		)
+; 	)
+; 	(or
+; 		(goal special-map LAND)
+; 		(goal special-map HYBRID)
+; 	)
+; 	(not (goal combat-arm AIR))
+; 	(not (goal combat-arm SEA))
+; 	(attack-soldier-count > 0)
+; 	(building-type-count-total BLDG-LOOKOUT < 1)
+; 	(can-build BLDG-LOOKOUT)
+; =>
+; 	(build-forward BLDG-LOOKOUT)
+; 	(set-goal fwd-rally YES)
+; 	(disable-timer t-fwd-rally)
+; 	(enable-timer t-fwd-rally 240)
+; )
+
+; (defrule
+; 	(goal fwd-rally YES)
+; 	(building-type-count BLDG-LOOKOUT > 0)
+; 	(goal debug-chat YES)
+; =>
+; 	(chat-to-all "WAFFLE: forward rally - Sentry Post up, reinforcements gather forward")
+; 	(disable-self)
+; )
+
+; (defrule
+; 	(goal fwd-rally YES)
+; 	(or
+; 		(timer-triggered t-fwd-rally)
+; 		(attack-soldier-count < 1)
+; 	)
+; =>
+; 	(set-goal fwd-rally NO)
+; 	(disable-timer t-fwd-rally)
+; 	(enable-timer t-fwd-rally 120)
+; )
 
 ; so about enemy sighted response distance
 ; if a unit is chillin' outside of town size
@@ -795,4 +978,65 @@
 	(set-strategic-number sn-number-explore-groups 0)
 	(set-strategic-number sn-minimum-explore-group-size 0)
 	(set-strategic-number sn-maximum-explore-group-size 0)
+)
+
+; =====================================================
+; *** Chapter 9: DEFENSE RALLY ***
+; =====================================================
+
+; Stop home defenders trickling in one at a time. Defend groups do not work in this
+; engine: defense is always single units reacting through sn-percent-enemy-sighted-response
+; and sn-enemy-sighted-response-distance. While the town is under attack,
+; sn-gather-defense-units is 0, so new units are not sent one by one to the fight;
+; Chapter 0 puts it back to 1 once the town is quiet. Only the one-shot ally taunt
+; responses in attack.per change this SN later in a pass.
+
+; Set defense-rally=0
+(defrule
+	(true)
+=>
+	(set-goal defense-rally 0)
+	(disable-self)
+)
+
+; Set defense-rally=0 - town quiet again (raid-attack-memory clears ~30 s after the last hit)
+(defrule
+	(goal defense-rally 1)
+	(goal raid-attack-memory 0)
+=>
+	(set-goal defense-rally 0)
+)
+
+; Set defense-rally=1 - TL2+, town attacked
+(defrule
+	(current-age >= tech-level-2)
+	(goal defense-rally 0)
+	(not (goal raid-attack-memory 0))
+=>
+	(set-goal defense-rally 1)
+)
+
+; Debug chat (one-shot per transition): rally window opens / closes
+
+
+
+
+; SN sn-gather-defense-units=1 - under attack, while a Command Center is going up
+; (encyclopedia: 1 lets units defend buildings under construction). cc-retry-wait is YES for
+; 45 s after a CC order (15 s for a last-CC rebuild), so this is a short window.
+(defrule
+	(goal defense-rally 1)
+	(goal cc-retry-wait YES)
+	(not (strategic-number sn-gather-defense-units == 1))
+=>
+	(set-strategic-number sn-gather-defense-units 1)
+)
+
+; SN sn-gather-defense-units=0 - under attack, no Command Center going up
+(defrule
+	(goal defense-rally 1)
+	(not (goal cc-retry-wait YES))
+	(not (strategic-number sn-gather-defense-units == 0))
+=>
+	(set-strategic-number sn-gather-defense-units 0)
 )

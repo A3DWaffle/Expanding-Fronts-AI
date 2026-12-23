@@ -55,6 +55,7 @@
 	(goal openingstyle STYLE-DEFENSIVE)
 	(goal attacksonhold-auto YES)
 	(military-population >= 18)
+	(not (goal tl4-upgrade-hold YES)) ; TL4 core upgrades first
 =>
 	(set-goal attacksonhold-auto NO)
 	(disable-timer t-attackgroup-alt)

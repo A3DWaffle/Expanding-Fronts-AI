@@ -16,52 +16,65 @@
 ; =====================================================
 
 (defrule
-	; Stimulants
+	; Stimulants: only with herdables (research plan)
 	(current-age >= tech-level-3)
+	(goal savetheanimals YES)
+	(building-type-count BLDG-DROPANIM > 0)
 	(unit-type-count-total UNIT-WORKER >= 15)
-	(can-research-with-escrow rt-stimulants)
+	(can-research rt-stimulants)
 =>
-	(release-escrow food)
-	(release-escrow carbon)
 	(research rt-stimulants)
 )
 
 ; Research rt-genetics - TL3+
 (defrule
-	; Genetics
+	; Genetics: only with herdables (research plan)
 	(current-age >= tech-level-3)
+	(goal savetheanimals YES)
+	(building-type-count BLDG-DROPANIM > 0)
 	(unit-type-count-total UNIT-WORKER >= 15)
-	(can-research-with-escrow rt-genetics)
+	(can-research rt-genetics)
 =>
-	(release-escrow food)
-	(release-escrow carbon)
 	(research rt-genetics)
 )
 
 ; Research rt-cloning - TL3+
 (defrule
-	; Cloning
+	; Cloning: only with herdables (research plan)
 	(current-age >= tech-level-3)
+	(goal savetheanimals YES)
+	(building-type-count BLDG-DROPANIM > 0)
 	(unit-type-count-total UNIT-WORKER >= 15)
-	(can-research-with-escrow rt-cloning)
+	(can-research rt-cloning)
 =>
-	(release-escrow food)
-	(release-escrow carbon)
 	(research rt-cloning)
+)
+
+; rt-beast-training: Normal for AIR; other lineups late (research plan)
+(defrule
+	; GO Beast Training
+	(current-age >= tech-level-4)
+	(goal combat-arm AIR)
+	(or
+		(goal support-acklay YES)
+		(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p1)
+	)
+	(can-research rt-beast-training) ; this does not need to be so high priority but it's okay
+=>
+	(research rt-beast-training)
 )
 
 ; Research rt-beast-training - TL4+
 (defrule
 	; GO Beast Training
 	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
 	(or
 		(goal support-acklay YES)
 		(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p1)
 	)
-	(can-research-with-escrow rt-beast-training) ; this does not need to be so high priority but it's okay
+	(can-research rt-beast-training) ; this does not need to be so high priority but it's okay
 =>
-	(release-escrow food)
-	(release-escrow nova)
 	(research rt-beast-training)
 )
 
@@ -78,9 +91,8 @@
 			(unit-type-count-total SCN-TROOP-DEMOLITION-LINE > 0)
 		)
 	)
-	(can-research-with-escrow rt-kamino-refit)
+	(can-research rt-kamino-refit)
 =>
-	(release-escrow carbon)
 	(research rt-kamino-refit)
 )
 

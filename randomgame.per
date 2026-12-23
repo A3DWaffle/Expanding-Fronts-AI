@@ -127,6 +127,14 @@
 
 (load "/Computer Prototype/init-goals")				; shared goal and strategic-number initialization
 
+; research.per is not loaded in this mode: open the late TL4 techs
+(defrule
+	(true)
+=>
+	(set-goal defense-techs-open YES)
+	(disable-self)
+)
+
 (load "/Computer Prototype/wonder-rush")			; main Monument Race economy, build, and wonder-rush logic
 
 (load "/Computer Prototype/combat-arm") ; shared mobile plan; Race role selection is excluded
@@ -150,6 +158,14 @@
 
 (load "/Computer Prototype/init-goals")
 
+; research.per is not loaded in this mode: open the late TL4 techs
+(defrule
+	(true)
+=>
+	(set-goal defense-techs-open YES)
+	(disable-self)
+)
+
 (load "/Computer Prototype/homebase")
 ; (load "/Computer Prototype/sn-homebase") ; skipped here: wonder-kill supplies special-mode town/base behavior
 
@@ -159,15 +175,26 @@
 (load "/Computer Prototype/aggressive")				; Defend uses the aggressive posture for modern production rules
 (load "/Computer Prototype/combat-arm")				; core/supp package roll for Defend production files
 
+; Start the big-building retry timers; a build rule
+; can fire while its timer is triggered and restarts it for 15 s.
+(defrule
+	(true)
+=>
+	(enable-timer t-fortress-retry 1)
+	(disable-self)
+)
+
 ; Build Government Centers before wonder-kill so Monument Defense starts its
 ; monument infrastructure before later economy/production rules compete.
 (defrule
+	(timer-triggered t-fortress-retry) ; 15 s between tries: a blocked spot was re-ordered every pass
 	(not (goal special-map WATER))
 	(not (goal buildpause YES))
 	(building-type-count-total BLDG-GOVTCTR < 3)
 	(can-build BLDG-GOVTCTR)
 =>
 	(build BLDG-GOVTCTR)
+	(enable-timer t-fortress-retry 15)
 )
 
 (load "/Computer Prototype/troop-center")

@@ -13,6 +13,69 @@
 ;	Chapter 4: TL3 TROOP PACKAGES
 ;	Chapter 5: TL4 TROOP PACKAGES
 ;
+; Repeater window: Black Sun trained 534 troopers and took Repeater
+; 12.5 min into TL4, the Troop Centers never idle (can-research needs an idle building).
+; While Repeater is wanted and affordable, Trooper / AA Trooper / Grenadier training pauses
+; 10 s in every 60 s.
+(defrule
+	(true)
+=>
+	(set-goal trooper-upgrade-want NO)
+)
+
+(defrule
+	(current-age == tech-level-4)
+	(goal support-repeater YES)
+	(goal special-map LAND)
+	(not (research-completed ut-laser-4))
+	(research-available ut-laser-4)
+	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2)
+=>
+	(set-goal trooper-upgrade-want YES)
+)
+
+; Adv Mounted Trooper for AIR: Mounted kept every Troop Center busy
+(defrule
+	(current-age >= tech-level-3)
+	(goal combat-arm AIR)
+	(goal support-mounted YES)
+	(not (research-completed ut-mounted-3))
+	(research-available ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE >= 1)
+=>
+	(set-goal trooper-upgrade-want YES)
+)
+
+(defrule
+	(true)
+=>
+	(enable-timer t-trooper-upgrade 1)
+	(set-goal trooper-upgrade-hold NO) ; unset goals start at -1
+	(disable-self)
+)
+
+(defrule
+	(goal trooper-upgrade-hold NO)
+	(goal trooper-upgrade-want YES)
+	(food-amount >= 225)
+	(nova-amount >= 360)
+	(timer-triggered t-trooper-upgrade)
+=>
+	(set-goal trooper-upgrade-hold YES)
+	(enable-timer t-trooper-upgrade 10)
+)
+
+(defrule
+	(goal trooper-upgrade-hold YES)
+	(or
+		(timer-triggered t-trooper-upgrade)
+		(goal trooper-upgrade-want NO)
+	)
+=>
+	(set-goal trooper-upgrade-hold NO)
+	(enable-timer t-trooper-upgrade 50)
+)
+
 ; =====================================================
 ; *** Chapter 1: BUILDINGS ***
 ; =====================================================
@@ -24,20 +87,27 @@
 	(building-type-count-total BLDG-DROPCARBON > 0)
 	(building-type-count-total BLDG-DROPCHOW > 0)
 	(can-build-with-escrow BLDG-TRAINTROOPER)
+	(goal build-retry-wait NO)
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINTROOPER)
+	(set-goal build-retry-wait YES)
+	(enable-timer t-build-retry 10)
 )
 
-(defrule
-	(current-age == tech-level-2)
-	(building-type-count-total BLDG-TRAINTROOPER < 2)
-	(building-type-count-total BLDG-POWERCORE > 0)
-	(can-build-with-escrow BLDG-TRAINTROOPER)
-=>
-	(release-escrow carbon)
-	(build BLDG-TRAINTROOPER)
-)
+; TL2 second Troop Center not needed (2026-12-16). TL1 rule keeps the first one.
+; (defrule
+; 	(current-age == tech-level-2)
+; 	(building-type-count-total BLDG-TRAINTROOPER < 2)
+; 	(building-type-count-total BLDG-POWERCORE > 0)
+; 	(can-build-with-escrow BLDG-TRAINTROOPER)
+; 	(goal build-retry-wait NO)
+; =>
+; 	(release-escrow carbon)
+; 	(build BLDG-TRAINTROOPER)
+; 	(set-goal build-retry-wait YES)
+; 	(enable-timer t-build-retry 10)
+; )
 
 (defrule
 	(current-age == tech-level-3)
@@ -57,9 +127,12 @@
 	)
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(can-build-with-escrow BLDG-TRAINTROOPER)
+	(goal build-retry-wait NO)
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINTROOPER)
+	(set-goal build-retry-wait YES)
+	(enable-timer t-build-retry 10)
 )
 
 (defrule
@@ -75,9 +148,12 @@
 	(building-type-count-total BLDG-TRAINTROOPER < 4)
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(can-build-with-escrow BLDG-TRAINTROOPER)
+	(goal build-retry-wait NO)
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINTROOPER)
+	(set-goal build-retry-wait YES)
+	(enable-timer t-build-retry 10)
 )
 
 (defrule
@@ -93,24 +169,42 @@
 	(building-type-count-total BLDG-TRAINTROOPER < 6)
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(can-build-with-escrow BLDG-TRAINTROOPER)
+	(goal build-retry-wait NO)
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINTROOPER)
+	(set-goal build-retry-wait YES)
+	(enable-timer t-build-retry 10)
 )
 
 (defrule
 	(current-age == tech-level-4)
 	(current-age-time > 240)
-	(or
-		(goal uu-kind TROOP)
-		(goal support-grenadiers YES)
-	)
+	(goal uu-kind TROOP)
 	(building-type-count-total BLDG-TRAINTROOPER < 2)
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(can-build-with-escrow BLDG-TRAINTROOPER)
+	(goal build-retry-wait NO)
 =>
 	(release-escrow carbon)
 	(build BLDG-TRAINTROOPER)
+	(set-goal build-retry-wait YES)
+	(enable-timer t-build-retry 10)
+)
+
+(defrule
+	(current-age == tech-level-4)
+	(current-age-time > 600) ; TL4 + 10 min before grenadier support
+	(goal support-grenadiers YES)
+	(building-type-count-total BLDG-TRAINTROOPER < 2)
+	(building-type-count-total BLDG-POWERCORE > 0)
+	(can-build-with-escrow BLDG-TRAINTROOPER)
+	(goal build-retry-wait NO)
+=>
+	(release-escrow carbon)
+	(build BLDG-TRAINTROOPER)
+	(set-goal build-retry-wait YES)
+	(enable-timer t-build-retry 10)
 )
 
 ; -----------------------------------------------------
@@ -127,6 +221,20 @@
 	(research ut-laser-2)
 )
 
+; ut-laser-3: ASAP for TROOP, TROOP/HW (research plan)
+(defrule
+	(current-age >= tech-level-3)
+	(or
+		(goal combat-arm TROOP)
+		(goal combat-arm TROOP/HW)
+	)
+	(can-research-with-escrow ut-laser-3)
+=>
+	(release-escrow food)
+	(release-escrow nova)
+	(research ut-laser-3)
+)
+
 ; Research Hvy Trooper
 (defrule
 	(current-age >= tech-level-3)
@@ -138,15 +246,138 @@
 	(research ut-laser-3)
 )
 
-; Research Repeater Trooper
+; ut-laser-4: TROOP, TROOP/HW once p2 Troopers are made (upgrade once p2 is made)
 (defrule
 	(current-age >= tech-level-4)
-	(building-type-count-total BLDG-TRAINTROOPER > 3)
+	(or
+		(goal combat-arm TROOP)
+		(goal combat-arm TROOP/HW)
+	)
 	(goal support-repeater YES)
+	(goal special-map LAND)
+	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2)
 	(can-research-with-escrow ut-laser-4)
 =>
 	(release-escrow food)
 	(release-escrow nova)
+	(research ut-laser-4)
+)
+
+(defrule
+	(current-age >= tech-level-4)
+	(or
+		(goal combat-arm TROOP)
+		(goal combat-arm TROOP/HW)
+	)
+	(goal support-repeater YES)
+	(goal special-map WATER)
+	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2-water)
+	(can-research-with-escrow ut-laser-4)
+=>
+	(release-escrow food)
+	(release-escrow nova)
+	(research ut-laser-4)
+)
+
+(defrule
+	(current-age >= tech-level-4)
+	(or
+		(goal combat-arm TROOP)
+		(goal combat-arm TROOP/HW)
+	)
+	(goal support-repeater YES)
+	(goal special-map ASTEROID)
+	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2-asteroid)
+	(can-research-with-escrow ut-laser-4)
+=>
+	(release-escrow food)
+	(release-escrow nova)
+	(research ut-laser-4)
+)
+
+(defrule
+	(current-age >= tech-level-4)
+	(or
+		(goal combat-arm TROOP)
+		(goal combat-arm TROOP/HW)
+	)
+	(goal support-repeater YES)
+	(goal special-map HYBRID)
+	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2-hybrid)
+	(can-research-with-escrow ut-laser-4)
+=>
+	(release-escrow food)
+	(release-escrow nova)
+	(research ut-laser-4)
+)
+
+; Repeater Trooper: Repeater support outside the troop lineups, once p2 is made (support p2)
+(defrule
+	(current-age >= tech-level-4)
+	(goal support-repeater YES)
+	(not (goal combat-arm TROOP))
+	(not (goal combat-arm TROOP/HW))
+	(goal special-map LAND)
+	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2)
+	(can-research-with-escrow ut-laser-4)
+=>
+	(release-escrow food)
+	(release-escrow nova)
+	(research ut-laser-4)
+)
+
+(defrule
+	(current-age >= tech-level-4)
+	(goal support-repeater YES)
+	(not (goal combat-arm TROOP))
+	(not (goal combat-arm TROOP/HW))
+	(goal special-map WATER)
+	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2-water)
+	(can-research-with-escrow ut-laser-4)
+=>
+	(release-escrow food)
+	(release-escrow nova)
+	(research ut-laser-4)
+)
+
+(defrule
+	(current-age >= tech-level-4)
+	(goal support-repeater YES)
+	(not (goal combat-arm TROOP))
+	(not (goal combat-arm TROOP/HW))
+	(goal special-map ASTEROID)
+	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2-asteroid)
+	(can-research-with-escrow ut-laser-4)
+=>
+	(release-escrow food)
+	(release-escrow nova)
+	(research ut-laser-4)
+)
+
+(defrule
+	(current-age >= tech-level-4)
+	(goal support-repeater YES)
+	(not (goal combat-arm TROOP))
+	(not (goal combat-arm TROOP/HW))
+	(goal special-map HYBRID)
+	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2-hybrid)
+	(can-research-with-escrow ut-laser-4)
+=>
+	(release-escrow food)
+	(release-escrow nova)
+	(research ut-laser-4)
+)
+
+; Research Repeater Trooper
+(defrule
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late for other lineups: core TL4 techs first
+	(not (goal combat-arm TROOP)) ; waits for p2
+	(not (goal combat-arm TROOP/HW))
+	(building-type-count-total BLDG-TRAINTROOPER >= 2) ; was > 3: DEATHBALL builds only 2 (FO)
+	(goal support-repeater YES)
+	(can-research ut-laser-4)
+=>
 	(research ut-laser-4)
 )
 
@@ -161,9 +392,10 @@
 	(research ut-mounted-2)
 )
 
-; Research Adv Mounted Trooper
+; ut-mounted-3: Normal for AIR; other lineups late (research plan)
 (defrule
 	(current-age >= tech-level-3)
+	(goal combat-arm AIR)
 	(goal support-mounted YES)
 	(can-research-with-escrow ut-mounted-3)
 =>
@@ -172,10 +404,72 @@
 	(research ut-mounted-3)
 )
 
+; Advanced Mounted: Mounted support outside AIR, once p2 is made (support p2)
+(defrule
+	(current-age >= tech-level-4)
+	(goal support-mounted YES)
+	(not (goal combat-arm AIR))
+	(goal special-map LAND)
+	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p2)
+	(can-research-with-escrow ut-mounted-3)
+=>
+	(release-escrow food)
+	(release-escrow nova)
+	(research ut-mounted-3)
+)
+
+(defrule
+	(current-age >= tech-level-4)
+	(goal support-mounted YES)
+	(not (goal combat-arm AIR))
+	(goal special-map WATER)
+	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p2-water)
+	(can-research-with-escrow ut-mounted-3)
+=>
+	(release-escrow food)
+	(release-escrow nova)
+	(research ut-mounted-3)
+)
+
+(defrule
+	(current-age >= tech-level-4)
+	(goal support-mounted YES)
+	(not (goal combat-arm AIR))
+	(goal special-map ASTEROID)
+	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p2-asteroid)
+	(can-research-with-escrow ut-mounted-3)
+=>
+	(release-escrow food)
+	(release-escrow nova)
+	(research ut-mounted-3)
+)
+
+(defrule
+	(current-age >= tech-level-4)
+	(goal support-mounted YES)
+	(not (goal combat-arm AIR))
+	(goal special-map HYBRID)
+	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p2-hybrid)
+	(can-research-with-escrow ut-mounted-3)
+=>
+	(release-escrow food)
+	(release-escrow nova)
+	(research ut-mounted-3)
+)
+
+; Research Adv Mounted Trooper
+(defrule
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
+	(goal support-mounted YES)
+	(can-research ut-mounted-3)
+=>
+	(research ut-mounted-3)
+)
+
 ; Research Hvy AA Trooper
 (defrule
-	(current-age >= tech-level-3)
-	(research-completed rt-portable-scanners)
+	(current-age >= tech-level-3) ; ASAP, all lineups (research plan)
 	(can-research-with-escrow ut-missile-troop-2)
 =>
 	(release-escrow food)
@@ -185,7 +479,8 @@
 
 ; Research Lighter Armor
 (defrule
-	(current-age >= tech-level-3)
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
 	(or
 		(unit-type-count-total UNIT-LASER-LINE >= TL3-trooper-core-p1)
 		(or
@@ -197,19 +492,28 @@
 		)
 	)
 	(or
+		(or
 		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 		(research-completed ut-laser-3)
 	)
 	(research-completed rt-portable-scanners)
-	(can-research-with-escrow rt-lighter-armor)
+	(can-research rt-lighter-armor)
 =>
-	(release-escrow food)
 	(research rt-lighter-armor)
 )
 
-; Research Dexterity
+; rt-dexterity: Normal for TROOP, TROOP/HW, AIR; other lineups late (research plan)
 (defrule
 	(current-age >= tech-level-4)
+	(or
+		(goal combat-arm TROOP)
+		(or
+			(goal combat-arm TROOP/HW)
+			(goal combat-arm AIR)
+		)
+	)
 	(or
 		(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2)
 		(or
@@ -218,7 +522,10 @@
 		)
 	)
 	(or
+		(or
 		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 		(research-completed ut-laser-4)
 	)
 	(can-research-with-escrow rt-dexterity)
@@ -229,6 +536,30 @@
 	(research rt-dexterity)
 )
 
+; Research Dexterity
+(defrule
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
+	(or
+		(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2)
+		(or
+			(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p2)
+			(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p2)
+		)
+	)
+	(or
+		(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
+		(research-completed ut-laser-4)
+	)
+	(can-research rt-dexterity)
+	(not (research-available rt-integrated-rgefinder))
+=>
+	(research rt-dexterity)
+)
+
 ; Research MacroBinoculars, Trooper Range TL2
 (defrule
 	(current-age >= tech-level-2)
@@ -236,6 +567,19 @@
 =>
 	(release-escrow food)
 	(research rt-macrobinoculars)
+)
+
+; rt-portable-scanners: Early for TROOP, TROOP/HW (research plan)
+(defrule
+	(current-age >= tech-level-3)
+	(or
+		(goal combat-arm TROOP)
+		(goal combat-arm TROOP/HW)
+	)
+	(can-research-with-escrow rt-portable-scanners)
+=>
+	(release-escrow food)
+	(research rt-portable-scanners)
 )
 
 ; Research Portable Scanners, Trooper Range TL3
@@ -257,15 +601,12 @@
 	(research rt-portable-scanners)
 )
 
-; Research Integrated Rangefinder, Trooper Range TL4
+; rt-integrated-rgefinder: ASAP for TROOP, TROOP/HW (research plan)
 (defrule
 	(current-age >= tech-level-4)
 	(or
-		(goal support-repeater YES)
-		(or
-			(goal support-grenadiers YES)
-			(goal uu-kind TROOP)
-		)
+		(goal combat-arm TROOP)
+		(goal combat-arm TROOP/HW)
 	)
 	(can-research-with-escrow rt-integrated-rgefinder)
 =>
@@ -273,9 +614,32 @@
 	(research rt-integrated-rgefinder)
 )
 
-; Research Droid Assistants
+; Research Integrated Rangefinder, Trooper Range TL4
+(defrule
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late for other lineups: core TL4 techs first
+	(or
+		(goal support-repeater YES)
+		(or
+			(goal support-grenadiers YES)
+			(goal uu-kind TROOP)
+		)
+	)
+	(can-research rt-integrated-rgefinder)
+=>
+	(research rt-integrated-rgefinder)
+)
+
+; rt-assembly-droids: Normal for TROOP, TROOP/HW, AIR; other lineups late (research plan)
 (defrule
 	(current-age >= tech-level-3)
+	(or
+		(goal combat-arm TROOP)
+		(or
+			(goal combat-arm TROOP/HW)
+			(goal combat-arm AIR)
+		)
+	)
 	(or
 		(goal support-repeater YES)
 		(or
@@ -290,15 +654,45 @@
 	(research rt-assembly-droids)
 )
 
-; Research Explosive Yields Increased
+; Research Droid Assistants
 (defrule
-	(current-age >= tech-level-3)
-	(goal support-grenadiers YES)
-	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p1)
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
+	(or
+		(goal support-repeater YES)
+		(or
+			(goal support-mounted YES)
+			(goal support-grenadiers YES)
+		)
+	)
+	(can-research rt-assembly-droids)
+=>
+	(research rt-assembly-droids)
+)
+
+; rt-explosive-yields-inc: ASAP for TROOP, TROOP/HW (research plan)
+(defrule
+	(current-age >= tech-level-4)
+	(or
+		(goal combat-arm TROOP)
+		(goal combat-arm TROOP/HW)
+	)
+	(goal support-grenadiers YES) ; grenadiers only
 	(can-research-with-escrow rt-explosive-yields-inc)
 =>
 	(release-escrow food)
 	(release-escrow nova)
+	(research rt-explosive-yields-inc)
+)
+
+; Research Explosive Yields Increased
+(defrule
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late for other lineups: core TL4 techs first
+	(goal support-grenadiers YES)
+	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p1)
+	(can-research rt-explosive-yields-inc)
+=>
 	(research rt-explosive-yields-inc)
 )
 
@@ -317,9 +711,13 @@
 	(research rt-farseein-binoculars)
 )
 
-; Research RA Plasma Detonators
+; rt-plasma-detonators: Normal for TROOP, TROOP/HW; other lineups late (research plan)
 (defrule
 	(current-age >= tech-level-4)
+	(or
+		(goal combat-arm TROOP)
+		(goal combat-arm TROOP/HW)
+	)
 	(goal support-grenadiers YES)
 	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p1)
 	(research-completed rt-explosive-yields-inc)
@@ -330,14 +728,26 @@
 	(research rt-plasma-detonators)
 )
 
-; Research NR Veterancy
+; Research RA Plasma Detonators
+(defrule
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
+	(goal support-grenadiers YES)
+	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p1)
+	(research-completed rt-explosive-yields-inc)
+	(can-research rt-plasma-detonators)
+=>
+	(research rt-plasma-detonators)
+)
+
+; rt-veterancy: Early for AIR, TROOP, TROOP/HW (research plan)
 (defrule
 	(current-age >= tech-level-4)
 	(or
-		(goal support-repeater YES)
+		(goal combat-arm AIR)
 		(or
-			(goal support-mounted YES)
-			(goal support-grenadiers YES)
+			(goal combat-arm TROOP)
+			(goal combat-arm TROOP/HW)
 		)
 	)
 	(can-research-with-escrow rt-veterancy)
@@ -347,11 +757,29 @@
 	(research rt-veterancy)
 )
 
-; Research BS Mag-Det Enforcers
+; Research NR Veterancy
+(defrule
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late for other lineups: core TL4 techs first
+	(or
+		(goal support-repeater YES)
+		(or
+			(goal support-mounted YES)
+			(goal support-grenadiers YES)
+		)
+	)
+	(can-research rt-veterancy)
+=>
+	(research rt-veterancy)
+)
+
+; rt-magdetenforcers: Early for TROOP, TROOP/HW (research plan)
 (defrule
 	(current-age >= tech-level-3)
-	(goal support-grenadiers YES)
-	(research-completed rt-explosive-yields-inc)
+	(or
+		(goal combat-arm TROOP)
+		(goal combat-arm TROOP/HW)
+	)
 	(can-research-with-escrow rt-magdetenforcers)
 =>
 	(release-escrow food)
@@ -359,22 +787,64 @@
 	(research rt-magdetenforcers)
 )
 
-; Research BS Disruptors
+; Research BS Mag-Det Enforcers
 (defrule
 	(current-age >= tech-level-4)
-	(goal support-repeater YES)
-	(research-completed ut-laser-4)
+	(goal defense-techs-open YES) ; late for other lineups: core TL4 techs first
+	(goal support-grenadiers YES)
+	(research-completed rt-explosive-yields-inc)
+	(can-research rt-magdetenforcers)
+=>
+	(research rt-magdetenforcers)
+)
+
+; rt-disruptors: Early for TROOP, TROOP/HW, AIR (research plan)
+(defrule
+	(current-age >= tech-level-4)
+	(or
+		(goal combat-arm TROOP)
+		(or
+			(goal combat-arm TROOP/HW)
+			(goal combat-arm AIR)
+		)
+	)
 	(can-research-with-escrow rt-disruptors)
-	(research-completed rt-integrated-rgefinder)
 =>
 	(release-escrow food)
 	(release-escrow nova)
 	(research rt-disruptors)
 )
 
+; Research BS Disruptors
+(defrule
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late for other lineups: core TL4 techs first
+	(goal support-repeater YES)
+	(research-completed ut-laser-4)
+	(can-research rt-disruptors)
+	(research-completed rt-integrated-rgefinder)
+=>
+	(research rt-disruptors)
+)
+
+; rt-indoctrination: Early for TROOP, TROOP/HW (research plan)
+(defrule
+	(current-age >= tech-level-3)
+	(or
+		(goal combat-arm TROOP)
+		(goal combat-arm TROOP/HW)
+	)
+	(can-research-with-escrow rt-indoctrination)
+=>
+	(release-escrow food)
+	(release-escrow nova)
+	(research rt-indoctrination)
+)
+
 ; Research FO Indoctrination
 (defrule
 	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late for other lineups: core TL4 techs first
 	(or
 		(goal support-repeater YES)
 		(or
@@ -389,10 +859,8 @@
 			(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p1)
 		)
 	)
-	(can-research-with-escrow rt-indoctrination)
+	(can-research rt-indoctrination)
 =>
-	(release-escrow food)
-	(release-escrow nova)
 	(research rt-indoctrination)
 )
 
@@ -403,7 +871,10 @@
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p1)
 	(can-research-with-escrow rt-conflagrine)
 	(or
+		(or
 		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 		(not (research-available ut-mounted-3))
 	)
 =>
@@ -412,9 +883,16 @@
 	(research rt-conflagrine)
 )
 
-; Research GO Enhanced Dexterity
+; rt-enh-dexterity: Normal for TROOP, TROOP/HW, AIR; other lineups late (research plan)
 (defrule
 	(current-age >= tech-level-4)
+	(or
+		(goal combat-arm TROOP)
+		(or
+			(goal combat-arm TROOP/HW)
+			(goal combat-arm AIR)
+		)
+	)
 	(or
 		(goal support-repeater YES)
 		(or
@@ -436,6 +914,29 @@
 	(research rt-enh-dexterity)
 )
 
+; Research GO Enhanced Dexterity
+(defrule
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
+	(or
+		(goal support-repeater YES)
+		(or
+			(goal support-mounted YES)
+			(goal support-grenadiers YES)
+		)
+	)
+	(or
+		(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p1)
+		(or
+			(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p1)
+			(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p1)
+		)
+	)
+	(can-research rt-enh-dexterity)
+=>
+	(research rt-enh-dexterity)
+)
+
 ; -----------------------------------------------------
 ; *** Chapter 3: TL1/TL2 OPENING UNITS ***
 ; -----------------------------------------------------
@@ -451,6 +952,7 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-1)
 	(not (goal openingstyle STYLE-AGGRESSIVE))
 	(goal gremlintrick GREMLINTRICK-ACTIVE)
@@ -470,19 +972,23 @@
 
 ; --- TL1 Trooper p1 ---
 
-(defrule
-	(current-age == tech-level-1)
-	(food-amount > 100)
-	(food-amount < 400)
-	(unit-type-count UNIT-WORKER >= 10)
-	(unit-type-count UNIT-WORKER <= 20)
-	(unit-type-count-total UNIT-LASER-LINE < TL1-trooper-core-p2)
-	(can-train UNIT-LASER-LINE)
-=>
-	(train UNIT-LASER-LINE)
-)
+; TL1 laser troopers now only train while aging up (see rule below).
+;(defrule
+;	(goal trooper-upgrade-hold NO) ; upgrade window
+;	(current-age == tech-level-1)
+;	(food-amount > 100)
+;	(food-amount < 400)
+;	(unit-type-count UNIT-WORKER >= 10)
+;	(unit-type-count UNIT-WORKER <= 20)
+;	(unit-type-count-total UNIT-LASER-LINE < TL1-trooper-core-p2)
+;	(can-train UNIT-LASER-LINE)
+;=>
+;	(train UNIT-LASER-LINE)
+;)
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-1)
 	(goal agingup YES)
 	(unit-type-count-total UNIT-LASER-LINE < TL1-trooper-core-p4)
@@ -494,7 +1000,10 @@
 ; --- TL2 Trooper ---
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-2)
+	(unit-type-count-total UNIT-LASER-LINE < 4) ; max 4 TL2 lasers
 	(unit-type-count-total UNIT-LASER-LINE < TL2-trooper-core-p1)
 	(can-train UNIT-LASER-LINE)
 =>
@@ -502,9 +1011,12 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-2)
 	(unit-type-count-total UNIT-LASER-LINE >= TL2-trooper-core-p1)
 	(unit-type-count-total UNIT-LASER-LINE < TL2-trooper-core-p2)
+	(unit-type-count-total UNIT-LASER-LINE < 4) ; max 4 TL2 lasers
 	(research-completed ut-laser-2)
 	(can-train UNIT-LASER-LINE)
 =>
@@ -512,9 +1024,12 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-2)
 	(unit-type-count-total UNIT-LASER-LINE >= TL2-trooper-core-p2)
 	(unit-type-count-total UNIT-LASER-LINE < TL2-trooper-core-p3)
+	(unit-type-count-total UNIT-LASER-LINE < 4) ; max 4 TL2 lasers
 	(research-completed ut-laser-2)
 	(building-type-count-total BLDG-TRAINTROOPER >= 3)
 	(can-train UNIT-LASER-LINE)
@@ -524,6 +1039,7 @@
 
 ; --- TL2 Mounted Trooper ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-2)
 	(not (goal openingstyle STYLE-DEFENSIVE))
 	(unit-type-count-total UNIT-LASER-LINE >= TL2-trooper-core-p1)
@@ -536,6 +1052,7 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-2)
 	(not (goal openingstyle STYLE-DEFENSIVE))
 	(unit-type-count-total UNIT-LASER-LINE >= TL2-trooper-core-p2)
@@ -549,6 +1066,7 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-2)
 	(not (goal openingstyle STYLE-DEFENSIVE))
 	(unit-type-count-total UNIT-LASER-LINE >= TL2-trooper-core-p3)
@@ -562,8 +1080,50 @@
 	(train UNIT-MOUNTED-LINE)
 )
 
+; --- AA priority: emergency AA Troopers ---
+; Too few AA units for the air alert (aa-short, combat-arm.per): any lineup, escrow allowed.
+(defrule
+	(goal aa-short YES)
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(current-age >= tech-level-2)
+	(goal enemyairsighted AIR-ALERT-LOW)
+	(unit-type-count-total UNIT-MISSILE-LINE < aa-need-low-trooper)
+	(can-train-with-escrow UNIT-MISSILE-LINE)
+=>
+	(release-escrow carbon)
+	(release-escrow food)
+	(train UNIT-MISSILE-LINE)
+)
+
+(defrule
+	(goal aa-short YES)
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(current-age >= tech-level-2)
+	(goal enemyairsighted AIR-ALERT-GUARD)
+	(unit-type-count-total UNIT-MISSILE-LINE < aa-need-guard-trooper)
+	(can-train-with-escrow UNIT-MISSILE-LINE)
+=>
+	(release-escrow carbon)
+	(release-escrow food)
+	(train UNIT-MISSILE-LINE)
+)
+
+(defrule
+	(goal aa-short YES)
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(current-age >= tech-level-2)
+	(goal enemyairsighted AIR-ALERT-DANGER)
+	(unit-type-count-total UNIT-MISSILE-LINE < aa-need-danger-trooper)
+	(can-train-with-escrow UNIT-MISSILE-LINE)
+=>
+	(release-escrow carbon)
+	(release-escrow food)
+	(train UNIT-MISSILE-LINE)
+)
+
 ; --- TL2 AA Trooper ---
 (defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-2)
 	(goal enemyairsighted AIR-ALERT-LOW)
 	(unit-type-count-total UNIT-MISSILE-LINE < TL2-aa-trooper-detect-air-alert-low-p1)
@@ -573,6 +1133,7 @@
 )
 
 (defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-2)
 	(goal enemyairsighted AIR-ALERT-GUARD)
 	(unit-type-count-total UNIT-MISSILE-LINE < TL2-aa-trooper-detect-air-alert-guard-p2)
@@ -582,6 +1143,7 @@
 )
 
 (defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-2)
 	(goal enemyairsighted AIR-ALERT-DANGER)
 	(unit-type-count-total UNIT-MISSILE-LINE < TL2-aa-trooper-detect-air-alert-guard-p3)
@@ -596,9 +1158,10 @@
 
 ; --- AA TROOPERS ---
 
-; Air Cruiser alert (tester 2026-12-03): the TL4 danger package of AA Troopers, TL3+,
+; Air Cruiser alert: the TL4 danger package of AA Troopers, TL3+,
 ; without waiting for the AA Trooper upgrade.
 (defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(goal air-cruiser-alert YES)
 	(current-age >= tech-level-3)
 	(unit-type-count-total UNIT-MISSILE-LINE < TL4-aa-trooper-arm-air-alert-guard-p3)
@@ -609,7 +1172,61 @@
 	(train UNIT-MISSILE-LINE)
 )
 
+; TL3 Strike lane support (user 2026-12-14): one AA Trooper per 3 Strikes (user: "AA trooper per 3 strikes"), trained without
+; an enemy air sighting (the AI had drifted away from AA Troopers: they only came on alerts).
+; Air alerts below still add more.
 (defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(current-age == tech-level-3)
+	(goal support-aircraft NO)
+	(unit-type-count UNIT-MECH1-LINE >= 3)
+	(unit-type-count-total UNIT-MISSILE-LINE < 1)
+	(research-completed ut-missile-troop-2)
+	(can-train UNIT-MISSILE-LINE)
+=>
+	(train UNIT-MISSILE-LINE)
+)
+
+(defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(current-age == tech-level-3)
+	(goal support-aircraft NO)
+	(unit-type-count UNIT-MECH1-LINE >= 6)
+	(unit-type-count-total UNIT-MISSILE-LINE < 2)
+	(research-completed ut-missile-troop-2)
+	(can-train UNIT-MISSILE-LINE)
+=>
+	(train UNIT-MISSILE-LINE)
+)
+
+
+(defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(current-age == tech-level-3)
+	(goal support-aircraft NO)
+	(unit-type-count UNIT-MECH1-LINE >= 9)
+	(unit-type-count-total UNIT-MISSILE-LINE < 3)
+	(research-completed ut-missile-troop-2)
+	(can-train UNIT-MISSILE-LINE)
+=>
+	(train UNIT-MISSILE-LINE)
+)
+
+
+(defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(current-age == tech-level-3)
+	(goal support-aircraft NO)
+	(unit-type-count UNIT-MECH1-LINE >= 12)
+	(unit-type-count-total UNIT-MISSILE-LINE < 4)
+	(research-completed ut-missile-troop-2)
+	(can-train UNIT-MISSILE-LINE)
+=>
+	(train UNIT-MISSILE-LINE)
+)
+
+(defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(not (goal enemyairsighted AIR-ALERT-NONE))
 	(unit-type-count-total UNIT-MISSILE-LINE < TL3-aa-trooper-arm-air-alert-low-p1)
@@ -619,6 +1236,7 @@
 )
 
 (defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal enemyairsighted AIR-ALERT-GUARD)
 	(unit-type-count-total UNIT-MISSILE-LINE < TL3-aa-trooper-arm-air-alert-guard-p2)
@@ -629,6 +1247,7 @@
 )
 
 (defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal enemyairsighted AIR-ALERT-DANGER)
 	(unit-type-count-total UNIT-MISSILE-LINE < TL3-aa-trooper-arm-air-alert-guard-p3)
@@ -641,6 +1260,8 @@
 ; --- TROOPERS ---
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map LAND)
 	(goal support-repeater YES)
@@ -651,7 +1272,27 @@
 	(train UNIT-LASER-LINE)
 )
 
+; TL3 army escrow copy of the rule above (UNIT-LASER-LINE)
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal tl3-army-escrow YES) ; escrow copy
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(goal support-repeater YES)
+	(unit-type-count-total UNIT-LASER-LINE < TL3-trooper-core-p1)
+	(unit-type-count-total UNIT-MECH1-LINE > 0)
+	(can-train-with-escrow UNIT-LASER-LINE)
+=>
+	(release-escrow food)
+	(release-escrow carbon)
+	(release-escrow nova)
+	(train UNIT-LASER-LINE)
+)
+
+(defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-repeater YES)
@@ -663,6 +1304,8 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
 	(goal support-repeater YES)
@@ -674,6 +1317,8 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-repeater YES)
@@ -685,152 +1330,201 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map LAND)
 	(goal support-repeater YES)
 	(unit-type-count-total UNIT-LASER-LINE < TL3-trooper-core-p2)
 	(research-completed ut-laser-3)
-	(research-completed rt-portable-scanners)
 	(can-train UNIT-LASER-LINE)
 =>
 	(train UNIT-LASER-LINE)
 )
 
+; TL3 army escrow copy of the rule above (UNIT-LASER-LINE)
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal tl3-army-escrow YES) ; escrow copy
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(goal support-repeater YES)
+	(unit-type-count-total UNIT-LASER-LINE < TL3-trooper-core-p2)
+	(research-completed ut-laser-3)
+	(can-train-with-escrow UNIT-LASER-LINE)
+=>
+	(release-escrow food)
+	(release-escrow carbon)
+	(release-escrow nova)
+	(train UNIT-LASER-LINE)
+)
+
+(defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-repeater YES)
 	(unit-type-count-total UNIT-LASER-LINE < TL3-trooper-core-p2-water)
 	(research-completed ut-laser-3)
-	(research-completed rt-portable-scanners)
 	(can-train UNIT-LASER-LINE)
 =>
 	(train UNIT-LASER-LINE)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
 	(goal support-repeater YES)
 	(unit-type-count-total UNIT-LASER-LINE < TL3-trooper-core-p2-asteroid)
 	(research-completed ut-laser-3)
-	(research-completed rt-portable-scanners)
 	(can-train UNIT-LASER-LINE)
 =>
 	(train UNIT-LASER-LINE)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-repeater YES)
 	(unit-type-count-total UNIT-LASER-LINE < TL3-trooper-core-p2-hybrid)
 	(research-completed ut-laser-3)
-	(research-completed rt-portable-scanners)
 	(can-train UNIT-LASER-LINE)
 =>
 	(train UNIT-LASER-LINE)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map LAND)
 	(goal support-repeater YES)
 	(unit-type-count-total UNIT-LASER-LINE < TL3-trooper-core-p4)
 	(research-completed ut-laser-3)
-	(research-completed rt-portable-scanners)
-	(building-type-count-total BLDG-TRAINTROOPER >= 4)
+	(building-type-count-total BLDG-TRAINTROOPER >= 3)
 	(can-train UNIT-LASER-LINE)
 =>
 	(train UNIT-LASER-LINE)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-repeater YES)
 	(unit-type-count-total UNIT-LASER-LINE < TL3-trooper-core-p4-water)
 	(research-completed ut-laser-3)
-	(research-completed rt-portable-scanners)
-	(building-type-count-total BLDG-TRAINTROOPER >= 4)
+	(building-type-count-total BLDG-TRAINTROOPER >= 3)
 	(can-train UNIT-LASER-LINE)
 =>
 	(train UNIT-LASER-LINE)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
 	(goal support-repeater YES)
 	(unit-type-count-total UNIT-LASER-LINE < TL3-trooper-core-p4-asteroid)
 	(research-completed ut-laser-3)
-	(research-completed rt-portable-scanners)
-	(building-type-count-total BLDG-TRAINTROOPER >= 4)
+	(building-type-count-total BLDG-TRAINTROOPER >= 3)
 	(can-train UNIT-LASER-LINE)
 =>
 	(train UNIT-LASER-LINE)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-repeater YES)
 	(unit-type-count-total UNIT-LASER-LINE < TL3-trooper-core-p4-hybrid)
 	(research-completed ut-laser-3)
-	(research-completed rt-portable-scanners)
-	(building-type-count-total BLDG-TRAINTROOPER >= 4)
+	(building-type-count-total BLDG-TRAINTROOPER >= 3)
 	(can-train UNIT-LASER-LINE)
 =>
 	(train UNIT-LASER-LINE)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map LAND)
 	(goal support-repeater YES)
 	(unit-type-count-total UNIT-LASER-LINE < TL3-trooper-core-p3)
 	(research-completed ut-laser-3)
-	(research-completed rt-portable-scanners)
-	(building-type-count-total BLDG-TRAINTROOPER >= 3)
+	(building-type-count-total BLDG-TRAINTROOPER >= 2)
 	(can-train UNIT-LASER-LINE)
 =>
 	(train UNIT-LASER-LINE)
 )
 
+; TL3 army escrow copy of the rule above (UNIT-LASER-LINE)
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal tl3-army-escrow YES) ; escrow copy
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(goal support-repeater YES)
+	(unit-type-count-total UNIT-LASER-LINE < TL3-trooper-core-p3)
+	(research-completed ut-laser-3)
+	(building-type-count-total BLDG-TRAINTROOPER >= 2)
+	(can-train-with-escrow UNIT-LASER-LINE)
+=>
+	(release-escrow food)
+	(release-escrow carbon)
+	(release-escrow nova)
+	(train UNIT-LASER-LINE)
+)
+
+(defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-repeater YES)
 	(unit-type-count-total UNIT-LASER-LINE < TL3-trooper-core-p3-water)
 	(research-completed ut-laser-3)
-	(research-completed rt-portable-scanners)
-	(building-type-count-total BLDG-TRAINTROOPER >= 3)
+	(building-type-count-total BLDG-TRAINTROOPER >= 2)
 	(can-train UNIT-LASER-LINE)
 =>
 	(train UNIT-LASER-LINE)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
 	(goal support-repeater YES)
 	(unit-type-count-total UNIT-LASER-LINE < TL3-trooper-core-p3-asteroid)
 	(research-completed ut-laser-3)
-	(research-completed rt-portable-scanners)
-	(building-type-count-total BLDG-TRAINTROOPER >= 3)
+	(building-type-count-total BLDG-TRAINTROOPER >= 2)
 	(can-train UNIT-LASER-LINE)
 =>
 	(train UNIT-LASER-LINE)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-repeater YES)
 	(unit-type-count-total UNIT-LASER-LINE < TL3-trooper-core-p3-hybrid)
 	(research-completed ut-laser-3)
-	(research-completed rt-portable-scanners)
-	(building-type-count-total BLDG-TRAINTROOPER >= 3)
+	(building-type-count-total BLDG-TRAINTROOPER >= 2)
 	(can-train UNIT-LASER-LINE)
 =>
 	(train UNIT-LASER-LINE)
@@ -842,52 +1536,56 @@
 
 ; --- TL3 Grenadier p1 ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map LAND)
 	(not (goal passiveage YES))
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P1)
 	(unit-type-count-total UNIT-GRENADE-LINE < TL3-grenade-core-p1)
-	(research-completed rt-portable-scanners)
 	(can-train UNIT-GRENADE-LINE)
 =>
 	(train UNIT-GRENADE-LINE)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(not (goal passiveage YES))
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P1)
 	(unit-type-count-total UNIT-GRENADE-LINE < TL3-grenade-core-p1-water)
-	(research-completed rt-portable-scanners)
 	(can-train UNIT-GRENADE-LINE)
 =>
 	(train UNIT-GRENADE-LINE)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
 	(not (goal passiveage YES))
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P1)
 	(unit-type-count-total UNIT-GRENADE-LINE < TL3-grenade-core-p1-asteroid)
-	(research-completed rt-portable-scanners)
 	(can-train UNIT-GRENADE-LINE)
 =>
 	(train UNIT-GRENADE-LINE)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(not (goal passiveage YES))
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P1)
 	(unit-type-count-total UNIT-GRENADE-LINE < TL3-grenade-core-p1-hybrid)
-	(research-completed rt-portable-scanners)
 	(can-train UNIT-GRENADE-LINE)
 =>
 	(train UNIT-GRENADE-LINE)
@@ -895,52 +1593,56 @@
 
 ; --- TL3 Grenadier p2 ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map LAND)
 	(not (goal passiveage YES))
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P2)
 	(unit-type-count-total UNIT-GRENADE-LINE < TL3-grenade-core-p2)
-	(research-completed rt-portable-scanners)
 	(can-train UNIT-GRENADE-LINE)
 =>
 	(train UNIT-GRENADE-LINE)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(not (goal passiveage YES))
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P2)
 	(unit-type-count-total UNIT-GRENADE-LINE < TL3-grenade-core-p2-water)
-	(research-completed rt-portable-scanners)
 	(can-train UNIT-GRENADE-LINE)
 =>
 	(train UNIT-GRENADE-LINE)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
 	(not (goal passiveage YES))
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P2)
 	(unit-type-count-total UNIT-GRENADE-LINE < TL3-grenade-core-p2-asteroid)
-	(research-completed rt-portable-scanners)
 	(can-train UNIT-GRENADE-LINE)
 =>
 	(train UNIT-GRENADE-LINE)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(not (goal passiveage YES))
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P2)
 	(unit-type-count-total UNIT-GRENADE-LINE < TL3-grenade-core-p2-hybrid)
-	(research-completed rt-portable-scanners)
 	(can-train UNIT-GRENADE-LINE)
 =>
 	(train UNIT-GRENADE-LINE)
@@ -952,6 +1654,8 @@
 
 ; --- TL3 Mounted p1 ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map LAND)
 	(goal support-mounted YES)
@@ -961,7 +1665,26 @@
 	(train UNIT-MOUNTED-LINE)
 )
 
+; TL3 army escrow copy of the rule above (UNIT-MOUNTED-LINE)
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal tl3-army-escrow YES) ; escrow copy
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(goal support-mounted YES)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL3-mounted-core-p1)
+	(can-train-with-escrow UNIT-MOUNTED-LINE)
+=>
+	(release-escrow food)
+	(release-escrow carbon)
+	(release-escrow nova)
+	(train UNIT-MOUNTED-LINE)
+)
+
+(defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-mounted YES)
@@ -972,6 +1695,8 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
 	(goal support-mounted YES)
@@ -982,6 +1707,8 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-mounted YES)
@@ -993,6 +1720,8 @@
 
 ; --- TL3 Mounted p2 ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map LAND)
 	(goal support-mounted YES)
@@ -1001,13 +1730,43 @@
 		(goal combat-arm AIR)
 	)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL3-mounted-core-p2)
-	(research-completed ut-mounted-3)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(can-train UNIT-MOUNTED-LINE)
 =>
 	(train UNIT-MOUNTED-LINE)
 )
 
+; TL3 army escrow copy of the rule above (UNIT-MOUNTED-LINE)
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal tl3-army-escrow YES) ; escrow copy
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(goal support-mounted YES)
+	(or
+		(unit-type-count-total UNIT-LASER-LINE >= TL3-trooper-core-p2)
+		(goal combat-arm AIR)
+	)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL3-mounted-core-p2)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
+	(can-train-with-escrow UNIT-MOUNTED-LINE)
+=>
+	(release-escrow food)
+	(release-escrow carbon)
+	(release-escrow nova)
+	(train UNIT-MOUNTED-LINE)
+)
+
+(defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map LAND)
 	(goal support-mounted YES)
@@ -1017,14 +1776,46 @@
 	)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL3-mounted-core-p2)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL3-mounted-core-p3)
-	(research-completed ut-mounted-3)
-	(building-type-count-total BLDG-TRAINTROOPER >= 3)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
+	(building-type-count-total BLDG-TRAINTROOPER >= 2)
 	(can-train UNIT-MOUNTED-LINE)
 =>
 	(train UNIT-MOUNTED-LINE)
 )
 
+; TL3 army escrow copy of the rule above (UNIT-MOUNTED-LINE)
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal tl3-army-escrow YES) ; escrow copy
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(goal support-mounted YES)
+	(or
+		(unit-type-count-total UNIT-LASER-LINE >= TL3-trooper-core-p4)
+		(goal combat-arm AIR)
+	)
+	(unit-type-count-total UNIT-MOUNTED-LINE >= TL3-mounted-core-p2)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL3-mounted-core-p3)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
+	(building-type-count-total BLDG-TRAINTROOPER >= 2)
+	(can-train-with-escrow UNIT-MOUNTED-LINE)
+=>
+	(release-escrow food)
+	(release-escrow carbon)
+	(release-escrow nova)
+	(train UNIT-MOUNTED-LINE)
+)
+
+(defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map LAND)
 	(goal support-mounted YES)
@@ -1034,8 +1825,11 @@
 	)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL3-mounted-core-p3)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL3-mounted-core-p5)
-	(research-completed ut-mounted-3)
-	(building-type-count-total BLDG-TRAINTROOPER >= 4)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
+	(building-type-count-total BLDG-TRAINTROOPER >= 3)
 	(can-train UNIT-MOUNTED-LINE)
 =>
 	(train UNIT-MOUNTED-LINE)
@@ -1043,6 +1837,8 @@
 
 ; Train UNIT-MOUNTED-LINE (TL3-mounted-core p5..p6) - TL3 LAND
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map LAND)
 	(not (goal passiveage YES))
@@ -1054,8 +1850,11 @@
 	)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL3-mounted-core-p5)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL3-mounted-core-p6)
-	(research-completed ut-mounted-3)
-	(building-type-count-total BLDG-TRAINTROOPER >= 4)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
+	(building-type-count-total BLDG-TRAINTROOPER >= 3)
 	(can-train UNIT-MOUNTED-LINE)
 =>
 	(train UNIT-MOUNTED-LINE)
@@ -1064,6 +1863,8 @@
 
 ; Train UNIT-MOUNTED-LINE (< TL3-mounted-core-p2-water) - TL3 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(not (goal passiveage YES))
@@ -1074,7 +1875,10 @@
 		(goal combat-arm AIR)
 	)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL3-mounted-core-p2-water)
-	(research-completed ut-mounted-3)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(can-train UNIT-MOUNTED-LINE)
 =>
 	(train UNIT-MOUNTED-LINE)
@@ -1083,6 +1887,8 @@
 ; Extended package: TL3-mounted-core-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(not (goal passiveage YES))
@@ -1094,14 +1900,19 @@
 	)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL3-mounted-core-p2-water)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL3-mounted-core-p3-water)
-	(research-completed ut-mounted-3)
-	(building-type-count-total BLDG-TRAINTROOPER >= 3)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
+	(building-type-count-total BLDG-TRAINTROOPER >= 2)
 	(can-train UNIT-MOUNTED-LINE)
 =>
 	(train UNIT-MOUNTED-LINE)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(not (goal passiveage YES))
@@ -1113,8 +1924,11 @@
 	)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL3-mounted-core-p3-water)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL3-mounted-core-p5-water)
-	(research-completed ut-mounted-3)
-	(building-type-count-total BLDG-TRAINTROOPER >= 4)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
+	(building-type-count-total BLDG-TRAINTROOPER >= 3)
 	(can-train UNIT-MOUNTED-LINE)
 =>
 	(train UNIT-MOUNTED-LINE)
@@ -1122,6 +1936,8 @@
 
 ; Train UNIT-MOUNTED-LINE (TL3-mounted-core p5-water..p6-water) - TL3 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(not (goal passiveage YES))
@@ -1133,8 +1949,11 @@
 	)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL3-mounted-core-p5-water)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL3-mounted-core-p6-water)
-	(research-completed ut-mounted-3)
-	(building-type-count-total BLDG-TRAINTROOPER >= 4)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
+	(building-type-count-total BLDG-TRAINTROOPER >= 3)
 	(can-train UNIT-MOUNTED-LINE)
 =>
 	(train UNIT-MOUNTED-LINE)
@@ -1143,6 +1962,8 @@
 
 ; Train UNIT-MOUNTED-LINE (< TL3-mounted-core-p2-asteroid) - TL3 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
 	(not (goal passiveage YES))
@@ -1153,7 +1974,10 @@
 		(goal combat-arm AIR)
 	)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL3-mounted-core-p2-asteroid)
-	(research-completed ut-mounted-3)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(can-train UNIT-MOUNTED-LINE)
 =>
 	(train UNIT-MOUNTED-LINE)
@@ -1162,6 +1986,8 @@
 ; Extended package: TL3-mounted-core-asteroid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
 	(not (goal passiveage YES))
@@ -1173,14 +1999,19 @@
 	)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL3-mounted-core-p2-asteroid)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL3-mounted-core-p3-asteroid)
-	(research-completed ut-mounted-3)
-	(building-type-count-total BLDG-TRAINTROOPER >= 3)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
+	(building-type-count-total BLDG-TRAINTROOPER >= 2)
 	(can-train UNIT-MOUNTED-LINE)
 =>
 	(train UNIT-MOUNTED-LINE)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
 	(not (goal passiveage YES))
@@ -1192,8 +2023,11 @@
 	)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL3-mounted-core-p3-asteroid)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL3-mounted-core-p5-asteroid)
-	(research-completed ut-mounted-3)
-	(building-type-count-total BLDG-TRAINTROOPER >= 4)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
+	(building-type-count-total BLDG-TRAINTROOPER >= 3)
 	(can-train UNIT-MOUNTED-LINE)
 =>
 	(train UNIT-MOUNTED-LINE)
@@ -1201,6 +2035,8 @@
 
 ; Train UNIT-MOUNTED-LINE (TL3-mounted-core p5-asteroid..p6-asteroid) - TL3 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
 	(not (goal passiveage YES))
@@ -1212,8 +2048,11 @@
 	)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL3-mounted-core-p5-asteroid)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL3-mounted-core-p6-asteroid)
-	(research-completed ut-mounted-3)
-	(building-type-count-total BLDG-TRAINTROOPER >= 4)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
+	(building-type-count-total BLDG-TRAINTROOPER >= 3)
 	(can-train UNIT-MOUNTED-LINE)
 =>
 	(train UNIT-MOUNTED-LINE)
@@ -1222,6 +2061,8 @@
 
 ; Train UNIT-MOUNTED-LINE (< TL3-mounted-core-p2-hybrid) - TL3 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(not (goal passiveage YES))
@@ -1232,7 +2073,10 @@
 		(goal combat-arm AIR)
 	)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL3-mounted-core-p2-hybrid)
-	(research-completed ut-mounted-3)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(can-train UNIT-MOUNTED-LINE)
 =>
 	(train UNIT-MOUNTED-LINE)
@@ -1241,6 +2085,8 @@
 ; Extended package: TL3-mounted-core-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(not (goal passiveage YES))
@@ -1252,14 +2098,19 @@
 	)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL3-mounted-core-p2-hybrid)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL3-mounted-core-p3-hybrid)
-	(research-completed ut-mounted-3)
-	(building-type-count-total BLDG-TRAINTROOPER >= 3)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
+	(building-type-count-total BLDG-TRAINTROOPER >= 2)
 	(can-train UNIT-MOUNTED-LINE)
 =>
 	(train UNIT-MOUNTED-LINE)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(not (goal passiveage YES))
@@ -1271,8 +2122,11 @@
 	)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL3-mounted-core-p3-hybrid)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL3-mounted-core-p5-hybrid)
-	(research-completed ut-mounted-3)
-	(building-type-count-total BLDG-TRAINTROOPER >= 4)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
+	(building-type-count-total BLDG-TRAINTROOPER >= 3)
 	(can-train UNIT-MOUNTED-LINE)
 =>
 	(train UNIT-MOUNTED-LINE)
@@ -1280,6 +2134,8 @@
 
 ; Train UNIT-MOUNTED-LINE (TL3-mounted-core p5-hybrid..p6-hybrid) - TL3 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(not (goal passiveage YES))
@@ -1291,8 +2147,11 @@
 	)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL3-mounted-core-p5-hybrid)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL3-mounted-core-p6-hybrid)
-	(research-completed ut-mounted-3)
-	(building-type-count-total BLDG-TRAINTROOPER >= 4)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
+	(building-type-count-total BLDG-TRAINTROOPER >= 3)
 	(can-train UNIT-MOUNTED-LINE)
 =>
 	(train UNIT-MOUNTED-LINE)
@@ -1307,8 +2166,31 @@
 ; AA TROOPERS
 ; -----------------------
 
+; AA Trooper scaling: the air-alert tables hold 2 AA troopers at every level, so Repeaters
+; were left to air. Guard keeps 4, Danger keeps 6 (not water/asteroid/hybrid-specific).
+(defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(current-age == tech-level-4)
+	(goal enemyairsighted AIR-ALERT-GUARD)
+	(unit-type-count-total UNIT-MISSILE-LINE < 4)
+	(can-train UNIT-MISSILE-LINE)
+=>
+	(train UNIT-MISSILE-LINE)
+)
+
+(defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(current-age == tech-level-4)
+	(goal enemyairsighted AIR-ALERT-DANGER)
+	(unit-type-count-total UNIT-MISSILE-LINE < 6)
+	(can-train UNIT-MISSILE-LINE)
+=>
+	(train UNIT-MISSILE-LINE)
+)
+
 ; --- TL4 AA Trooper air-alert low ---
 (defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(not (goal enemyairsighted AIR-ALERT-NONE))
@@ -1320,6 +2202,7 @@
 
 ; Train UNIT-MISSILE-LINE (< TL4-aa-trooper-arm-air-alert-low-p1-water) - TL4 WATER
 (defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(not (goal enemyairsighted AIR-ALERT-NONE))
@@ -1331,6 +2214,7 @@
 
 ; Train UNIT-MISSILE-LINE (< TL4-aa-trooper-arm-air-alert-low-p1-asteroid) - TL4 ASTEROID
 (defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(not (goal enemyairsighted AIR-ALERT-NONE))
@@ -1342,6 +2226,7 @@
 
 ; Train UNIT-MISSILE-LINE (< TL4-aa-trooper-arm-air-alert-low-p1-hybrid) - TL4 HYBRID
 (defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(not (goal enemyairsighted AIR-ALERT-NONE))
@@ -1353,6 +2238,7 @@
 
 ; --- TL4 AA Trooper air-alert guard ---
 (defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal enemyairsighted AIR-ALERT-GUARD)
@@ -1365,6 +2251,7 @@
 
 ; Train UNIT-MISSILE-LINE (< TL4-aa-trooper-arm-air-alert-guard-p2-water) - TL4 WATER
 (defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal enemyairsighted AIR-ALERT-GUARD)
@@ -1377,6 +2264,7 @@
 
 ; Train UNIT-MISSILE-LINE (< TL4-aa-trooper-arm-air-alert-guard-p2-asteroid) - TL4 ASTEROID
 (defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal enemyairsighted AIR-ALERT-GUARD)
@@ -1389,6 +2277,7 @@
 
 ; Train UNIT-MISSILE-LINE (< TL4-aa-trooper-arm-air-alert-guard-p2-hybrid) - TL4 HYBRID
 (defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal enemyairsighted AIR-ALERT-GUARD)
@@ -1401,6 +2290,7 @@
 
 ; --- TL4 AA Trooper troop air-alert danger ---
 (defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal enemyairsighted AIR-ALERT-DANGER)
@@ -1413,6 +2303,7 @@
 
 ; Train UNIT-MISSILE-LINE (< TL4-aa-trooper-arm-air-alert-guard-p3-water) - TL4 WATER
 (defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal enemyairsighted AIR-ALERT-DANGER)
@@ -1425,6 +2316,7 @@
 
 ; Train UNIT-MISSILE-LINE (< TL4-aa-trooper-arm-air-alert-guard-p3-asteroid) - TL4 ASTEROID
 (defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal enemyairsighted AIR-ALERT-DANGER)
@@ -1437,6 +2329,7 @@
 
 ; Train UNIT-MISSILE-LINE (< TL4-aa-trooper-arm-air-alert-guard-p3-hybrid) - TL4 HYBRID
 (defrule
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal enemyairsighted AIR-ALERT-DANGER)
@@ -1453,6 +2346,9 @@
 
 ; --- TROOP core p1 ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal support-repeater YES)
@@ -1465,6 +2361,9 @@
 ; Extended package: TL4-trooper-arm P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal support-repeater YES)
@@ -1477,9 +2376,14 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p3)
 	(research-completed ut-laser-3)
@@ -1490,9 +2394,14 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p3)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p5)
 	(research-completed ut-laser-3)
@@ -1504,9 +2413,14 @@
 
 ; Train UNIT-LASER-LINE (TL4-trooper-arm p5..p6) - TL4 LAND
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p5)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p6)
 	(research-completed ut-laser-3)
@@ -1519,6 +2433,9 @@
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p1-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-repeater YES)
@@ -1531,6 +2448,9 @@
 ; Extended package: TL4-trooper-arm-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-repeater YES)
@@ -1543,9 +2463,14 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2-water)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p3-water)
 	(research-completed ut-laser-3)
@@ -1556,9 +2481,14 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p3-water)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p5-water)
 	(research-completed ut-laser-3)
@@ -1570,9 +2500,14 @@
 
 ; Train UNIT-LASER-LINE (TL4-trooper-arm p5-water..p6-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p5-water)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p6-water)
 	(research-completed ut-laser-3)
@@ -1585,6 +2520,9 @@
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p1-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal support-repeater YES)
@@ -1597,6 +2535,9 @@
 ; Extended package: TL4-trooper-arm-asteroid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal support-repeater YES)
@@ -1609,9 +2550,14 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2-asteroid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p3-asteroid)
 	(research-completed ut-laser-3)
@@ -1622,9 +2568,14 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p3-asteroid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p5-asteroid)
 	(research-completed ut-laser-3)
@@ -1636,9 +2587,14 @@
 
 ; Train UNIT-LASER-LINE (TL4-trooper-arm p5-asteroid..p6-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p5-asteroid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p6-asteroid)
 	(research-completed ut-laser-3)
@@ -1651,6 +2607,9 @@
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p1-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-repeater YES)
@@ -1663,6 +2622,9 @@
 ; Extended package: TL4-trooper-arm-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-repeater YES)
@@ -1675,9 +2637,14 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2-hybrid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p3-hybrid)
 	(research-completed ut-laser-3)
@@ -1688,9 +2655,14 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p3-hybrid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p5-hybrid)
 	(research-completed ut-laser-3)
@@ -1702,9 +2674,14 @@
 
 ; Train UNIT-LASER-LINE (TL4-trooper-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p5-hybrid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p6-hybrid)
 	(research-completed ut-laser-3)
@@ -1717,6 +2694,9 @@
 
 ; --- TROOP core p2 ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm TROOP)
@@ -1732,10 +2712,15 @@
 ; Extended package: TL4-trooper-arm P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm TROOP)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p4)
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p3)
@@ -1747,10 +2732,15 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm TROOP)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p4)
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p3)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p5)
@@ -1763,10 +2753,15 @@
 
 ; Train UNIT-LASER-LINE (TL4-trooper-arm p5..p6) - TL4 LAND
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm TROOP)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p5)
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p5)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p6)
@@ -1780,6 +2775,9 @@
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p2-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal combat-arm TROOP)
@@ -1794,6 +2792,9 @@
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p2-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal combat-arm TROOP)
@@ -1808,6 +2809,9 @@
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p2-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal combat-arm TROOP)
@@ -1822,6 +2826,9 @@
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p2) - TL4 LAND
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(not (goal combat-arm TROOP))
@@ -1836,10 +2843,15 @@
 ; Extended package: TL4-trooper-arm P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(not (goal combat-arm TROOP))
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p3)
 	(research-completed ut-laser-3)
@@ -1850,10 +2862,15 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(not (goal combat-arm TROOP))
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p3)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p5)
 	(research-completed ut-laser-3)
@@ -1865,10 +2882,15 @@
 
 ; Train UNIT-LASER-LINE (TL4-trooper-arm p5..p6) - TL4 LAND
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(not (goal combat-arm TROOP))
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p5)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p6)
 	(research-completed ut-laser-3)
@@ -1881,6 +2903,9 @@
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p2-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(not (goal combat-arm TROOP))
@@ -1895,10 +2920,15 @@
 ; Extended package: TL4-trooper-arm-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(not (goal combat-arm TROOP))
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2-water)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p3-water)
 	(research-completed ut-laser-3)
@@ -1909,10 +2939,15 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(not (goal combat-arm TROOP))
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p3-water)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p5-water)
 	(research-completed ut-laser-3)
@@ -1924,10 +2959,15 @@
 
 ; Train UNIT-LASER-LINE (TL4-trooper-arm p5-water..p6-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(not (goal combat-arm TROOP))
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p5-water)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p6-water)
 	(research-completed ut-laser-3)
@@ -1940,6 +2980,9 @@
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p2-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(not (goal combat-arm TROOP))
@@ -1954,10 +2997,15 @@
 ; Extended package: TL4-trooper-arm-asteroid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(not (goal combat-arm TROOP))
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2-asteroid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p3-asteroid)
 	(research-completed ut-laser-3)
@@ -1968,10 +3016,15 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(not (goal combat-arm TROOP))
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p3-asteroid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p5-asteroid)
 	(research-completed ut-laser-3)
@@ -1983,10 +3036,15 @@
 
 ; Train UNIT-LASER-LINE (TL4-trooper-arm p5-asteroid..p6-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(not (goal combat-arm TROOP))
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p5-asteroid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p6-asteroid)
 	(research-completed ut-laser-3)
@@ -1999,6 +3057,9 @@
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p2-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(not (goal combat-arm TROOP))
@@ -2013,10 +3074,15 @@
 ; Extended package: TL4-trooper-arm-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(not (goal combat-arm TROOP))
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2-hybrid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p3-hybrid)
 	(research-completed ut-laser-3)
@@ -2027,10 +3093,15 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(not (goal combat-arm TROOP))
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p3-hybrid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p5-hybrid)
 	(research-completed ut-laser-3)
@@ -2042,10 +3113,15 @@
 
 ; Train UNIT-LASER-LINE (TL4-trooper-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(not (goal combat-arm TROOP))
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p5-hybrid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p6-hybrid)
 	(research-completed ut-laser-3)
@@ -2058,10 +3134,15 @@
 
 ; --- TROOP core p3 ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm TROOP)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p2)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p3)
 	(research-completed ut-laser-3)
@@ -2073,43 +3154,18 @@
 
 ; Extended package: TL4-trooper-arm P5/P6 (125% / 150% of P4).
 
-(defrule
-	(current-age == tech-level-4)
-	(goal special-map LAND)
-	(goal combat-arm TROOP)
-	(goal support-repeater YES)
-	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p4)
-	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p3)
-	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p5)
-	(research-completed ut-laser-3)
-	(building-type-count-total BLDG-TRAINTROOPER >= 4)
-	(can-train UNIT-LASER-LINE)
-=>
-	(train UNIT-LASER-LINE)
-)
-
-(defrule
-	(current-age == tech-level-4)
-	(goal special-map LAND)
-	(goal combat-arm TROOP)
-	(goal support-repeater YES)
-	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p5)
-	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p5)
-	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p6)
-	(research-completed ut-laser-3)
-	(building-type-count-total BLDG-TRAINTROOPER >= 4)
-	(can-train UNIT-LASER-LINE)
-=>
-	(train UNIT-LASER-LINE)
-)
-
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p3-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal combat-arm TROOP)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p2-water)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p3-water)
 	(research-completed ut-laser-3)
@@ -2121,10 +3177,15 @@
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p3-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal combat-arm TROOP)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p2-asteroid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p3-asteroid)
 	(research-completed ut-laser-3)
@@ -2136,10 +3197,15 @@
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p3-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal combat-arm TROOP)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p2-hybrid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p3-hybrid)
 	(research-completed ut-laser-3)
@@ -2151,10 +3217,15 @@
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p3) - TL4 LAND
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm TROOP/HW)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p3)
 	(research-completed ut-laser-3)
 	(building-type-count-total BLDG-TRAINTROOPER >= 3)
@@ -2165,10 +3236,15 @@
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p3-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal combat-arm TROOP/HW)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p3-water)
 	(research-completed ut-laser-3)
 	(building-type-count-total BLDG-TRAINTROOPER >= 3)
@@ -2179,10 +3255,15 @@
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p3-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal combat-arm TROOP/HW)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p3-asteroid)
 	(research-completed ut-laser-3)
 	(building-type-count-total BLDG-TRAINTROOPER >= 3)
@@ -2193,10 +3274,15 @@
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p3-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal combat-arm TROOP/HW)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p3-hybrid)
 	(research-completed ut-laser-3)
 	(building-type-count-total BLDG-TRAINTROOPER >= 3)
@@ -2207,10 +3293,15 @@
 
 ; --- TROOP core p4 ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm TROOP)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p3)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p4)
 	(research-completed ut-laser-3)
@@ -2223,10 +3314,15 @@
 ; Extended package: TL4-trooper-arm P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm TROOP)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p4)
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p4)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p5)
@@ -2237,28 +3333,18 @@
 	(train UNIT-LASER-LINE)
 )
 
-(defrule
-	(current-age == tech-level-4)
-	(goal special-map LAND)
-	(goal combat-arm TROOP)
-	(goal support-repeater YES)
-	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p5)
-	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p5)
-	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p6)
-	(research-completed ut-laser-3)
-	(building-type-count-total BLDG-TRAINTROOPER >= 4)
-	(can-train UNIT-LASER-LINE)
-=>
-	(train UNIT-LASER-LINE)
-)
-
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p4-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal combat-arm TROOP)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p3-water)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p4-water)
 	(research-completed ut-laser-3)
@@ -2271,10 +3357,15 @@
 ; Extended package: TL4-trooper-arm-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal combat-arm TROOP)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p4-water)
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p4-water)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p5-water)
@@ -2287,10 +3378,15 @@
 
 ; Train UNIT-LASER-LINE (TL4-trooper-arm p5-water..p6-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal combat-arm TROOP)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p5-water)
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p5-water)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p6-water)
@@ -2304,10 +3400,15 @@
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p4-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal combat-arm TROOP)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p3-asteroid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p4-asteroid)
 	(research-completed ut-laser-3)
@@ -2320,10 +3421,15 @@
 ; Extended package: TL4-trooper-arm-asteroid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal combat-arm TROOP)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p4-asteroid)
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p4-asteroid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p5-asteroid)
@@ -2336,10 +3442,15 @@
 
 ; Train UNIT-LASER-LINE (TL4-trooper-arm p5-asteroid..p6-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal combat-arm TROOP)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p5-asteroid)
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p5-asteroid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p6-asteroid)
@@ -2353,10 +3464,15 @@
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p4-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal combat-arm TROOP)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p3-hybrid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p4-hybrid)
 	(research-completed ut-laser-3)
@@ -2369,10 +3485,15 @@
 ; Extended package: TL4-trooper-arm-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal combat-arm TROOP)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p4-hybrid)
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p4-hybrid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p5-hybrid)
@@ -2385,10 +3506,15 @@
 
 ; Train UNIT-LASER-LINE (TL4-trooper-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal combat-arm TROOP)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p5-hybrid)
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p5-hybrid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p6-hybrid)
@@ -2402,10 +3528,15 @@
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p4) - TL4 LAND
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm TROOP/HW)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p4)
 	(research-completed ut-laser-3)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
@@ -2417,10 +3548,15 @@
 ; Extended package: TL4-trooper-arm P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm TROOP/HW)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p4)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p5)
 	(research-completed ut-laser-3)
@@ -2432,10 +3568,15 @@
 
 ; Train UNIT-LASER-LINE (TL4-trooper-arm p5..p6) - TL4 LAND
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm TROOP/HW)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p5)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p6)
 	(research-completed ut-laser-3)
@@ -2448,10 +3589,15 @@
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p4-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal combat-arm TROOP/HW)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p4-water)
 	(research-completed ut-laser-3)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
@@ -2463,10 +3609,15 @@
 ; Extended package: TL4-trooper-arm-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal combat-arm TROOP/HW)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p4-water)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p5-water)
 	(research-completed ut-laser-3)
@@ -2478,10 +3629,15 @@
 
 ; Train UNIT-LASER-LINE (TL4-trooper-arm p5-water..p6-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal combat-arm TROOP/HW)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p5-water)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p6-water)
 	(research-completed ut-laser-3)
@@ -2494,10 +3650,15 @@
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p4-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal combat-arm TROOP/HW)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p4-asteroid)
 	(research-completed ut-laser-3)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
@@ -2509,10 +3670,15 @@
 ; Extended package: TL4-trooper-arm-asteroid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal combat-arm TROOP/HW)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p4-asteroid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p5-asteroid)
 	(research-completed ut-laser-3)
@@ -2524,10 +3690,15 @@
 
 ; Train UNIT-LASER-LINE (TL4-trooper-arm p5-asteroid..p6-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal combat-arm TROOP/HW)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p5-asteroid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p6-asteroid)
 	(research-completed ut-laser-3)
@@ -2540,10 +3711,15 @@
 
 ; Train UNIT-LASER-LINE (< TL4-trooper-arm-p4-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal combat-arm TROOP/HW)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p4-hybrid)
 	(research-completed ut-laser-3)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
@@ -2555,10 +3731,15 @@
 ; Extended package: TL4-trooper-arm-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal combat-arm TROOP/HW)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p4-hybrid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p5-hybrid)
 	(research-completed ut-laser-3)
@@ -2570,10 +3751,15 @@
 
 ; Train UNIT-LASER-LINE (TL4-trooper-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-laser NO) ; core upgrades first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal combat-arm TROOP/HW)
 	(goal support-repeater YES)
+	(not (goal combat-arm AIR)) ; AIR / DEATHBALL repeaters are support: stop at p2
+	(not (goal combat-arm DEATHBALL))
 	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p5-hybrid)
 	(unit-type-count-total UNIT-LASER-LINE < TL4-trooper-arm-p6-hybrid)
 	(research-completed ut-laser-3)
@@ -2590,11 +3776,13 @@
 
 ; --- Mounted support p2 ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map LAND)
-	(goal support-mounted YES)
+	(goal support-mounted YES) ; up to p2 without the upgrade (support p2)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p2)
-	(research-completed ut-mounted-3)
 	(can-train UNIT-MOUNTED-LINE)
 =>
 	(train UNIT-MOUNTED-LINE)
@@ -2603,12 +3791,18 @@
 ; Extended package: TL4-mounted-supp P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal support-mounted YES)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p2)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p3)
-	(research-completed ut-mounted-3)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 3)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -2616,12 +3810,18 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal support-mounted YES)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p3)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p5)
-	(research-completed ut-mounted-3)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -2630,12 +3830,18 @@
 
 ; Train UNIT-MOUNTED-LINE (TL4-mounted-supp p5..p6) - TL4 LAND
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal support-mounted YES)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p5)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p6)
-	(research-completed ut-mounted-3)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -2645,11 +3851,13 @@
 
 ; Train UNIT-MOUNTED-LINE (< TL4-mounted-supp-p2-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
-	(goal support-mounted YES)
+	(goal support-mounted YES) ; up to p2 without the upgrade (support p2)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p2-water)
-	(research-completed ut-mounted-3)
 	(can-train UNIT-MOUNTED-LINE)
 =>
 	(train UNIT-MOUNTED-LINE)
@@ -2658,12 +3866,18 @@
 ; Extended package: TL4-mounted-supp-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-mounted YES)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p2-water)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p3-water)
-	(research-completed ut-mounted-3)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 3)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -2671,12 +3885,18 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-mounted YES)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p3-water)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p5-water)
-	(research-completed ut-mounted-3)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -2685,12 +3905,18 @@
 
 ; Train UNIT-MOUNTED-LINE (TL4-mounted-supp p5-water..p6-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-mounted YES)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p5-water)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p6-water)
-	(research-completed ut-mounted-3)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -2700,11 +3926,13 @@
 
 ; Train UNIT-MOUNTED-LINE (< TL4-mounted-supp-p2-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
-	(goal support-mounted YES)
+	(goal support-mounted YES) ; up to p2 without the upgrade (support p2)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p2-asteroid)
-	(research-completed ut-mounted-3)
 	(can-train UNIT-MOUNTED-LINE)
 =>
 	(train UNIT-MOUNTED-LINE)
@@ -2713,12 +3941,18 @@
 ; Extended package: TL4-mounted-supp-asteroid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal support-mounted YES)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p2-asteroid)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p3-asteroid)
-	(research-completed ut-mounted-3)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 3)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -2726,12 +3960,18 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal support-mounted YES)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p3-asteroid)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p5-asteroid)
-	(research-completed ut-mounted-3)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -2740,12 +3980,18 @@
 
 ; Train UNIT-MOUNTED-LINE (TL4-mounted-supp p5-asteroid..p6-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal support-mounted YES)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p5-asteroid)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p6-asteroid)
-	(research-completed ut-mounted-3)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -2755,11 +4001,13 @@
 
 ; Train UNIT-MOUNTED-LINE (< TL4-mounted-supp-p2-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
-	(goal support-mounted YES)
+	(goal support-mounted YES) ; up to p2 without the upgrade (support p2)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p2-hybrid)
-	(research-completed ut-mounted-3)
 	(can-train UNIT-MOUNTED-LINE)
 =>
 	(train UNIT-MOUNTED-LINE)
@@ -2768,12 +4016,18 @@
 ; Extended package: TL4-mounted-supp-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-mounted YES)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p2-hybrid)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p3-hybrid)
-	(research-completed ut-mounted-3)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 3)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -2781,12 +4035,18 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-mounted YES)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p3-hybrid)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p5-hybrid)
-	(research-completed ut-mounted-3)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -2795,12 +4055,18 @@
 
 ; Train UNIT-MOUNTED-LINE (TL4-mounted-supp p5-hybrid..p6-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-mounted YES)
 	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p5-hybrid)
 	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p6-hybrid)
-	(research-completed ut-mounted-3)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -2810,6 +4076,9 @@
 
 ; --- AIR Mounted support p3: follow Attacker or mixed AIR strength ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm AIR)
@@ -2818,8 +4087,11 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p3)
 		(goal t4-air-core-p3-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p3)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p3)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 3)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -2829,6 +4101,9 @@
 ; Extended package: TL4-mounted-supp P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm AIR)
@@ -2837,9 +4112,12 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p4)
 		(goal t4-air-core-p3-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p3)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p5)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-trooper-arm-p3)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p5)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -2848,6 +4126,9 @@
 
 ; Train UNIT-MOUNTED-LINE (TL4-mounted-supp p5..p6) - TL4 LAND
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm AIR)
@@ -2856,9 +4137,12 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p5)
 		(goal t4-air-core-p3-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p5)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p6)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-trooper-arm-p5)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p6)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -2868,6 +4152,9 @@
 
 ; Train UNIT-MOUNTED-LINE (< TL4-mounted-supp-p3-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal combat-arm AIR)
@@ -2876,8 +4163,11 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p3)
 		(goal t4-air-core-p3-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p3-water)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p3-water)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 3)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -2887,6 +4177,9 @@
 ; Extended package: TL4-mounted-supp-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal combat-arm AIR)
@@ -2895,9 +4188,12 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p4)
 		(goal t4-air-core-p3-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p3-water)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p5-water)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-trooper-arm-p3-water)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p5-water)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -2906,6 +4202,9 @@
 
 ; Train UNIT-MOUNTED-LINE (TL4-mounted-supp p5-water..p6-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal combat-arm AIR)
@@ -2914,9 +4213,12 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p5)
 		(goal t4-air-core-p3-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p5-water)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p6-water)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-trooper-arm-p5-water)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p6-water)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -2926,6 +4228,9 @@
 
 ; Train UNIT-MOUNTED-LINE (< TL4-mounted-supp-p3-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal combat-arm AIR)
@@ -2934,8 +4239,11 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p3)
 		(goal t4-air-core-p3-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p3-asteroid)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p3-asteroid)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 3)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -2945,6 +4253,9 @@
 ; Extended package: TL4-mounted-supp-asteroid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal combat-arm AIR)
@@ -2953,9 +4264,12 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p4)
 		(goal t4-air-core-p3-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p3-asteroid)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p5-asteroid)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-trooper-arm-p3-asteroid)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p5-asteroid)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -2964,6 +4278,9 @@
 
 ; Train UNIT-MOUNTED-LINE (TL4-mounted-supp p5-asteroid..p6-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal combat-arm AIR)
@@ -2972,9 +4289,12 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p5)
 		(goal t4-air-core-p3-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p5-asteroid)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p6-asteroid)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-trooper-arm-p5-asteroid)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p6-asteroid)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -2984,6 +4304,9 @@
 
 ; Train UNIT-MOUNTED-LINE (< TL4-mounted-supp-p3-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal combat-arm AIR)
@@ -2992,8 +4315,11 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p3)
 		(goal t4-air-core-p3-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p3-hybrid)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p3-hybrid)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 3)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -3003,6 +4329,9 @@
 ; Extended package: TL4-mounted-supp-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal combat-arm AIR)
@@ -3011,9 +4340,12 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p4)
 		(goal t4-air-core-p3-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p3-hybrid)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p5-hybrid)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-trooper-arm-p3-hybrid)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p5-hybrid)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -3022,6 +4354,9 @@
 
 ; Train UNIT-MOUNTED-LINE (TL4-mounted-supp p5-hybrid..p6-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal combat-arm AIR)
@@ -3030,9 +4365,12 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p5)
 		(goal t4-air-core-p3-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p5-hybrid)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p6-hybrid)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-trooper-arm-p5-hybrid)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p6-hybrid)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -3042,6 +4380,9 @@
 
 ; --- AIR Mounted support p4: follow Attacker or mixed AIR strength ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm AIR)
@@ -3050,8 +4391,11 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p4)
 		(goal t4-air-core-p4-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p4)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p4)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -3061,6 +4405,9 @@
 ; Extended package: TL4-mounted-supp P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm AIR)
@@ -3069,9 +4416,12 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p4)
 		(goal t4-air-core-p4-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p4)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p5)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-trooper-arm-p4)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p5)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -3080,6 +4430,9 @@
 
 ; Train UNIT-MOUNTED-LINE (TL4-mounted-supp p5..p6) - TL4 LAND
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm AIR)
@@ -3088,9 +4441,12 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p5)
 		(goal t4-air-core-p4-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p5)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p6)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-trooper-arm-p5)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p6)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -3100,6 +4456,9 @@
 
 ; Train UNIT-MOUNTED-LINE (< TL4-mounted-supp-p4-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal combat-arm AIR)
@@ -3108,8 +4467,11 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p4)
 		(goal t4-air-core-p4-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p4-water)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p4-water)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -3119,6 +4481,9 @@
 ; Extended package: TL4-mounted-supp-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal combat-arm AIR)
@@ -3127,9 +4492,12 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p4)
 		(goal t4-air-core-p4-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p4-water)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p5-water)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-trooper-arm-p4-water)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p5-water)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -3138,6 +4506,9 @@
 
 ; Train UNIT-MOUNTED-LINE (TL4-mounted-supp p5-water..p6-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal combat-arm AIR)
@@ -3146,9 +4517,12 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p5)
 		(goal t4-air-core-p4-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p5-water)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p6-water)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-trooper-arm-p5-water)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p6-water)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -3158,6 +4532,9 @@
 
 ; Train UNIT-MOUNTED-LINE (< TL4-mounted-supp-p4-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal combat-arm AIR)
@@ -3166,8 +4543,11 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p4)
 		(goal t4-air-core-p4-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p4-asteroid)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p4-asteroid)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -3177,6 +4557,9 @@
 ; Extended package: TL4-mounted-supp-asteroid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal combat-arm AIR)
@@ -3185,9 +4568,12 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p4)
 		(goal t4-air-core-p4-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p4-asteroid)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p5-asteroid)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-trooper-arm-p4-asteroid)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p5-asteroid)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -3196,6 +4582,9 @@
 
 ; Train UNIT-MOUNTED-LINE (TL4-mounted-supp p5-asteroid..p6-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal combat-arm AIR)
@@ -3204,9 +4593,12 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p5)
 		(goal t4-air-core-p4-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p5-asteroid)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p6-asteroid)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-trooper-arm-p5-asteroid)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p6-asteroid)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -3216,6 +4608,9 @@
 
 ; Train UNIT-MOUNTED-LINE (< TL4-mounted-supp-p4-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal combat-arm AIR)
@@ -3224,8 +4619,11 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p4)
 		(goal t4-air-core-p4-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p4-hybrid)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p4-hybrid)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -3235,6 +4633,9 @@
 ; Extended package: TL4-mounted-supp-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal combat-arm AIR)
@@ -3243,9 +4644,12 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p4)
 		(goal t4-air-core-p4-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p4-hybrid)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p5-hybrid)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-trooper-arm-p4-hybrid)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p5-hybrid)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -3254,6 +4658,9 @@
 
 ; Train UNIT-MOUNTED-LINE (TL4-mounted-supp p5-hybrid..p6-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
+	(goal support-hold-mounted NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal combat-arm AIR)
@@ -3262,9 +4669,12 @@
 		(unit-type-count-total UNIT-ATTACKER-LINE >= TL4-attacker-arm-p5)
 		(goal t4-air-core-p4-ready YES)
 	)
-	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-mounted-supp-p5-hybrid)
-	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-mounted-supp-p6-hybrid)
-	(research-completed ut-mounted-3)
+	(unit-type-count-total UNIT-MOUNTED-LINE >= TL4-trooper-arm-p5-hybrid)
+	(unit-type-count-total UNIT-MOUNTED-LINE < TL4-trooper-arm-p6-hybrid)
+	(or
+		(research-completed ut-mounted-3)
+		(not (research-available ut-mounted-3)) ; civs without Advanced Mounted
+	)
 	(building-type-count-total BLDG-TRAINTROOPER >= 4)
 	(can-train UNIT-MOUNTED-LINE)
 =>
@@ -3280,6 +4690,8 @@
 
 ; --- TROOP core Grenadier p1 ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm TROOP)
@@ -3293,6 +4705,8 @@
 ; Extended package: TL4-grenade-arm P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm TROOP)
@@ -3306,6 +4720,8 @@
 
 ; Train UNIT-GRENADE-LINE (TL4-grenade-arm p5..p6) - TL4 LAND
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm TROOP)
@@ -3320,6 +4736,8 @@
 
 ; Train UNIT-GRENADE-LINE (< TL4-grenade-arm-p1-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal combat-arm TROOP)
@@ -3332,6 +4750,8 @@
 
 ; Train UNIT-GRENADE-LINE (< TL4-grenade-arm-p1-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal combat-arm TROOP)
@@ -3344,6 +4764,8 @@
 
 ; Train UNIT-GRENADE-LINE (< TL4-grenade-arm-p1-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal combat-arm TROOP)
@@ -3356,6 +4778,8 @@
 
 ; --- TROOP core Grenadier p2 ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm TROOP)
@@ -3369,6 +4793,8 @@
 ; Extended package: TL4-grenade-arm P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm TROOP)
@@ -3380,21 +4806,11 @@
 	(train UNIT-GRENADE-LINE)
 )
 
-(defrule
-	(current-age == tech-level-4)
-	(goal special-map LAND)
-	(goal combat-arm TROOP)
-	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p5)
-	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p5)
-	(unit-type-count-total UNIT-GRENADE-LINE < TL4-grenade-arm-p6)
-	(can-train UNIT-GRENADE-LINE)
-=>
-	(train UNIT-GRENADE-LINE)
-)
-
 
 ; Train UNIT-GRENADE-LINE (< TL4-grenade-arm-p2-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal combat-arm TROOP)
@@ -3407,6 +4823,8 @@
 
 ; Train UNIT-GRENADE-LINE (< TL4-grenade-arm-p2-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal combat-arm TROOP)
@@ -3419,6 +4837,8 @@
 
 ; Train UNIT-GRENADE-LINE (< TL4-grenade-arm-p2-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal combat-arm TROOP)
@@ -3431,6 +4851,8 @@
 
 ; --- TROOP core Grenadier p3 ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm TROOP)
@@ -3444,6 +4866,8 @@
 ; Extended package: TL4-grenade-arm P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm TROOP)
@@ -3455,21 +4879,11 @@
 	(train UNIT-GRENADE-LINE)
 )
 
-(defrule
-	(current-age == tech-level-4)
-	(goal special-map LAND)
-	(goal combat-arm TROOP)
-	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p5)
-	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p5)
-	(unit-type-count-total UNIT-GRENADE-LINE < TL4-grenade-arm-p6)
-	(can-train UNIT-GRENADE-LINE)
-=>
-	(train UNIT-GRENADE-LINE)
-)
-
 
 ; Train UNIT-GRENADE-LINE (< TL4-grenade-arm-p3-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal combat-arm TROOP)
@@ -3482,6 +4896,8 @@
 
 ; Train UNIT-GRENADE-LINE (< TL4-grenade-arm-p3-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal combat-arm TROOP)
@@ -3494,6 +4910,8 @@
 
 ; Train UNIT-GRENADE-LINE (< TL4-grenade-arm-p3-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal combat-arm TROOP)
@@ -3506,6 +4924,8 @@
 
 ; --- TROOP core Grenadier p4 ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm TROOP)
@@ -3519,6 +4939,8 @@
 ; Extended package: TL4-grenade-arm P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal combat-arm TROOP)
@@ -3530,21 +4952,11 @@
 	(train UNIT-GRENADE-LINE)
 )
 
-(defrule
-	(current-age == tech-level-4)
-	(goal special-map LAND)
-	(goal combat-arm TROOP)
-	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p5)
-	(unit-type-count-total UNIT-GRENADE-LINE >= TL4-grenade-arm-p5)
-	(unit-type-count-total UNIT-GRENADE-LINE < TL4-grenade-arm-p6)
-	(can-train UNIT-GRENADE-LINE)
-=>
-	(train UNIT-GRENADE-LINE)
-)
-
 
 ; Train UNIT-GRENADE-LINE (< TL4-grenade-arm-p4-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal combat-arm TROOP)
@@ -3558,6 +4970,8 @@
 ; Extended package: TL4-grenade-arm-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal combat-arm TROOP)
@@ -3571,6 +4985,8 @@
 
 ; Train UNIT-GRENADE-LINE (TL4-grenade-arm p5-water..p6-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal combat-arm TROOP)
@@ -3585,6 +5001,8 @@
 
 ; Train UNIT-GRENADE-LINE (< TL4-grenade-arm-p4-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal combat-arm TROOP)
@@ -3598,6 +5016,8 @@
 ; Extended package: TL4-grenade-arm-asteroid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal combat-arm TROOP)
@@ -3611,6 +5031,8 @@
 
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal combat-arm TROOP)
@@ -3623,6 +5045,8 @@
 
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal combat-arm TROOP)
@@ -3637,7 +5061,10 @@
 
 ; --- Grenadier support p1 ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
+	(current-age-time > 600) ; TL4 + 10 min before grenadier support
 	(goal special-map LAND)
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P1)
@@ -3648,7 +5075,10 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
+	(current-age-time > 600) ; TL4 + 10 min before grenadier support
 	(goal special-map WATER)
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P1)
@@ -3659,7 +5089,10 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
+	(current-age-time > 600) ; TL4 + 10 min before grenadier support
 	(goal special-map ASTEROID)
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P1)
@@ -3670,7 +5103,10 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
+	(current-age-time > 600) ; TL4 + 10 min before grenadier support
 	(goal special-map HYBRID)
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P1)
@@ -3681,7 +5117,10 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
+	(current-age-time > 600) ; TL4 + 10 min before grenadier support
 	(goal special-map LAND)
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P2)
@@ -3692,7 +5131,10 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
+	(current-age-time > 600) ; TL4 + 10 min before grenadier support
 	(goal special-map WATER)
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P2)
@@ -3703,7 +5145,10 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
+	(current-age-time > 600) ; TL4 + 10 min before grenadier support
 	(goal special-map ASTEROID)
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P2)
@@ -3714,7 +5159,10 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
+	(current-age-time > 600) ; TL4 + 10 min before grenadier support
 	(goal special-map HYBRID)
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P2)
@@ -3725,7 +5173,10 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
+	(current-age-time > 600) ; TL4 + 10 min before grenadier support
 	(goal special-map LAND)
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P3)
@@ -3736,7 +5187,10 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
+	(current-age-time > 600) ; TL4 + 10 min before grenadier support
 	(goal special-map WATER)
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P3)
@@ -3747,7 +5201,10 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
+	(current-age-time > 600) ; TL4 + 10 min before grenadier support
 	(goal special-map ASTEROID)
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P3)
@@ -3758,7 +5215,10 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
+	(current-age-time > 600) ; TL4 + 10 min before grenadier support
 	(goal special-map HYBRID)
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P3)
@@ -3769,7 +5229,10 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
+	(current-age-time > 600) ; TL4 + 10 min before grenadier support
 	(goal special-map LAND)
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P4)
@@ -3780,7 +5243,10 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
+	(current-age-time > 600) ; TL4 + 10 min before grenadier support
 	(goal special-map WATER)
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P4)
@@ -3791,7 +5257,10 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
+	(current-age-time > 600) ; TL4 + 10 min before grenadier support
 	(goal special-map ASTEROID)
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P4)
@@ -3802,7 +5271,10 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal trooper-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
+	(current-age-time > 600) ; TL4 + 10 min before grenadier support
 	(goal special-map HYBRID)
 	(goal support-grenadiers YES)
 	(goal enemymechsighted MECH-ALERT-P4)
