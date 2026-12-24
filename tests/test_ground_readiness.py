@@ -8,7 +8,8 @@ class GroundState(SettingsState):
         super().__init__(**kwargs)
         self.goals.update({'land-attack-policy': 'NO', 'land-core-ready': 'YES',
                            'land-regroup-phase': '0', 'fortress-siege-hold': 'NO',
-                           'attack-strength-hold': 'NO', 'raid-launch-open': 'YES'})
+                           'attack-strength-hold': 'NO', 'raid-launch-open': 'YES',
+                           'support-aircraft': 'NO', 'combat-arm': 'TROOP'})
 
     def value(self, token):
         return {'land-wave-rush': 8, 'land-wave-aggressive': 11,
@@ -50,6 +51,22 @@ class GroundReadinessTests(unittest.TestCase):
             self.assertEqual(s.goals['ground-pulse-open'], 'NO')
             s.goals[flag] = 'YES' if flag == 'land-core-ready' else ('0' if flag == 'land-regroup-phase' else 'NO')
             self.assertEqual(s.decide(), 'GROUND-READY')
+
+    def test_missing_tl3_core_holds_ground_until_tl4(self):
+        for aircraft in ('NO', 'YES'):
+            s = GroundState(spare=40, core=False)
+            s.goals['support-aircraft'] = aircraft
+            self.assertEqual(s.decide(), 'GROUND-CORE-LOW')
+            self.assertEqual(s.goals['ground-pulse-open'], 'NO')
+        s = GroundState(spare=40, age=4, core=False)
+        self.assertEqual(s.decide(), 'GROUND-READY')
+
+    def test_tl3_aircraft_lineups_do_not_wait_for_a_ground_batch(self):
+        for mode, age, expected in [('LAND', 3, 'GROUND-BYPASS'), ('HYBRID', 3, 'GROUND-BYPASS'),
+                                    ('WATER', 3, 'GROUND-GATHERING'), ('LAND', 4, 'GROUND-GATHERING')]:
+            s = GroundState(mode=mode, age=age, spare=0)
+            s.goals['support-aircraft'] = 'YES'
+            self.assertEqual(s.decide(), expected)
 
     def test_water_hold_changes_ground_only(self):
         s = GroundState(mode='WATER', spare=0)
