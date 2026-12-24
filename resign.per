@@ -133,6 +133,19 @@
 	(disable-timer t-resign)
 )
 
+; Cancel an expired countdown if the economy is back (10+ workers, one more than the start rule
+; allows). Only the army could stop it before, so an AI that had rebuilt its workers still
+; resigned. Checked only at expiry, so workers going back and forth around 10 cannot keep
+; restarting the 240 s. If the workers fall to 9 again, a new countdown starts.
+(defrule
+	(goal ResignCountdown YES)
+	(timer-triggered t-resign)
+	(unit-type-count-total UNIT-WORKER >= 10)
+=>
+	(set-goal ResignCountdown NO)
+	(disable-timer t-resign)
+)
+
 ; Chat "WAFFLE: Resign called off - economy and army ..."
 
 

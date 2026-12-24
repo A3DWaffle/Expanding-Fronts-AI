@@ -945,6 +945,26 @@
 	(build BLDG-FARM)
 )
 
+; TL1 starved start: fewer than 9 workers after 3:30 and no food for the next one. The farm
+; rules below need more than 10 workers, and the ones above wait for the lure window (up to
+; 8:00), the Power Core, the Troop Center and allowfarm, so this AI had no way out: no food,
+; no workers, no farms. Build up to 4 farms, one at a time, as soon as a Food Proc exists.
+(defrule
+	(current-age == tech-level-1)
+	(game-time > 210)
+	(food-amount < 50)
+	(unit-type-count-total UNIT-WORKER < 9)
+	(not (goal savetheanimals YES))
+	(not (goal savetheanimals WAITING))
+	(not (goal buildpause YES))
+	(building-type-count-total BLDG-DROPCHOW > 0)
+	(building-type-count-total BLDG-FARM < 4)
+	(idle-farm-count < 1)
+	(can-build BLDG-FARM)
+=>
+	(build BLDG-FARM)
+)
+
 ; TL1 food safety valve: once the opener is complete, spend surplus carbon
 ; on farms if food is still dangerously low.
 (defrule

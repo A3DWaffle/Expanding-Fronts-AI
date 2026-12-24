@@ -2,6 +2,13 @@
 
 Last verified: November 13, 2026. Latest behavior is summarized by the November 13 update below.
 
+## 2026-12-24 - Slow starts no longer resign or starve
+
+- User: "I was practicing against moderate when the AI resigned." Replay (Tiny Pasaana, Moderate, a recent release): the AI ordered no workers from 1:15 to 10:22, placed its first farm at 8:00 when the lure window closed, and resigned at 14:05 with about 10 workers. It was never attacked. The 240 s resign countdown started just after 10:00 (9 or fewer workers, 4 or fewer military) and only an army could cancel it.
+- resign.per Chapter 1: when the countdown runs out, 10 or more workers now cancel it. A new countdown starts if the workers fall to 9 again. Every other resign condition is unchanged.
+- homebase.per Chapter 5: a TL1 AI with under 9 workers and under 50 food after 3:30 builds up to 4 farms once it has a Food Processing Center, without waiting for the lure window, Power Core or Troop Center.
+- Test: tests/test_slow_start.py. Not yet playtested in the game.
+
 ## 2026-12-05 - Heavy Weapons Factories: 2 outside the artillery lineups
 
 - User: "The AI makes a bit too many Heavy Weapons factory in TL4 when artillery is not a rolled unit ... If they are not Strike/HW or Troop/HW then they really just need 2 factories." and, asked about Mechball: "Include them." The shared factory rule (support-artillery or support-sam) built up to 3 in TL3 and 4 in TL4 for every lineup with AA Mobiles.
