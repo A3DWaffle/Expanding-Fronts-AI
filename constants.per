@@ -1,8 +1,3 @@
-(defconst MOBILE-RESERVE 2) ; Private value of tl3-mobile-priority, not a new goal slot
-(defconst tl3-mobile-core-ready 86) ; Completed mobile reserve, not trooper-only readiness
-(defconst tl3-mobile-priority 87) ; NO covered, YES opening floor, MOBILE-RESERVE reinforcement
-(defconst tl2-mine-orders 88) ; At most two paid mine construction requests in TL2
-(defconst tl3-air-groups-held 89) ; Restore air groups after the TL3 core hold
 ; =====================================================
 ; FILE: constants
 ; PURPOSE:
@@ -37,7 +32,68 @@
 ; *** Chapter 0: SETUP ***
 ; =====================================================
 
-; RAID EXPERIMENT: goal IDs unused by the installed baseline.
+; DEBUG CHAT: set to YES to have the AI report its lineup, attack-group state, resign steps
+; and upgrade holds in chat while testing. Leave NO for normal games.
+(defconst DEBUG-CHAT-SETTING 0) ; 0 = NO, 1 = YES (YES/NO are defined further down)
+
+; Goal IDs added on top of the original script.
+(defconst MOBILE-RESERVE 2) ; Private value of tl3-mobile-priority, not a new goal slot
+(defconst tl3-mobile-core-ready 86) ; Completed mobile reserve, not trooper-only readiness
+(defconst tl3-mobile-priority 87) ; NO covered, YES opening floor, MOBILE-RESERVE reinforcement
+(defconst tl2-mine-orders 88) ; At most two paid mine construction requests in TL2
+(defconst tl3-air-groups-held 89) ; Restore air groups after the TL3 core hold
+(defconst defense-rally 230)	; 0 quiet, 1 town under attack (sn-soldiers.per, Chapter 9)
+(defconst cc-retry-wait 231) ; YES after a Command Center build order: 45 s, 15 s for the last-CC rebuild (homebase.per)
+(defconst cc-tl3-spine 232) ; scratch: YES when the TL3 production spine allows CCs 2-3 (homebase.per)
+(defconst prefab-retry-wait 233) ; YES for 10 s after a house (prefab) build order (homebase.per)
+(defconst mech-upgrade-want 156) ; YES while Heavy Mech Destroyer / Heavy Assault Mech is wanted and affordable (mech-factory.per)
+(defconst mech-upgrade-hold 158) ; YES: Mech Factory training paused so a factory comes free for that upgrade
+(defconst tl3-army-escrow 167) ; YES in TL3 once the spine and 3 Command Centers are up: core packages p1-p3 may spend escrow (homebase.per)
+(defconst carbon-trim 256) ; TL1 carbon trim latch (sn-gather.per)
+(defconst heavy-nova-hold 302) ; YES while artillery/cannons are short of nova: AIR nova spending waits (heavy-weapons.per, airbase.per)
+(defconst amech-before-cannon 303) ; TROOP/DEATHBALL cannons wait for this many A-mechs (fortress.per)
+(defconst bomber-fighter-floor-1 4) ; TL3 bombers: 1 needs 4 Fighters (airbase.per)
+(defconst bomber-fighter-floor-2 8) ; TL3 bombers: 2 need 8 Fighters
+(defconst bomber-fighter-floor-3 12) ; TL3 bombers: 3 need 12 Fighters
+(defconst MOUNTED-HEAVY-COUNT 160) ; non-AIR Fighter trigger (airbase.per). Script counts each mounted unit as 8: 160 = 20 real mounted
+(defconst cc-snap 176) ; CC count before a TL3/TL4 Command Center order; a try that leaves it unchanged backs off 240 s (homebase.per)
+(defconst trooper-upgrade-want 182) ; YES while Repeater is wanted (troop-center.per)
+(defconst trooper-upgrade-hold 184) ; YES: Troop Center training paused so Repeater can start
+(defconst art-upgrade-want 188) ; YES while Heavy Artillery is wanted (heavy-weapons.per)
+(defconst art-upgrade-hold 189) ; YES: Heavy Weapons Factory training paused for Heavy Artillery
+(defconst air-upgrade-want 191) ; YES while an AIR hold tech is wanted and affordable (airbase.per)
+(defconst air-upgrade-hold 192) ; YES: Airbase training paused so the AIR tech can start
+(defconst aaturret-upgrade-want 100) ; YES while Advanced AA Turret is wanted (research.per)
+(defconst aaturret-upgrade-hold 101) ; YES: other Research Center research waits so the turret upgrade can start
+(defconst aa-short 80) ; YES while AA units are below the target for the current air alert (combat-arm.per, Chapter 7)
+(defconst aa-hold 81) ; YES: all other military training waits for AA units
+(defconst aa-hold-phase 84) ; AA-PHASE-IDLE, AA-PHASE-HOLD or AA-PHASE-REST
+	(defconst AA-PHASE-IDLE 0)
+	(defconst AA-PHASE-HOLD 1)
+	(defconst AA-PHASE-REST 2)
+(defconst homing-upgrade-want 85) ; YES while Homing Sensors is wanted against a DANGER air alert (research.per)
+(defconst vital-grant-mech3 104) ; YES once the Hardest vital grant paid for this upgrade: no refund (cheats.per)
+(defconst vital-grant-laser4 109) ; YES once the Hardest vital grant paid for this upgrade: no refund (cheats.per)
+(defconst vital-grant-art2 118) ; YES once the Hardest vital grant paid for this upgrade: no refund (cheats.per)
+(defconst vital-grant-mech1 127) ; YES once the Hardest vital grant paid for this upgrade: no refund (cheats.per)
+(defconst vital-grant-mech2 130) ; YES once the Hardest vital grant paid for this upgrade: no refund (cheats.per)
+(defconst TL3-mech1-max 8) ; most Strike Mechs any TL3 rule trains to (user 2026-12-14)
+(defconst aircraft-roll 72) ; support-aircraft as rolled, kept while the TL3 lane overrides it (combat-arm.per)
+(defconst strike-roll 73) ; support-strike as rolled, kept while the TL3 lane overrides it
+(defconst tl3-lane-set 74) ; YES once the rolls are saved in TL3; NO after TL4 restores them
+(defconst wave-ladder 78) ; YES: ground group sized to the home army; WAVE-THREEQ: to 3/4 of it (sn-soldiers.per)
+(defconst WAVE-THREEQ 2) ; wave-ladder value for TL3 Aggressive
+; (defconst fwd-rally 79) ; sentry post rally reverted 2026-12-16
+; (defconst BLDG-LOOKOUT 598) ; sentry post reverted 2026-12-16
+; Memory-logger beacon (tools/memlog): fixed values in unused goal slots so the
+; logger can find each AI's goal table in the game's memory. Never set anywhere else.
+(defconst mem-beacon-a 2)
+(defconst mem-beacon-b 3)
+(defconst mem-beacon-c 4)
+(defconst mem-beacon-d 9)
+(defconst build-retry-wait 180) ; YES for 10 s after a Nova Processing Center, Troop Center or War Center build order
+(defconst debug-chat 185) ; YES when DEBUG-CHAT-SETTING is YES: status lines are sent to chat
+(defconst sn-readout-done 145) ; YES after the first-pass target weight readout (debug chat only)
 (defconst raid-attack-memory 251)
 (defconst raid-worker-memory 252)
 (defconst raid-phase 254)
@@ -75,7 +131,19 @@
 (defconst siege-escort-hold 211) ; YES while Artillery/Cannons are over 40% of the army: hold ground launches (attack.per)
 (defconst fighter-opening 8) ; AIR TL3 opening raid (sn-soldiers.per): NO not started, YES small Fighter group pending, FIGHTER-OPENING-SENT after it leaves (goal 8 = retired secondary-build)
 	(defconst FIGHTER-OPENING-SENT 2)
-(defconst home-defence-seen 225) ; 0 quiet, 1 base attacked, 2 base quiet again (one pass, counter-attack check in attack.per)
+(defconst home-defense-seen 225) ; 0 quiet, 1 base attacked, 2 base quiet again (one pass, counter-attack check in attack.per)
+(defconst warctr-retired 226) ; NO, WARCTR-PENDING (nothing left, waiting out research) or YES (delete War Centers, no rebuilds) (war-center.per)
+	(defconst WARCTR-PENDING 2)
+(defconst warctr-techs-left 227) ; scratch: YES while any War Center tech is still research-available (war-center.per)
+(defconst tl4-upgrade-hold 229) ; YES while a TL4 core unit upgrade is still to research: no TL4 attack launches (attack.per)
+(defconst defense-techs-open 228) ; NO holds TL4 defense techs until the key TL4 techs and core upgrades are in (research.per)
+(defconst core-upgrade-gate 193) ; YES in TL4 while a core unit upgrade of the lineup is still to research (combat-arm.per)
+(defconst support-hold-laser 194) ; YES: Repeater rules wait (core-upgrade-gate, not a trooper lineup)
+(defconst support-hold-mounted 195) ; YES: Mounted rules wait (core-upgrade-gate, not AIR)
+(defconst support-hold-mech1 196) ; YES: Strike Mech rules wait (core-upgrade-gate, not STRIKE/HW)
+(defconst support-hold-mech3 205) ; YES: Assault Mech rules wait (core-upgrade-gate, not DEATHBALL/TROOP)
+(defconst support-hold-artillery 206) ; YES: Artillery rules wait (core-upgrade-gate, not an artillery lineup)
+(defconst support-hold-air 212) ; YES: aircraft rules wait (core-upgrade-gate, not AIR)
 
 (defconst raid-mine-open 217) ; own-player live-mine count permits construction
 (defconst raid-empty-ticks 218) ; two consecutive empty-group heartbeats
@@ -449,7 +517,7 @@
 	(defconst support-artillery 165)
 	(defconst support-grenadiers 166)
 	(defconst support-acklay 168)
-	(defconst lure-phase 146)				; YES while lure animals are still worth hunting in TL1 (set every pass in map-loads)
+	(defconst lure-phase 146)				; YES while lure animals are still worth hunting in TL1/TL2 (set every pass in map-loads)
 	(defconst hunt-food-phase 169)			; Short TL1 hunt window before allowing an early second food proc
 	(defconst uu-kind 170)					; Broad civ UU category for shared Fortress tech/production gates
 	(defconst support-mounted 171)
@@ -563,6 +631,31 @@
 (defconst t-proc-ladder 22)	; 15 s window: widen first Processor search if a build was wanted but not placed
 (defconst t-tsa 23)	; Town Size Attack: 10-min limit while running, then 5-min rest (tsa-state)
 (defconst t-scan-pulse 21)	; 2-second pulse for recomputed enemy-strength blocks
+(defconst t-warctr-retire 24)	; 180 s wait before War Centers are deleted (war-center.per)
+(defconst t-cc-retry 26)	; 45 s between TL3/TL4 Command Center build tries (homebase.per)
+(defconst carbon-proc-dist 183) ; dropsite-min-distance carbon reading used to aim the first Carbon Proc (sn-homebase.per)
+(defconst t-prefab-retry 27)	; 10 s between house build orders (homebase.per)
+(defconst t-hw-retry 28)	; 15 s between BLDG-TRAINHEAVY build orders (retry wait)
+(defconst t-resctr-retry 29)	; 15 s between BLDG-RESCTR build orders (retry wait)
+(defconst t-mechfac-retry 30)	; 15 s between BLDG-TRAINMECH build orders (retry wait)
+(defconst t-fortress-retry 31)	; 15 s between BLDG-GOVTCTR build orders (retry wait)
+(defconst t-mech-upgrade 32)	; mech upgrade window: 10 s pause, then 50 s of training (mech-factory.per)
+(defconst t-trooper-upgrade 33)	; Repeater window: 10 s pause, then 50 s of training (troop-center.per)
+(defconst t-art-upgrade 34)	; Heavy Artillery window (heavy-weapons.per)
+(defconst t-air-upgrade 35)	; AIR upgrade window (airbase.per)
+(defconst t-aaturret-upgrade 36)	; Advanced AA Turret window (research.per)
+; (defconst t-fwd-rally 37) ; sentry post rally reverted 2026-12-16
+(defconst t-aa-hold 38)	; AA priority: 120 s hold limit, then 30 s of normal training (combat-arm.per)
+(defconst t-air-step-down 25)	; 90 s pulse: air alert drops one level unless still seen at that level
+(defconst t-build-retry 17)	; 10 s between Nova Processing Center, Troop Center and War Center build orders
+
+; One id per aircraft tier: players-unit-type-count reads these 1:1
+(defconst air-id-fighter1 113)
+(defconst air-id-fighter2 158)
+(defconst air-id-fighter3 163)
+(defconst air-id-bomber1 108)
+(defconst air-id-bomber2 127)
+(defconst air-id-bomber3 160)
 
 ; for timer rules, see the files in which they appear
 
@@ -583,7 +676,9 @@
 	(defconst RESIGN-CHT-STARDEST 6)
 	(defconst RESIGN-CHT-SIMON 99)
 	(defconst RESIGN-CHT-DEATHSTAR 100)
-(defconst snc-lure-amount 102)
+(defconst lure-amount 187) ; goal: map lure band 0-4 (map-loads.per). It used SN 102, which is
+; sn-attack-separation-time-randomness: init-goals.per reset that to 0 on the first pass, so
+; the AI always read 0 lures and the lure window never opened.
 (defconst snc-enemy-boat-detection 224)
 
 ; ============================================================================
@@ -627,6 +722,7 @@
 (defconst TL4-townsize-big T4-townsize-big)
 (defconst TL4-townsize-bigger T4-townsize-bigger)
 
+; Idle soldiers ring the town edge (restored after LuckyLlama: sentry 6 from the earlier defense rally lost the defensive grouping)
 (defconst TL2-sentry-distance 14)
 (defconst TL3-sentry-distance 16)
 (defconst TL4-sentry-distance 18)
@@ -763,6 +859,17 @@
 	(disable-self)
 )
 
+; Memory-logger beacon (tools/memlog): goals 2/3/4/9 = 31415/27182/16180/14142
+(defrule
+	(true)
+=>
+	(set-goal mem-beacon-a 31415)
+	(set-goal mem-beacon-b 27182)
+	(set-goal mem-beacon-c 16180)
+	(set-goal mem-beacon-d 14142)
+	(disable-self)
+)
+
 ; Set openingstyle=UNDEFINED, gremlintrick=NO ... (+3 SN)
 (defrule
 	(true)
@@ -782,6 +889,93 @@
 	(set-goal defensive-rally NO)
 	(disable-self)
 )
+
+; Debug chat: copies DEBUG-CHAT-SETTING (top of this file) into the debug-chat goal.
+(defrule
+	(true)
+=>
+	(set-goal debug-chat DEBUG-CHAT-SETTING)
+	(disable-self)
+)
+; Debug readout: at 0:03, report the engine starting values of the target weights.
+; sn-soldiers.per sets sn-target-evaluation-siege-weapon only after this readout.
+; One line per weight, as a range. Runs once, only with DEBUG-CHAT-SETTING 1.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(defrule
+	(game-time >= 3)
+=>
+	(set-goal sn-readout-done YES)
+	(disable-self)
+)
+
+; Build retry wait: a blocked build spot was re-ordered every rule pass (38 Nova Processing
+; Center orders in 3 min at one spot). After each Nova Processing Center, Troop Center or
+; War Center order, wait 10 s before the next one.
+(defrule
+	(true)
+=>
+	(set-goal build-retry-wait NO)
+	(disable-self)
+)
+
+; Monument Race loads none of the files that start t-build-retry
+#load-if-not-defined MONUMENT-RACE
+(defrule
+	(goal build-retry-wait YES)
+	(timer-triggered t-build-retry)
+=>
+	(set-goal build-retry-wait NO)
+	(disable-timer t-build-retry)
+)
+#end-if
 
 ; Set support-masters=NO, support-assault-mech=NO ...
 (defrule
@@ -1081,7 +1275,7 @@
 
 ; TROOPER MEMORY: visible Laser Troopers and Mounties only, no hidden counts.
 ; Four of either type (or two of each) raise P1; twelve (or six of each) raise P2.
-; Line counts read about 8x per real unit, so the numbers below are 8x (scaled 2026-11-25).
+; Line counts read about 8x per real unit, so the numbers below are 8x (scaled).
 ; Any continuing sighting of these types refreshes the 180-second memory.
 ; Expiry runs first so sightings on the boundary can immediately establish a new level.
 (defrule
@@ -1101,17 +1295,20 @@
 	(set-goal enemytroopersighted TROOPER-ALERT-NONE)
 )
 
+; Trooper alert counts are read as 8 per real mounted or laser unit, so real = counted / 8.
+; P1: 10 real (80 counted) of one line, or 5 real (40 counted) of each.
+; P2: 25 real (200 counted) of one line, or 15 real (120 counted) of each.
 ; Set enemytroopersighted=TROOPER-ALERT-P1 - TL3+
 (defrule
 	(current-age >= tech-level-3)
 	(goal enemytroopersighted TROOPER-ALERT-NONE)
 	(or
-		(players-unit-type-count any-enemy UNIT-LASER-LINE >= 32)
+		(players-unit-type-count any-enemy UNIT-LASER-LINE >= 80)
 		(or
-			(players-unit-type-count any-enemy UNIT-MOUNTED-LINE >= 32)
+			(players-unit-type-count any-enemy UNIT-MOUNTED-LINE >= 80)
 			(and
-				(players-unit-type-count any-enemy UNIT-LASER-LINE >= 16)
-				(players-unit-type-count any-enemy UNIT-MOUNTED-LINE >= 16)
+				(players-unit-type-count any-enemy UNIT-LASER-LINE >= 40)
+				(players-unit-type-count any-enemy UNIT-MOUNTED-LINE >= 40)
 			)
 		)
 	)
@@ -1124,12 +1321,12 @@
 	(current-age >= tech-level-3)
 	(not (goal enemytroopersighted TROOPER-ALERT-P2))
 	(or
-		(players-unit-type-count any-enemy UNIT-LASER-LINE >= 96)
+		(players-unit-type-count any-enemy UNIT-LASER-LINE >= 200)
 		(or
-			(players-unit-type-count any-enemy UNIT-MOUNTED-LINE >= 96)
+			(players-unit-type-count any-enemy UNIT-MOUNTED-LINE >= 200)
 			(and
-				(players-unit-type-count any-enemy UNIT-LASER-LINE >= 48)
-				(players-unit-type-count any-enemy UNIT-MOUNTED-LINE >= 48)
+				(players-unit-type-count any-enemy UNIT-LASER-LINE >= 120)
+				(players-unit-type-count any-enemy UNIT-MOUNTED-LINE >= 120)
 			)
 		)
 	)
@@ -1158,6 +1355,8 @@
 ; Keep the highest observed level until 300 seconds without a sighting.
 ; Expiry is processed before sightings; continued visibility immediately renews
 ; memory. Jedi intelligence is independent of these sighting timers.
+; Air steps down one level every 90 s (DANGER -> GUARD -> LOW); the sighting rules
+; below raise it again in the same pass if the air is still in view.
 
 (defrule
 	(timer-triggered t-air-counter-memory)
@@ -1166,6 +1365,48 @@
 	(set-goal air-regular-level 0)
 	(set-goal air-scenario-level 0)
 	(set-goal air-cruiser-alert NO)
+)
+
+(defrule
+	(true)
+=>
+	(enable-timer t-air-step-down 90)
+	(disable-self)
+)
+
+(defrule
+	(timer-triggered t-air-step-down)
+	(goal air-regular-level 2)
+=>
+	(set-goal air-regular-level 1)
+)
+
+(defrule
+	(timer-triggered t-air-step-down)
+	(goal air-regular-level 3)
+=>
+	(set-goal air-regular-level 2)
+)
+
+(defrule
+	(timer-triggered t-air-step-down)
+	(goal air-scenario-level 2)
+=>
+	(set-goal air-scenario-level 1)
+)
+
+(defrule
+	(timer-triggered t-air-step-down)
+	(goal air-scenario-level 3)
+=>
+	(set-goal air-scenario-level 2)
+)
+
+(defrule
+	(timer-triggered t-air-step-down)
+=>
+	(disable-timer t-air-step-down)
+	(enable-timer t-air-step-down 90)
 )
 
 ; Set mech-detection-level=0
@@ -1185,15 +1426,25 @@
 )
 
 ; VISIBLE OBSERVATIONS: air-regular-level
-; Fighter/Bomber/Attacker/Interceptor line counts read about 8x per real unit with
-; players-unit-type-count (AI Scripters, Ballbarian/ER), so GUARD/DANGER thresholds are
-; scaled x8. Before 2026-11-25 one Fighter (read as 8) jumped straight to DANGER.
-; Air Cruisers read 1:1. Unique air lines are not checked: they share one count
-; with every unique unit, so ground uniques read as air (removed 2026-12-05).
+; Lines read 8 x real with the efpatch enemy-count fix (23 = 3 real, 47 = 6 real).
+; Without that fix, ids the engine does not know add -1: Fighters and Bombers read
+; 8 x real - 22, Attackers and Interceptors are always negative. So Fighters and
+; Bombers also check one id per tier, which counts 1:1 with either DLL.
+; One seen Air Cruiser is enough for DANGER, so "> 0" is used. Unique air lines are not checked: they share one count
+; with every unique unit, so ground uniques read as air (removed).
 
 (defrule
 	(goal air-regular-level 0)
-	(players-unit-type-count any-enemy UNIT-FIGHTER-LINE > 0)
+	(or
+		(players-unit-type-count any-enemy UNIT-FIGHTER-LINE > 0)
+		(or
+			(players-unit-type-count any-enemy air-id-fighter1 >= 1)
+			(or
+				(players-unit-type-count any-enemy air-id-fighter2 >= 1)
+				(players-unit-type-count any-enemy air-id-fighter3 >= 1)
+			)
+		)
+	)
 =>
 	(set-goal air-regular-level 1)
 )
@@ -1201,7 +1452,16 @@
 ; Set air-regular-level=1
 (defrule
 	(goal air-regular-level 0)
-	(players-unit-type-count any-enemy UNIT-BOMBER-LINE > 0)
+	(or
+		(players-unit-type-count any-enemy UNIT-BOMBER-LINE > 0)
+		(or
+			(players-unit-type-count any-enemy air-id-bomber1 >= 1)
+			(or
+				(players-unit-type-count any-enemy air-id-bomber2 >= 1)
+				(players-unit-type-count any-enemy air-id-bomber3 >= 1)
+			)
+		)
+	)
 =>
 	(set-goal air-regular-level 1)
 )
@@ -1247,7 +1507,16 @@
 		(goal air-regular-level 0)
 		(goal air-regular-level 1)
 	)
-	(players-unit-type-count any-enemy UNIT-FIGHTER-LINE > 23) ; x8 line count: 3+ real units
+	(or
+		(players-unit-type-count any-enemy UNIT-FIGHTER-LINE > 23)
+		(or
+			(players-unit-type-count any-enemy air-id-fighter1 >= 3)
+			(or
+				(players-unit-type-count any-enemy air-id-fighter2 >= 3)
+				(players-unit-type-count any-enemy air-id-fighter3 >= 3)
+			)
+		)
+	)
 =>
 	(set-goal air-regular-level 2)
 )
@@ -1258,7 +1527,16 @@
 		(goal air-regular-level 0)
 		(goal air-regular-level 1)
 	)
-	(players-unit-type-count any-enemy UNIT-BOMBER-LINE > 23) ; x8 line count: 3+ real units
+	(or
+		(players-unit-type-count any-enemy UNIT-BOMBER-LINE > 23)
+		(or
+			(players-unit-type-count any-enemy air-id-bomber1 >= 3)
+			(or
+				(players-unit-type-count any-enemy air-id-bomber2 >= 3)
+				(players-unit-type-count any-enemy air-id-bomber3 >= 3)
+			)
+		)
+	)
 =>
 	(set-goal air-regular-level 2)
 )
@@ -1294,7 +1572,7 @@
 			(goal air-regular-level 2)
 		)
 	)
-	(players-unit-type-count any-enemy UNIT-AIRCRUISER-LINE > 0) ; one Air Cruiser is a DANGER-level threat (tester 2026-11-25; Cruisers count 1:1)
+	(players-unit-type-count any-enemy UNIT-AIRCRUISER-LINE > 0) ; one Air Cruiser is a DANGER-level threat (Cruisers count 1:1)
 =>
 	(set-goal air-regular-level 3)
 )
@@ -1308,7 +1586,16 @@
 			(goal air-regular-level 2)
 		)
 	)
-	(players-unit-type-count any-enemy UNIT-FIGHTER-LINE > 47) ; x8 line count: 6+ real units
+	(or
+		(players-unit-type-count any-enemy UNIT-FIGHTER-LINE > 47)
+		(or
+			(players-unit-type-count any-enemy air-id-fighter1 >= 6)
+			(or
+				(players-unit-type-count any-enemy air-id-fighter2 >= 6)
+				(players-unit-type-count any-enemy air-id-fighter3 >= 6)
+			)
+		)
+	)
 =>
 	(set-goal air-regular-level 3)
 )
@@ -1322,7 +1609,16 @@
 			(goal air-regular-level 2)
 		)
 	)
-	(players-unit-type-count any-enemy UNIT-BOMBER-LINE > 47) ; x8 line count: 6+ real units
+	(or
+		(players-unit-type-count any-enemy UNIT-BOMBER-LINE > 47)
+		(or
+			(players-unit-type-count any-enemy air-id-bomber1 >= 6)
+			(or
+				(players-unit-type-count any-enemy air-id-bomber2 >= 6)
+				(players-unit-type-count any-enemy air-id-bomber3 >= 6)
+			)
+		)
+	)
 =>
 	(set-goal air-regular-level 3)
 )
@@ -1365,7 +1661,16 @@
 		)
 	)
 	(and
-		(players-unit-type-count any-enemy UNIT-FIGHTER-LINE >= 24)
+		(or
+			(players-unit-type-count any-enemy UNIT-FIGHTER-LINE > 23)
+			(or
+				(players-unit-type-count any-enemy air-id-fighter1 >= 3)
+				(or
+					(players-unit-type-count any-enemy air-id-fighter2 >= 3)
+					(players-unit-type-count any-enemy air-id-fighter3 >= 3)
+				)
+			)
+		)
 		(players-unit-type-count any-enemy UNIT-ATTACKER-LINE >= 24)
 	)
 =>
@@ -1382,14 +1687,23 @@
 		)
 	)
 	(and
-		(players-unit-type-count any-enemy UNIT-BOMBER-LINE >= 24)
+		(or
+			(players-unit-type-count any-enemy UNIT-BOMBER-LINE > 23)
+			(or
+				(players-unit-type-count any-enemy air-id-bomber1 >= 3)
+				(or
+					(players-unit-type-count any-enemy air-id-bomber2 >= 3)
+					(players-unit-type-count any-enemy air-id-bomber3 >= 3)
+				)
+			)
+		)
 		(players-unit-type-count any-enemy UNIT-ATTACKER-LINE >= 32)
 	)
 =>
 	(set-goal air-regular-level 3)
 )
 
-; Air Cruiser high alert (tester 2026-12-03): one Air Cruiser is a huge threat. DANGER
+; Air Cruiser high alert: one Air Cruiser is a huge threat. DANGER
 ; alone only adds AA for some lineups, so this goal forces AA Mobiles and AA Troopers
 ; in heavy-weapons.per and troop-center.per. Air Cruisers count 1:1 (Ballbarian test).
 (defrule
@@ -1402,7 +1716,16 @@
 ; Set air-seen-this-pass=YES
 (defrule
 	(goal air-seen-this-pass NO)
-	(players-unit-type-count any-enemy UNIT-FIGHTER-LINE > 0)
+	(or
+		(players-unit-type-count any-enemy UNIT-FIGHTER-LINE > 0)
+		(or
+			(players-unit-type-count any-enemy air-id-fighter1 >= 1)
+			(or
+				(players-unit-type-count any-enemy air-id-fighter2 >= 1)
+				(players-unit-type-count any-enemy air-id-fighter3 >= 1)
+			)
+		)
+	)
 =>
 	(set-goal air-seen-this-pass YES)
 )
@@ -1410,7 +1733,16 @@
 ; Set air-seen-this-pass=YES
 (defrule
 	(goal air-seen-this-pass NO)
-	(players-unit-type-count any-enemy UNIT-BOMBER-LINE > 0)
+	(or
+		(players-unit-type-count any-enemy UNIT-BOMBER-LINE > 0)
+		(or
+			(players-unit-type-count any-enemy air-id-bomber1 >= 1)
+			(or
+				(players-unit-type-count any-enemy air-id-bomber2 >= 1)
+				(players-unit-type-count any-enemy air-id-bomber3 >= 1)
+			)
+		)
+	)
 =>
 	(set-goal air-seen-this-pass YES)
 )
@@ -1687,8 +2019,8 @@
 )
 
 ; VISIBLE OBSERVATIONS: mech-detection-level
-; Mech 1-4 lines read about 8x per real unit (AI Scripters); thresholds scaled x8 on
-; 2026-11-25 (P2 6+, P3 11+, P4 21+ real). Unique lines (Destroyer Droid, Ski Speeder,
+; Mech 1-4 lines read about 8x per real unit (AI Scripters); thresholds scaled x8
+; (P2 6+, P3 11+, P4 21+ real). Unique lines (Destroyer Droid, Ski Speeder,
 ; Gladiator Droid) read 1:1 and keep 5/10/20. Boat lines are assumed to read x8 too.
 
 (defrule
@@ -3228,12 +3560,12 @@
 )
 
 ; Set tl4-key-techs=YES - TL4. The original importantT4research list from research.per
-; (removed in 800c866, goal retired 11-27). Read by the TL4 attack release (attack.per)
-; and the TL4 escrow pair (escrow.per).
+; (removed, goal retired). Read by the TL4 attack release (attack.per)
+; and the TL4 escrow pair (escrow.per). Homing Sensors left the list:
+; it is now an AA response, researched only once enemy air is seen.
 (defrule
 	(current-age == tech-level-4)
 	(not (goal tl4-key-techs YES))
-	(research-completed rt-homing-sensors)
 	(research-completed rt-heavy-fusion-cutter)
 	(research-completed rt-adv-harvesting)
 	(research-completed rt-targetting-sensors)

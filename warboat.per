@@ -36,6 +36,7 @@
 
 ; Train SIEGE-CANNON-LINE (< 1) - TL4
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(goal lategamecannon TWO)						; option a: as part of 10min timer lategame
 	(current-age == tech-level-4)
 	(goal bounty-priority NO)
@@ -58,6 +59,7 @@
 
 ; The late-game one-Master fallback also waits for completed P1 Cannons.
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(goal lategamemaster ALLOW)
 	(goal special-map LAND)
 	(unit-type-count-total UNIT-MASTER-LINE < 1)
@@ -73,6 +75,7 @@
 
 ; Train UNIT-MASTER-LINE (< 1) - WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(goal lategamemaster ALLOW)
 	(goal special-map WATER)
 	(unit-type-count-total UNIT-MASTER-LINE < 1)
@@ -88,6 +91,7 @@
 
 ; Train UNIT-MASTER-LINE (< 1) - ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(goal lategamemaster ALLOW)
 	(goal special-map ASTEROID)
 	(unit-type-count-total UNIT-MASTER-LINE < 1)
@@ -103,6 +107,7 @@
 
 ; Train UNIT-MASTER-LINE (< 1) - HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(goal lategamemaster ALLOW)
 	(goal special-map HYBRID)
 	(unit-type-count-total UNIT-MASTER-LINE < 1)
@@ -252,6 +257,7 @@
 ; empire, wookiees
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(goal lategameac 2) ; 20min see constants
 	(can-train-with-escrow UNIT-AIRCRUISER-LINE)
 =>

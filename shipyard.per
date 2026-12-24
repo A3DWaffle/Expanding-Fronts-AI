@@ -24,8 +24,8 @@
 		(goal special-map HYBRID)
 	)
 	(game-time > 5)
+	(goal debug-chat YES)
 =>
-	(chat-local-to-self "WAFFLE: Water on, boats enabled.")
 	(disable-self)
 )
 
@@ -503,6 +503,7 @@
 
 ; Train BOAT-LASER-LINE (< 5) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -514,6 +515,7 @@
 
 ; Train BOAT-ARTILLERY-LINE (< 1) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -526,6 +528,7 @@
 
 ; Train BOAT-ARTILLERY-LINE (< 2) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -538,6 +541,7 @@
 
 ; Train BOAT-CUTLASER-LINE (< 1) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -550,6 +554,7 @@
 
 ; Train BOAT-MONITOR-LINE (< 1) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -633,6 +638,7 @@
 
 ; Train BOAT-LASER-LINE (< TL2-frigate-core-water) - TL2 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-2)
 	(goal special-map WATER)
 	(unit-type-count-total BOAT-LASER-LINE < TL2-frigate-core-water)
@@ -643,6 +649,7 @@
 
 ; Train BOAT-LASER-LINE (< TL2-frigate-core-hybrid) - TL2 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-2)
 	(goal special-map HYBRID)
 	(unit-type-count-total BOAT-LASER-LINE < TL2-frigate-core-hybrid)
@@ -654,6 +661,7 @@
 ; TL3 SEA package.
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -666,6 +674,7 @@
 ; Extended package: TL3-frigate-arm-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -678,6 +687,7 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -691,6 +701,7 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -705,6 +716,7 @@
 
 ; Train BOAT-LASER-LINE (TL3-frigate-arm p5-water..p6-water) - TL3 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -720,6 +732,7 @@
 
 ; Train BOAT-LASER-LINE (< TL3-frigate-arm-p1-hybrid) - TL3 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -732,6 +745,7 @@
 ; Extended package: TL3-frigate-arm-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -744,6 +758,7 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -757,6 +772,7 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -771,6 +787,7 @@
 
 ; Train BOAT-LASER-LINE (TL3-frigate-arm p5-hybrid..p6-hybrid) - TL3 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -920,6 +937,7 @@
 
 ; Train BOAT-CUTLASER-LINE (< TL3-destroyer-arm-p1-water) - TL3 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -933,6 +951,7 @@
 ; Extended package: TL3-destroyer-arm-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -946,6 +965,7 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -960,6 +980,7 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -975,6 +996,7 @@
 
 ; Train BOAT-CUTLASER-LINE (TL3-destroyer-arm p5-water..p6-water) - TL3 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -991,6 +1013,7 @@
 
 ; Train BOAT-CUTLASER-LINE (< TL3-destroyer-arm-p1-hybrid) - TL3 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -1005,6 +1028,7 @@
 ; Extended package: TL3-destroyer-arm-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -1019,6 +1043,7 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -1034,6 +1059,7 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -1050,6 +1076,7 @@
 
 ; Train BOAT-CUTLASER-LINE (TL3-destroyer-arm p5-hybrid..p6-hybrid) - TL3 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -1067,6 +1094,7 @@
 
 ; Train BOAT-LASER-LINE (< TL3-frigate-arm-p2-water) - TL3 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -1080,6 +1108,7 @@
 
 ; Train BOAT-LASER-LINE (< TL3-frigate-arm-p2-hybrid) - TL3 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -1120,6 +1149,7 @@
 
 ; Train BOAT-CUTLASER-LINE (< TL3-destroyer-arm-p2-water) - TL3 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -1135,6 +1165,7 @@
 ; Extended package: TL3-destroyer-arm-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -1150,6 +1181,7 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -1166,6 +1198,7 @@
 
 ; Train BOAT-CUTLASER-LINE (TL3-destroyer-arm p5-water..p6-water) - TL3 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -1183,6 +1216,7 @@
 
 ; Train BOAT-CUTLASER-LINE (< TL3-destroyer-arm-p2-hybrid) - TL3 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -1199,6 +1233,7 @@
 ; Extended package: TL3-destroyer-arm-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -1215,6 +1250,7 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -1232,6 +1268,7 @@
 
 ; Train BOAT-CUTLASER-LINE (TL3-destroyer-arm p5-hybrid..p6-hybrid) - TL3 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -1250,6 +1287,7 @@
 
 ; Train BOAT-MONITOR-LINE (< TL3-monitor-detect-p1-water) - TL3 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -1263,6 +1301,7 @@
 
 ; Train BOAT-MONITOR-LINE (< TL3-monitor-detect-p1-hybrid) - TL3 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(not (goal passiveage YES))
@@ -1275,6 +1314,7 @@
 
 ; Train BOAT-LASER-LINE (< TL3-frigate-arm-p3-water) - TL3 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -1289,6 +1329,7 @@
 
 ; Train BOAT-LASER-LINE (< TL3-frigate-arm-p3-hybrid) - TL3 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -1332,6 +1373,7 @@
 
 ; Train BOAT-LASER-LINE (< TL3-frigate-arm-p4-water) - TL3 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -1347,6 +1389,7 @@
 ; Extended package: TL3-frigate-arm-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -1362,6 +1405,7 @@
 
 ; Train BOAT-LASER-LINE (TL3-frigate-arm p5-water..p6-water) - TL3 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -1378,6 +1422,7 @@
 
 ; Train BOAT-LASER-LINE (< TL3-frigate-arm-p4-hybrid) - TL3 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -1394,6 +1439,7 @@
 ; Extended package: TL3-frigate-arm-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -1410,6 +1456,7 @@
 
 ; Train BOAT-LASER-LINE (TL3-frigate-arm p5-hybrid..p6-hybrid) - TL3 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -1591,6 +1638,7 @@
 ; TL3 Destroyer response to visible combat boats.
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal enemyboatsighted BOAT-ALERT-P1)
@@ -1603,6 +1651,7 @@
 ; Extended package: TL3-destroyer-arm-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal enemyboatsighted BOAT-ALERT-P1)
@@ -1615,6 +1664,7 @@
 
 ; Train BOAT-CUTLASER-LINE (TL3-destroyer-arm p5-water..p6-water) - TL3 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal enemyboatsighted BOAT-ALERT-P1)
@@ -1628,6 +1678,7 @@
 
 ; Train BOAT-CUTLASER-LINE (< TL3-destroyer-arm-p2-hybrid) - TL3 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal enemyboatsighted BOAT-ALERT-P1)
@@ -1640,6 +1691,7 @@
 ; Extended package: TL3-destroyer-arm-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal enemyboatsighted BOAT-ALERT-P1)
@@ -1652,6 +1704,7 @@
 
 ; Train BOAT-CUTLASER-LINE (TL3-destroyer-arm p5-hybrid..p6-hybrid) - TL3 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal enemyboatsighted BOAT-ALERT-P1)
@@ -1665,6 +1718,7 @@
 
 ; Train BOAT-CUTLASER-LINE (< TL3-destroyer-boat-alert-p2-water) - TL3 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal enemyboatsighted BOAT-ALERT-P2)
@@ -1676,6 +1730,7 @@
 
 ; Train BOAT-CUTLASER-LINE (< TL3-destroyer-boat-alert-p2-hybrid) - TL3 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal enemyboatsighted BOAT-ALERT-P2)
@@ -1687,6 +1742,7 @@
 
 ; Train BOAT-CUTLASER-LINE (< TL3-destroyer-boat-alert-p3-water) - TL3 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal enemyboatsighted BOAT-ALERT-P3)
@@ -1698,6 +1754,7 @@
 
 ; Train BOAT-CUTLASER-LINE (< TL3-destroyer-boat-alert-p3-hybrid) - TL3 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal enemyboatsighted BOAT-ALERT-P3)
@@ -1709,6 +1766,7 @@
 
 ; Train BOAT-CUTLASER-LINE (< TL3-destroyer-boat-alert-p4-water) - TL3 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal enemyboatsighted BOAT-ALERT-P4)
@@ -1720,6 +1778,7 @@
 
 ; Train BOAT-CUTLASER-LINE (< TL3-destroyer-boat-alert-p4-hybrid) - TL3 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal enemyboatsighted BOAT-ALERT-P4)
@@ -1732,6 +1791,7 @@
 ; TL4 SEA package.
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -1743,6 +1803,7 @@
 
 ; Train BOAT-LASER-LINE (< TL4-frigate-arm-p1-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -1755,6 +1816,7 @@
 ; Extended package: TL4-frigate-arm-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -1767,6 +1829,7 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -1780,6 +1843,7 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -1794,6 +1858,7 @@
 
 ; Train BOAT-LASER-LINE (TL4-frigate-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -1833,6 +1898,7 @@
 
 ; Train BOAT-CUTLASER-LINE (< TL4-destroyer-arm-p1-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -1845,6 +1911,7 @@
 
 ; Train BOAT-CUTLASER-LINE (< TL4-destroyer-arm-p1-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -1858,6 +1925,7 @@
 
 ; Train BOAT-ARTILLERY-LINE (< TL4-cruiser-arm-p1-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -1870,6 +1938,7 @@
 
 ; Train BOAT-ARTILLERY-LINE (< TL4-cruiser-arm-p1-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -1883,6 +1952,7 @@
 
 ; Train BOAT-LASER-LINE (< TL4-frigate-arm-p2-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -1895,6 +1965,7 @@
 
 ; Train BOAT-LASER-LINE (< TL4-frigate-arm-p2-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -1934,6 +2005,7 @@
 
 ; Train BOAT-CUTLASER-LINE (< TL4-destroyer-arm-p2-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -1948,6 +2020,7 @@
 ; Extended package: TL4-destroyer-arm-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -1962,6 +2035,7 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -1977,6 +2051,7 @@
 
 ; Train BOAT-CUTLASER-LINE (TL4-destroyer-arm p5-water..p6-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -1993,6 +2068,7 @@
 
 ; Train BOAT-CUTLASER-LINE (< TL4-destroyer-arm-p2-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -2008,6 +2084,7 @@
 ; Extended package: TL4-destroyer-arm-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -2023,6 +2100,7 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -2039,6 +2117,7 @@
 
 ; Train BOAT-CUTLASER-LINE (TL4-destroyer-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -2056,6 +2135,7 @@
 
 ; Train BOAT-ARTILLERY-LINE (< TL4-cruiser-arm-p2-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -2069,6 +2149,7 @@
 
 ; Train BOAT-ARTILLERY-LINE (< TL4-cruiser-arm-p2-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -2083,6 +2164,7 @@
 
 ; Train BOAT-LASER-LINE (< TL4-frigate-arm-p3-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -2096,6 +2178,7 @@
 
 ; Train BOAT-LASER-LINE (< TL4-frigate-arm-p3-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -2138,6 +2221,7 @@
 
 ; Train BOAT-ARTILLERY-LINE (< TL4-cruiser-arm-p3-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -2152,6 +2236,7 @@
 
 ; Train BOAT-ARTILLERY-LINE (< TL4-cruiser-arm-p3-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -2167,6 +2252,7 @@
 
 ; Train BOAT-LASER-LINE (< TL4-frigate-arm-p4-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -2181,6 +2267,7 @@
 ; Extended package: TL4-frigate-arm-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -2195,6 +2282,7 @@
 
 ; Train BOAT-LASER-LINE (TL4-frigate-arm p5-water..p6-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -2210,6 +2298,7 @@
 
 ; Train BOAT-LASER-LINE (< TL4-frigate-arm-p4-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -2225,6 +2314,7 @@
 ; Extended package: TL4-frigate-arm-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -2240,6 +2330,7 @@
 
 ; Train BOAT-LASER-LINE (TL4-frigate-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -2348,6 +2439,7 @@
 
 ; Train BOAT-ARTILLERY-LINE (< TL4-cruiser-arm-p4-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -2363,6 +2455,7 @@
 ; Extended package: TL4-cruiser-arm-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -2378,6 +2471,7 @@
 
 ; Train BOAT-ARTILLERY-LINE (TL4-cruiser-arm p5-water..p6-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -2394,6 +2488,7 @@
 
 ; Train BOAT-ARTILLERY-LINE (< TL4-cruiser-arm-p4-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -2410,6 +2505,7 @@
 ; Extended package: TL4-cruiser-arm-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -2426,6 +2522,7 @@
 
 ; Train BOAT-ARTILLERY-LINE (TL4-cruiser-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sea YES)
@@ -2443,6 +2540,7 @@
 
 ; Train BOAT-MONITOR-LINE (< TL4-monitor-detect-p1-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sea YES)
@@ -2455,6 +2553,7 @@
 
 ; Train BOAT-MONITOR-LINE (< TL4-monitor-detect-p1-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(unit-type-count-total BOAT-LASER-LINE >= TL4-frigate-arm-p1-hybrid)
@@ -2534,6 +2633,7 @@
 ; TL4 Destroyer response to visible combat boats.
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal enemyboatsighted BOAT-ALERT-P1)
@@ -2546,6 +2646,7 @@
 ; Extended package: TL4-destroyer-arm-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal enemyboatsighted BOAT-ALERT-P1)
@@ -2558,6 +2659,7 @@
 
 ; Train BOAT-CUTLASER-LINE (TL4-destroyer-arm p5-water..p6-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal enemyboatsighted BOAT-ALERT-P1)
@@ -2571,6 +2673,7 @@
 
 ; Train BOAT-CUTLASER-LINE (< TL4-destroyer-arm-p2-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal enemyboatsighted BOAT-ALERT-P1)
@@ -2583,6 +2686,7 @@
 ; Extended package: TL4-destroyer-arm-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal enemyboatsighted BOAT-ALERT-P1)
@@ -2595,6 +2699,7 @@
 
 ; Train BOAT-CUTLASER-LINE (TL4-destroyer-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal enemyboatsighted BOAT-ALERT-P1)
@@ -2608,6 +2713,7 @@
 
 ; Train BOAT-CUTLASER-LINE (< TL4-destroyer-boat-alert-p2-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal enemyboatsighted BOAT-ALERT-P2)
@@ -2619,6 +2725,7 @@
 
 ; Train BOAT-CUTLASER-LINE (< TL4-destroyer-boat-alert-p2-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal enemyboatsighted BOAT-ALERT-P2)
@@ -2630,6 +2737,7 @@
 
 ; Train BOAT-CUTLASER-LINE (< TL4-destroyer-boat-alert-p3-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal enemyboatsighted BOAT-ALERT-P3)
@@ -2641,6 +2749,7 @@
 
 ; Train BOAT-CUTLASER-LINE (< TL4-destroyer-boat-alert-p3-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal enemyboatsighted BOAT-ALERT-P3)
@@ -2652,6 +2761,7 @@
 
 ; Train BOAT-CUTLASER-LINE (< TL4-destroyer-boat-alert-p4-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal enemyboatsighted BOAT-ALERT-P4)
@@ -2663,6 +2773,7 @@
 
 ; Train BOAT-CUTLASER-LINE (< TL4-destroyer-boat-alert-p4-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal enemyboatsighted BOAT-ALERT-P4)
@@ -2674,6 +2785,7 @@
 
 ; Train UU-ATATSWIMMER-LINE (< TL4-unique-unit-arm-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(unit-type-count-total UU-ATATSWIMMER-LINE < TL4-unique-unit-arm-water)
@@ -2685,6 +2797,7 @@
 ; Extended package: TL4-unique-unit-arm-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(unit-type-count-total UU-ATATSWIMMER-LINE >= TL4-unique-unit-arm-water)
@@ -2697,6 +2810,7 @@
 
 ; Train UU-ATATSWIMMER-LINE (TL4-unique-unit-arm p5-water..p6-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(unit-type-count-total UU-ATATSWIMMER-LINE >= TL4-unique-unit-arm-p5-water)
@@ -2710,6 +2824,7 @@
 
 ; Train UU-ATATSWIMMER-LINE (< TL4-unique-unit-arm-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(unit-type-count-total UU-ATATSWIMMER-LINE < TL4-unique-unit-arm-hybrid)
@@ -2721,6 +2836,7 @@
 ; Extended package: TL4-unique-unit-arm-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(unit-type-count-total UU-ATATSWIMMER-LINE >= TL4-unique-unit-arm-hybrid)
@@ -2733,6 +2849,7 @@
 
 ; Train UU-ATATSWIMMER-LINE (TL4-unique-unit-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(unit-type-count-total UU-ATATSWIMMER-LINE >= TL4-unique-unit-arm-p5-hybrid)

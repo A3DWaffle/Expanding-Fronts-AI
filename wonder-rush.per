@@ -2170,6 +2170,7 @@
 	(set-strategic-number sn-minimum-boar-hunt-group-size 1)
 
 	(set-strategic-number sn-mill-max-distance 50)
+	(set-goal camplevel 2) ; nova/ore procs (sn-homebase not loaded)
 
 	(disable-self)
 )
@@ -2206,6 +2207,7 @@
 	(set-strategic-number sn-percent-civilian-gatherers 85)
 	(set-strategic-number sn-camp-max-distance 100)
 	(set-strategic-number sn-mill-max-distance 50)
+	(set-goal camplevel 3)
 	(disable-self)
 )
 
@@ -2387,7 +2389,7 @@
 ; Set cheatlure=NO
 (defrule
 	(goal cheatlure YES)
-	(strategic-number snc-lure-amount == 0)
+	(goal lure-amount 0)
 =>
 	(set-goal cheatlure NO)
 )
@@ -2406,7 +2408,7 @@
 (defrule
 	(goal cheatlure YES)
 	(random-number == 1)
-	(strategic-number snc-lure-amount > 0)
+	(not (goal lure-amount 0))
 	(goal allowgarbage LOWLUREFOOD)
 =>
 	(cc-add-resource food 100)
@@ -2417,7 +2419,7 @@
 (defrule
 	(goal cheatlure YES)
 	(random-number == 1)
-	(strategic-number snc-lure-amount > 0)
+	(not (goal lure-amount 0))
 	(not (goal allowgarbage LOWLUREFOOD))
 =>
 	(cc-add-resource food 200)
@@ -2427,33 +2429,33 @@
 ; Set cheatlure=NO (+1 SN)
 (defrule
 	(goal cheatlure SUBTRACT)
-	(strategic-number snc-lure-amount == 4)
+	(goal lure-amount 4)
 =>
-	(set-strategic-number snc-lure-amount 3)
+	(set-goal lure-amount 3)
 	(set-goal cheatlure NO)
 )
 ; Set cheatlure=NO (+1 SN)
 (defrule
 	(goal cheatlure SUBTRACT)
-	(strategic-number snc-lure-amount == 3)
+	(goal lure-amount 3)
 =>
-	(set-strategic-number snc-lure-amount 2)
+	(set-goal lure-amount 2)
 	(set-goal cheatlure NO)
 )
 ; Set cheatlure=NO (+1 SN)
 (defrule
 	(goal cheatlure SUBTRACT)
-	(strategic-number snc-lure-amount == 2)
+	(goal lure-amount 2)
 =>
-	(set-strategic-number snc-lure-amount 1)
+	(set-goal lure-amount 1)
 	(set-goal cheatlure NO)
 )
 ; Set cheatlure=NO (+1 SN)
 (defrule
 	(goal cheatlure SUBTRACT)
-	(strategic-number snc-lure-amount == 1)
+	(goal lure-amount 1)
 =>
-	(set-strategic-number snc-lure-amount 0)
+	(set-goal lure-amount 0)
 	(set-goal cheatlure NO)
 )
 
@@ -2644,7 +2646,7 @@
 ; Set cheatlure=NO
 (defrule
 	(goal cheatlure YES)
-	(strategic-number snc-lure-amount == 0)
+	(goal lure-amount 0)
 =>
 	(set-goal cheatlure NO)
 )
@@ -2660,7 +2662,7 @@
 (defrule
 	(goal cheatlure YES)
 	(random-number == 1)
-	(strategic-number snc-lure-amount > 0)
+	(not (goal lure-amount 0))
 	(goal allowgarbage LOWLUREFOOD)
 =>
 	(cc-add-resource food 200)
@@ -2671,7 +2673,7 @@
 (defrule
 	(goal cheatlure YES)
 	(random-number == 1)
-	(strategic-number snc-lure-amount > 0)
+	(not (goal lure-amount 0))
 	(not (goal allowgarbage LOWLUREFOOD))
 =>
 	(cc-add-resource food 300)
@@ -2681,33 +2683,33 @@
 ; Set cheatlure=NO (+1 SN)
 (defrule
 	(goal cheatlure SUBTRACT)
-	(strategic-number snc-lure-amount == 4)
+	(goal lure-amount 4)
 =>
-	(set-strategic-number snc-lure-amount 3)
+	(set-goal lure-amount 3)
 	(set-goal cheatlure NO)
 )
 ; Set cheatlure=NO (+1 SN)
 (defrule
 	(goal cheatlure SUBTRACT)
-	(strategic-number snc-lure-amount == 3)
+	(goal lure-amount 3)
 =>
-	(set-strategic-number snc-lure-amount 2)
+	(set-goal lure-amount 2)
 	(set-goal cheatlure NO)
 )
 ; Set cheatlure=NO (+1 SN)
 (defrule
 	(goal cheatlure SUBTRACT)
-	(strategic-number snc-lure-amount == 2)
+	(goal lure-amount 2)
 =>
-	(set-strategic-number snc-lure-amount 1)
+	(set-goal lure-amount 1)
 	(set-goal cheatlure NO)
 )
 ; Set cheatlure=NO (+1 SN)
 (defrule
 	(goal cheatlure SUBTRACT)
-	(strategic-number snc-lure-amount == 1)
+	(goal lure-amount 1)
 =>
-	(set-strategic-number snc-lure-amount 0)
+	(set-goal lure-amount 0)
 	(set-goal cheatlure NO)
 )
 

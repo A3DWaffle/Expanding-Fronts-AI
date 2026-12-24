@@ -206,6 +206,32 @@
 ; *** Chapter 2: STATIC DEFENSE BUILDINGS ***
 ; =====================================================
 
+; Forward defenses: TL4 non-Air lineups with a Fortress push Power Cores,
+; Shield Generators, AA and laser turrets toward the front with 2 forward builders.
+(defrule
+	(current-age == tech-level-4)
+	(building-type-count BLDG-GOVTCTR > 0)
+	(not (goal combat-arm AIR))
+	(not (goal forward-ground-core YES))
+=>
+	(set-goal forward-ground-core YES)
+	(set-strategic-number sn-number-forward-builders 2)
+)
+
+(defrule
+	(goal forward-ground-core YES)
+	(or
+		(not (current-age == tech-level-4))
+		(or
+			(building-type-count BLDG-GOVTCTR < 1)
+			(goal combat-arm AIR)
+		)
+	)
+=>
+	(set-goal forward-ground-core NO)
+	(set-strategic-number sn-number-forward-builders 0)
+)
+
 ; Fortress owns static defenses so metal/ore spending is kept in one place.
 ; Escrow is used for research, not defensive construction.
 
@@ -252,7 +278,17 @@
 
 ; --- TL3 fortress and static AA shell ---
 
+; Start the big-building retry timers; a build rule
+; can fire while its timer is triggered and restarts it for 15 s.
 (defrule
+	(true)
+=>
+	(enable-timer t-fortress-retry 1)
+	(disable-self)
+)
+
+(defrule
+	(timer-triggered t-fortress-retry) ; 15 s between tries: a blocked spot was re-ordered every pass
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
 	(building-type-count-total BLDG-GOVTCTR < 1)
@@ -261,7 +297,7 @@
 		(current-age-time > 420)
 	)
 	(or
-		(building-type-count-total BLDG-MAIN >= 3) ; economy first: 3 CCs before the first Fortress (tester 2026-12-03)
+		(building-type-count-total BLDG-MAIN >= 3) ; economy first: 3 CCs before the first Fortress
 		(or
 			(current-age == tech-level-4)
 			(goal special-map WATER)
@@ -270,6 +306,7 @@
 	(can-build BLDG-GOVTCTR)
 =>
 	(build BLDG-GOVTCTR)
+	(enable-timer t-fortress-retry 15)
 )
 
 ; Build BLDG-MISSILE-LINE (< 2)
@@ -351,14 +388,16 @@
 ; Once AA turrets are mostly done, allow second and third fortresses.
 
 (defrule
+	(timer-triggered t-fortress-retry) ; 15 s between tries: a blocked spot was re-ordered every pass
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
 	(building-type-count-total BLDG-MISSILE-LINE > 2)
 	(building-type-count-total BLDG-GOVTCTR < 3)
-	(building-type-count-total BLDG-MAIN >= 3) ; 3 CCs before more Fortresses (tester 2026-12-03)
+	(building-type-count-total BLDG-MAIN >= 3) ; 3 CCs before more Fortresses
 	(can-build BLDG-GOVTCTR)
 =>
 	(build BLDG-GOVTCTR)
+	(enable-timer t-fortress-retry 15)
 )
 
 #load-if-not-defined DIFFICULTY-EASIEST
@@ -388,15 +427,17 @@
 
 ; Allow up to five fortresses once the defensive shell is established.
 (defrule
+	(timer-triggered t-fortress-retry) ; 15 s between tries: a blocked spot was re-ordered every pass
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
 	(building-type-count-total BLDG-MISSILE-LINE > 4)
 	(building-type-count-total BLDG-TURRET-LINE >= 2)
 	(building-type-count-total BLDG-GOVTCTR < 3)
-	(building-type-count-total BLDG-MAIN >= 3) ; 3 CCs before more Fortresses (tester 2026-12-03)
+	(building-type-count-total BLDG-MAIN >= 3) ; 3 CCs before more Fortresses
 	(can-build BLDG-GOVTCTR)
 =>
 	(build BLDG-GOVTCTR)
+	(enable-timer t-fortress-retry 15)
 )
 
 ; Build more defenses as the fortress count rises.
@@ -524,10 +565,11 @@
 ; before protecting a successful forward base.
 (defrule
 	(current-age == tech-level-4)
-	(current-age-time > 600)
+	(current-age-time > 300) ; was 600
 	(goal forward-ground-core YES)
-	(carbon-amount > 1500)
-	(nova-amount > 400)
+	(carbon-amount > 1000) ; was 1500
+	(nova-amount > 300) ; was 400
+	(building-type-count-total BLDG-SHLDGEN < 6)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
 	(building-type-count BLDG-GOVTCTR > 0)
@@ -543,10 +585,11 @@
 ; the home shell; surplus economies can push shield coverage toward the front.
 (defrule
 	(current-age == tech-level-4)
-	(current-age-time > 600)
+	(current-age-time > 300) ; was 600
 	(goal forward-ground-core YES)
-	(carbon-amount > 2500)
-	(nova-amount > 600)
+	(carbon-amount > 1800) ; was 2500
+	(nova-amount > 500) ; was 600
+	(building-type-count-total BLDG-SHLDGEN < 8)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
 	(building-type-count BLDG-GOVTCTR > 0)
@@ -577,14 +620,16 @@
 ; Hard and Hardest expand the static shell further while TSA is active.
 
 (defrule
+	(timer-triggered t-fortress-retry) ; 15 s between tries: a blocked spot was re-ordered every pass
 	(not (goal attackTSAhold EXHAUSTED))
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
 	(building-type-count-total BLDG-GOVTCTR < 3)
-	(building-type-count-total BLDG-MAIN >= 3) ; 3 CCs before more Fortresses (tester 2026-12-03)
+	(building-type-count-total BLDG-MAIN >= 3) ; 3 CCs before more Fortresses
 	(can-build BLDG-GOVTCTR)
 =>
 	(build BLDG-GOVTCTR)
+	(enable-timer t-fortress-retry 15)
 )
 
 ; Build BLDG-MISSILE-LINE (< 10)
@@ -613,14 +658,16 @@
 
 ; Outside TSA, keep a smaller home shell.
 (defrule
+	(timer-triggered t-fortress-retry) ; 15 s between tries: a blocked spot was re-ordered every pass
 	(goal attackTSAhold EXHAUSTED)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
 	(building-type-count-total BLDG-GOVTCTR < 3)
-	(building-type-count-total BLDG-MAIN >= 3) ; 3 CCs before more Fortresses (tester 2026-12-03)
+	(building-type-count-total BLDG-MAIN >= 3) ; 3 CCs before more Fortresses
 	(can-build BLDG-GOVTCTR)
 =>
 	(build BLDG-GOVTCTR)
+	(enable-timer t-fortress-retry 15)
 )
 
 ; Build BLDG-MISSILE-LINE (< 8)
@@ -664,7 +711,7 @@
 			(building-type-count-total BLDG-MAIN >= 3)
 			(goal special-map WATER)
 		)
-	) ; TL3: after 3 CCs (2026-12-05)
+	) ; TL3: after 3 CCs
 	(can-build BLDG-AABATTERY)
 =>
 	(build BLDG-AABATTERY)
@@ -672,7 +719,7 @@
 
 #load-if-not-defined DIFFICULTY-EASIEST
 
-; Higher difficulties maintain four in TL3 (after 3 CCs, 2026-12-05) and six in TL4.
+; Higher difficulties maintain four in TL3 (after 3 CCs) and six in TL4.
 (defrule
 	(current-age == tech-level-3)
 	(not (goal buildpause YES))
@@ -748,9 +795,9 @@
 ; shell exists so it extends a forward base instead of replacing home defense.
 (defrule
 	(current-age == tech-level-4)
-	(current-age-time > 600)
+	(current-age-time > 300) ; was 600
 	(goal forward-ground-core YES)
-	(carbon-amount > 2000)
+	(carbon-amount > 1200) ; was 2000
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
 	(building-type-count-total BLDG-POWERCORE >= 5)
@@ -761,6 +808,169 @@
 =>
 	(release-escrow carbon)
 	(build-forward BLDG-AABATTERY)
+)
+
+; Forward laser turrets: ore-funded front cover once forward power exists.
+(defrule
+	(current-age == tech-level-4)
+	(current-age-time > 300)
+	(goal forward-ground-core YES)
+	(metal-amount > 300)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
+	(building-type-count-total BLDG-POWERCORE >= 5)
+	(building-type-count-total BLDG-TURRET-LINE < 8)
+	(military-population >= MIL_POP_B)
+	(can-build-with-escrow BLDG-TURRET-LINE)
+=>
+	(release-escrow metal)
+	(build-forward BLDG-TURRET-LINE)
+)
+
+; Forward AA turrets (user 2026-12-14: "neglecting AA turrets with them"): one AA turret for each
+; laser turret, built forward with them. Home AA turrets need 5+ Fortresses, so TL4 fronts had none.
+(defrule
+	(current-age == tech-level-4)
+	(current-age-time > 300)
+	(goal forward-ground-core YES)
+	(metal-amount > 300)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
+	(building-type-count-total BLDG-POWERCORE >= 5)
+	(military-population >= MIL_POP_B)
+	(building-type-count-total BLDG-TURRET-LINE >= 1)
+	(building-type-count-total BLDG-MISSILE-LINE < 1)
+	(can-build-with-escrow BLDG-MISSILE-LINE)
+=>
+	(release-escrow carbon)
+	(release-escrow metal)
+	(build-forward BLDG-MISSILE-LINE)
+)
+
+(defrule
+	(current-age == tech-level-4)
+	(current-age-time > 300)
+	(goal forward-ground-core YES)
+	(metal-amount > 300)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
+	(building-type-count-total BLDG-POWERCORE >= 5)
+	(military-population >= MIL_POP_B)
+	(building-type-count-total BLDG-TURRET-LINE >= 2)
+	(building-type-count-total BLDG-MISSILE-LINE < 2)
+	(can-build-with-escrow BLDG-MISSILE-LINE)
+=>
+	(release-escrow carbon)
+	(release-escrow metal)
+	(build-forward BLDG-MISSILE-LINE)
+)
+
+(defrule
+	(current-age == tech-level-4)
+	(current-age-time > 300)
+	(goal forward-ground-core YES)
+	(metal-amount > 300)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
+	(building-type-count-total BLDG-POWERCORE >= 5)
+	(military-population >= MIL_POP_B)
+	(building-type-count-total BLDG-TURRET-LINE >= 3)
+	(building-type-count-total BLDG-MISSILE-LINE < 3)
+	(can-build-with-escrow BLDG-MISSILE-LINE)
+=>
+	(release-escrow carbon)
+	(release-escrow metal)
+	(build-forward BLDG-MISSILE-LINE)
+)
+
+(defrule
+	(current-age == tech-level-4)
+	(current-age-time > 300)
+	(goal forward-ground-core YES)
+	(metal-amount > 300)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
+	(building-type-count-total BLDG-POWERCORE >= 5)
+	(military-population >= MIL_POP_B)
+	(building-type-count-total BLDG-TURRET-LINE >= 4)
+	(building-type-count-total BLDG-MISSILE-LINE < 4)
+	(can-build-with-escrow BLDG-MISSILE-LINE)
+=>
+	(release-escrow carbon)
+	(release-escrow metal)
+	(build-forward BLDG-MISSILE-LINE)
+)
+
+(defrule
+	(current-age == tech-level-4)
+	(current-age-time > 300)
+	(goal forward-ground-core YES)
+	(metal-amount > 300)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
+	(building-type-count-total BLDG-POWERCORE >= 5)
+	(military-population >= MIL_POP_B)
+	(building-type-count-total BLDG-TURRET-LINE >= 5)
+	(building-type-count-total BLDG-MISSILE-LINE < 5)
+	(can-build-with-escrow BLDG-MISSILE-LINE)
+=>
+	(release-escrow carbon)
+	(release-escrow metal)
+	(build-forward BLDG-MISSILE-LINE)
+)
+
+(defrule
+	(current-age == tech-level-4)
+	(current-age-time > 300)
+	(goal forward-ground-core YES)
+	(metal-amount > 300)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
+	(building-type-count-total BLDG-POWERCORE >= 5)
+	(military-population >= MIL_POP_B)
+	(building-type-count-total BLDG-TURRET-LINE >= 6)
+	(building-type-count-total BLDG-MISSILE-LINE < 6)
+	(can-build-with-escrow BLDG-MISSILE-LINE)
+=>
+	(release-escrow carbon)
+	(release-escrow metal)
+	(build-forward BLDG-MISSILE-LINE)
+)
+
+(defrule
+	(current-age == tech-level-4)
+	(current-age-time > 300)
+	(goal forward-ground-core YES)
+	(metal-amount > 300)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
+	(building-type-count-total BLDG-POWERCORE >= 5)
+	(military-population >= MIL_POP_B)
+	(building-type-count-total BLDG-TURRET-LINE >= 7)
+	(building-type-count-total BLDG-MISSILE-LINE < 7)
+	(can-build-with-escrow BLDG-MISSILE-LINE)
+=>
+	(release-escrow carbon)
+	(release-escrow metal)
+	(build-forward BLDG-MISSILE-LINE)
+)
+
+(defrule
+	(current-age == tech-level-4)
+	(current-age-time > 300)
+	(goal forward-ground-core YES)
+	(metal-amount > 300)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
+	(building-type-count-total BLDG-POWERCORE >= 5)
+	(military-population >= MIL_POP_B)
+	(building-type-count-total BLDG-TURRET-LINE >= 8)
+	(building-type-count-total BLDG-MISSILE-LINE < 8)
+	(can-build-with-escrow BLDG-MISSILE-LINE)
+=>
+	(release-escrow carbon)
+	(release-escrow metal)
+	(build-forward BLDG-MISSILE-LINE)
 )
 
 #end-if

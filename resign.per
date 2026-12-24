@@ -48,8 +48,14 @@
 
 (defrule
 	(goal resign-goal 51)
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Space Raiders resign - no message for this path.")
+	(disable-self)
+)
+
+(defrule
+	(goal resign-goal 51)
+=>
 	(resign)
 	(disable-self)
 )
@@ -97,6 +103,8 @@
 )
 
 ; Chat "WAFFLE: Resign countdown started (240s)."
+
+
 (defrule
 	(game-time > 600)
 	(goal ResignCountdown NO)
@@ -111,19 +119,23 @@
 	(enable-timer t-resign 240)
 	(set-goal ResignCountdown YES)
 	(set-goal Resign YES)
-	(chat-to-all "WAFFLE: Resign countdown started (240s).")
 )
 
-; Chat "WAFFLE: Resign countdown cancelled - 5+ milit..."
+; Cancel the countdown once the army is clearly back. Cancelling at 5 (start is 4 or fewer)
+; made it start and cancel several times a minute while units trickled out and died.
+
+
 (defrule
 	(goal ResignCountdown YES)
-	(military-population >= 5)
+	(military-population >= 8)
 =>
 	(set-goal ResignCountdown NO)
-	(chat-to-all "WAFFLE: Resign countdown cancelled - 5+ military units.")
+	(disable-timer t-resign)
 )
 
 ; Chat "WAFFLE: Resign called off - economy and army ..."
+
+
 (defrule
 	(game-time > 600)
 	(goal Resign YES)
@@ -136,7 +148,6 @@
 	(building-type-count-total BLDG-MONUMENT == 0)
 =>
 	(set-goal Resign NO)
-	(chat-to-all "WAFFLE: Resign called off - economy and army recovered.")
 )
 
 ; resign start rule
@@ -166,9 +177,39 @@
 			)
 		)
 	)
+	(goal debug-chat YES)
+=>
+	(disable-self)
+)
+
+(defrule
+	(goal Resign YES)
+	(not (goal resign-goal 999))
+	(shared-goal resignoverride NO) ; config override
+	(or
+		(and
+			(goal ResignCountdown YES)
+			(timer-triggered t-resign)
+		)
+		(or
+			(and ; case 1: current age time has elapsed a bit
+				(current-age-time > 600) ; either a good way into current age
+				(or
+					(building-type-count-total BLDG-MAIN == 0) ; case 1a: no more CCs exist or are under construction
+					(and
+						(current-age == tech-level-4)			; case 1b: we are in TL4, as many CCs as we like, but no workers
+						(unit-type-count-total UNIT-WORKER <= 1)
+					)
+				)
+			)
+			(and  ;case 2: no workers and no CC
+				(unit-type-count UNIT-WORKER == 0)
+				(building-type-count BLDG-MAIN == 0)
+			)
+		)
+	)
 =>
 	(set-goal resign-goal 21) ; resign in progress
-	(chat-to-all "WAFFLE: Resign started. Sending excuse message.")
 	(disable-self)
 )
 
@@ -181,12 +222,12 @@
 
 ; --- 2a: EXCUSE MSG ---
 
-; DEBUG: one pass after the excuse is sent, warboat-island should have said it and cleared messagestatus to msg-NULL
+; Debug chat check: one pass after the excuse is sent, warboat-island should have said it and cleared messagestatus to msg-NULL
 (defrule
 	(goal resign-goal 22)
 	(goal messagestatus msg-NULL)
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Resign excuse delivered.")
 	(disable-self)
 )
 
@@ -194,8 +235,8 @@
 (defrule
 	(goal resign-goal 22)
 	(not (goal messagestatus msg-NULL))
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Resign excuse NOT delivered - message slot overwritten or unhandled.")
 	(disable-self)
 )
 
@@ -233,12 +274,12 @@
 
 ; --- 2b: RESIGN MSG ---
 
-; DEBUG: same check for the final resign message
+; Debug chat check: same check for the final resign message
 (defrule
 	(goal resign-goal 25)
 	(goal messagestatus msg-NULL)
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Resign message delivered.")
 	(disable-self)
 )
 
@@ -246,8 +287,8 @@
 (defrule
 	(goal resign-goal 25)
 	(not (goal messagestatus msg-NULL))
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Resign message NOT delivered - message slot overwritten or unhandled.")
 	(disable-self)
 )
 
@@ -425,9 +466,22 @@
 	(building-type-count BLDG-TRAINJEDI == 0)
 	(building-type-count BLDG-TRAINBOAT == 0)
 ; (building-type-count BLDG-GOVTCTR == 0) ; possible issues with annex ?
+	(goal debug-chat YES)
+=>
+	(disable-self)
+)
+
+(defrule
+	(goal resign-goal 9)
+	(building-type-count BLDG-TRAINTROOPER == 0)
+	(building-type-count BLDG-TRAINAIR == 0)
+	(building-type-count BLDG-TRAINMECH == 0)
+	(building-type-count BLDG-TRAINHEAVY == 0)
+	(building-type-count BLDG-TRAINJEDI == 0)
+	(building-type-count BLDG-TRAINBOAT == 0)
+; (building-type-count BLDG-GOVTCTR == 0) ; possible issues with annex ?
 =>
 	(set-goal resign-goal 8)
-	(chat-to-all "WAFFLE: Resign: buildings cleared.")
 	(disable-self)
 )
 
@@ -489,8 +543,14 @@
 ; Resign
 (defrule
 	(goal resign-goal 6)
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Resigning now.")
+	(disable-self)
+)
+
+(defrule
+	(goal resign-goal 6)
+=>
 	(resign)
 	(disable-self)
 )

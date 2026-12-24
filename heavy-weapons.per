@@ -11,33 +11,132 @@
 ;	Chapter 1: BUILDINGS
 ;	Chapter 2: UPGRADES
 ;	Chapter 3: AIR-ALERT AA MOBILE
-;	Chapter 4: TL3 SIEGE AND TL4 RAMS
+;	Chapter 4: TL3 SIEGE
 ;	Chapter 5: TL4 ARTILLERY
 ;
+; HW factory techs (except rt-aaretrofit) need heavy artillery (ut-artillery-2),
+; or a big AA mobile force as fallback (HW-AA-FALLBACK SIEGE-MISSILE-LINE units).
+(defconst HW-AA-FALLBACK 6)
+
 ; =====================================================
 ; *** Chapter 0: SETUP ***
 ; =====================================================
+
+; Heavy Artillery window: Black Sun trained 62 Artillery and never
+; researched Heavy Artillery. While it is wanted and affordable, Artillery / Mobile AA training
+; pauses 10 s in every 60 s.
+(defrule
+	(true)
+=>
+	(set-goal art-upgrade-want NO)
+)
+
+(defrule
+	(current-age == tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map LAND)
+	(not (research-completed ut-artillery-2))
+	(research-available ut-artillery-2)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2)
+=>
+	(set-goal art-upgrade-want YES)
+)
+
+(defrule
+	(true)
+=>
+	(enable-timer t-art-upgrade 1)
+	(set-goal art-upgrade-hold NO) ; unset goals start at -1
+	(disable-self)
+)
+
+(defrule
+	(goal art-upgrade-hold NO)
+	(goal art-upgrade-want YES)
+	(carbon-amount >= 400)
+	(nova-amount >= 600)
+	(timer-triggered t-art-upgrade)
+=>
+	(set-goal art-upgrade-hold YES)
+	(enable-timer t-art-upgrade 10)
+)
+
+(defrule
+	(goal art-upgrade-hold YES)
+	(or
+		(timer-triggered t-art-upgrade)
+		(goal art-upgrade-want NO)
+	)
+=>
+	(set-goal art-upgrade-hold NO)
+	(enable-timer t-art-upgrade 50)
+)
+
+; Heavy Artillery debug chat (replay review): one line per milestone, so a test
+; replay shows where the upgrade stalls. Each fires once per game.
+(defrule
+	(goal art-upgrade-want YES)
+	(goal debug-chat YES)
+=>
+	(disable-self)
+)
+
+(defrule
+	(goal art-upgrade-hold YES)
+	(goal debug-chat YES)
+=>
+	(disable-self)
+)
+
+(defrule
+	(current-age == tech-level-4)
+	(current-age-time > 300)
+	(goal support-artillery YES)
+	(goal art-upgrade-want NO)
+	(not (research-completed ut-artillery-2))
+	(research-available ut-artillery-2)
+	(goal debug-chat YES)
+=>
+	(disable-self)
+)
+
+(defrule
+	(current-age == tech-level-4)
+	(current-age-time > 300)
+	(goal art-upgrade-want YES)
+	(or
+		(carbon-amount < 400)
+		(nova-amount < 600)
+	)
+	(goal debug-chat YES)
+=>
+	(disable-self)
+)
+
+(defrule
+	(research-completed ut-artillery-2)
+	(goal debug-chat YES)
+=>
+	(disable-self)
+)
+
 
 ; =====================================================
 ; *** Chapter 1: BUILDINGS ***
 ; =====================================================
 
-; Town-clearing Pummels can request one factory outside the ordinary lineup.
+; Start the big-building retry timers; a build rule
+; can fire while its timer is triggered and restarts it for 15 s.
 (defrule
-	(current-age >= tech-level-3)
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
-	(building-type-count-total BLDG-TRAINHEAVY < 1)
-	(building-type-count BLDG-POWERCORE > 0)
-	(enemy-buildings-in-town)
-	(not (too-many-unpowered-buildings))
-	(can-build BLDG-TRAINHEAVY)
+	(true)
 =>
-	(build BLDG-TRAINHEAVY)
+	(enable-timer t-hw-retry 1)
+	(disable-self)
 )
 
 ; Air Cruiser alert: every lineup needs a factory for AA Mobiles.
 (defrule
+	(timer-triggered t-hw-retry) ; 15 s between tries: a blocked spot was re-ordered every pass
 	(goal air-cruiser-alert YES)
 	(current-age >= tech-level-3)
 	(not (goal buildpause YES))
@@ -50,10 +149,12 @@
 	(release-escrow carbon)
 	(release-escrow nova)
 	(build BLDG-TRAINHEAVY)
+	(enable-timer t-hw-retry 15)
 )
 
 ; Build a siege factory if the normal lineup has none to meet the fortress hold.
 (defrule
+	(timer-triggered t-hw-retry) ; 15 s between tries: a blocked spot was re-ordered every pass
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(not (goal buildpause YES))
@@ -64,29 +165,19 @@
 	(not (too-many-unpowered-buildings))
 =>
 	(build BLDG-TRAINHEAVY)
+	(enable-timer t-hw-retry 15)
 )
 
-; Build BLDG-TRAINHEAVY (< 3) - TL3
+; Troop/HW Heavy Weapons Factories: < 3 in TL3, < 4 in TL4 (no CC wait).
+; rule-gate block so the retry timer fits the rule-size budget.
 (defrule
-	(current-age == tech-level-3)
-	(goal combat-arm TROOP/HW)
-	(metal-amount > 25)
-	(not (goal tryingtobuild HVYWEAP))
-	(not (goal buildpause YES))
-	(goal raid-build-open YES)
-	(building-type-count-total BLDG-SPACEPORT >= 1)
-	(building-type-count-total BLDG-TRAINHEAVY < 3)
-	(building-type-count-total BLDG-POWERCORE > 0)
-	(can-build-with-escrow BLDG-TRAINHEAVY)
-	(not (too-many-unpowered-buildings))
+	(true)
 =>
-	(build BLDG-TRAINHEAVY)
-;(set-goal tryingtobuild HVYWEAP)
+	(set-goal rule-gate NO)
 )
 
-; Build BLDG-TRAINHEAVY (< 4) - TL4
 (defrule
-	(current-age == tech-level-4)
+	(current-age >= tech-level-3)
 	(goal combat-arm TROOP/HW)
 	(metal-amount > 25)
 	(not (goal tryingtobuild HVYWEAP))
@@ -98,8 +189,23 @@
 	(can-build-with-escrow BLDG-TRAINHEAVY)
 	(not (too-many-unpowered-buildings))
 =>
+	(set-goal rule-gate YES)
+)
+
+(defrule
+	(goal rule-gate YES)
+	(current-age == tech-level-3)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
+=>
+	(set-goal rule-gate NO)
+)
+
+(defrule
+	(goal rule-gate YES)
+	(timer-triggered t-hw-retry) ; 15 s between tries: a blocked spot was re-ordered every pass
+=>
 	(build BLDG-TRAINHEAVY)
-;(set-goal tryingtobuild HVYWEAP)
+	(enable-timer t-hw-retry 15)
 )
 
 ; rule-gate block: Build BLDG-TRAINHEAVY (< 3 at TL3, < 4 at TL4; 2 outside the HW lineups)
@@ -164,7 +270,7 @@
 	(set-goal rule-gate NO)
 )
 
-; Only Strike/HW, Troop/HW and Mechball need more than 2 (2026-12-05)
+; Only Strike/HW, Troop/HW and Mechball need more than 2
 (defrule
 	(goal rule-gate YES)
 	(not (goal combat-arm TROOP/HW))
@@ -218,9 +324,11 @@
 )
 
 (defrule
+	(timer-triggered t-hw-retry) ; 15 s between tries: a blocked spot was re-ordered every pass
 	(goal rule-gate YES)
 =>
 	(build BLDG-TRAINHEAVY)
+	(enable-timer t-hw-retry 15)
 )
 
 
@@ -261,11 +369,14 @@
 ; *** Chapter 2: UPGRADES ***
 ; =====================================================
 
-; --- Heavy Artillery ---
+; --- Heavy Artillery: once p2 Artillery is made (upgrade once p2 is made) ---
+
+
 (defrule
 	(current-age >= tech-level-4)
 	(goal support-artillery YES)
-	(unit-type-count SIEGE-ARTILLERY-LINE >= 1)
+	(goal special-map LAND)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2)
 	(can-research-with-escrow ut-artillery-2)
 =>
 	(release-escrow carbon)
@@ -273,19 +384,52 @@
 	(research ut-artillery-2)
 )
 
-; --- Heavy Pummel: upgrade only a town-clearing package already in use. ---
+
+
 (defrule
 	(current-age >= tech-level-4)
-	(unit-type-count SIEGE-RAM-LINE >= 1)
-	(enemy-buildings-in-town)
-	(can-research ut-ram-2)
+	(goal support-artillery YES)
+	(goal special-map WATER)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2-water)
+	(can-research-with-escrow ut-artillery-2)
 =>
-	(research ut-ram-2)
+	(release-escrow carbon)
+	(release-escrow nova)
+	(research ut-artillery-2)
 )
 
-; --- Air Cruiser alert: AA Mobiles for every lineup (tester 2026-12-03) ---
+
+
+(defrule
+	(current-age >= tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map ASTEROID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2-asteroid)
+	(can-research-with-escrow ut-artillery-2)
+=>
+	(release-escrow carbon)
+	(release-escrow nova)
+	(research ut-artillery-2)
+)
+
+
+
+(defrule
+	(current-age >= tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map HYBRID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2-hybrid)
+	(can-research-with-escrow ut-artillery-2)
+=>
+	(release-escrow carbon)
+	(release-escrow nova)
+	(research ut-artillery-2)
+)
+
+; --- Air Cruiser alert: AA Mobiles for every lineup ---
 ; No support-sam or army-size gate: one Air Cruiser gets the TL4 danger package.
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(goal air-cruiser-alert YES)
 	(current-age >= tech-level-3)
 	(unit-type-count-total SIEGE-MISSILE-LINE < TL4-aa-mobile-detect-air-alert-danger-p3)
@@ -324,17 +468,24 @@
 	(research rt-aaretrofit)
 )
 
-; Research rt-strengthened-frames - TL4+
+; rt-strengthened-frames: Normal for TROOP/HW, STRIKE/HW, MECHBALL; other lineups late (research plan)
 (defrule
 	; Strengthened Frame
 	(current-age >= tech-level-4)
+	(or
+		(goal combat-arm TROOP/HW)
+		(or
+			(goal combat-arm STRIKE/HW)
+			(goal combat-arm MECHBALL)
+		)
+	)
 	(or
 		(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p1)
 		(unit-type-count-total SIEGE-MISSILE-LINE >= TL4-aa-mobile-detect-air-alert-low-p1)
 	)
 	(or
-		(research-completed ut-missile-launcher-2)
 		(research-completed ut-artillery-2)
+		(unit-type-count-total SIEGE-MISSILE-LINE >= HW-AA-FALLBACK)
 	)
 	(can-research-with-escrow rt-strengthened-frames)
 =>
@@ -343,10 +494,39 @@
 	(research rt-strengthened-frames)
 )
 
-; Research rt-reinforced-frames - TL4+
+; Research rt-strengthened-frames - TL4+
+(defrule
+	; Strengthened Frame
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
+	(or
+		(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p1)
+		(unit-type-count-total SIEGE-MISSILE-LINE >= TL4-aa-mobile-detect-air-alert-low-p1)
+	)
+	(or
+		(research-completed ut-artillery-2)
+		(unit-type-count-total SIEGE-MISSILE-LINE >= HW-AA-FALLBACK)
+	)
+	(can-research rt-strengthened-frames)
+=>
+	(research rt-strengthened-frames)
+)
+
+; rt-reinforced-frames: Normal for TROOP/HW, STRIKE/HW, MECHBALL; other lineups late (research plan)
 (defrule
 	; Reinforced Frame
 	(current-age >= tech-level-4)
+	(or
+		(research-completed ut-artillery-2)
+		(unit-type-count-total SIEGE-MISSILE-LINE >= HW-AA-FALLBACK)
+	)
+	(or
+		(goal combat-arm TROOP/HW)
+		(or
+			(goal combat-arm STRIKE/HW)
+			(goal combat-arm MECHBALL)
+		)
+	)
 	(or
 		(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p1)
 		(unit-type-count-total SIEGE-MISSILE-LINE >= TL4-aa-mobile-detect-air-alert-low-p1)
@@ -362,10 +542,43 @@
 	(research rt-reinforced-frames)
 )
 
-; Research rt-rebel-mechanics - TL4+
+; Research rt-reinforced-frames - TL4+
+(defrule
+	; Reinforced Frame
+	(current-age >= tech-level-4)
+	(or
+		(research-completed ut-artillery-2)
+		(unit-type-count-total SIEGE-MISSILE-LINE >= HW-AA-FALLBACK)
+	)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
+	(or
+		(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p1)
+		(unit-type-count-total SIEGE-MISSILE-LINE >= TL4-aa-mobile-detect-air-alert-low-p1)
+	)
+	(can-research rt-reinforced-frames)
+	(or
+		(research-completed rt-strengthened-frames)
+		(not (research-available rt-strengthened-frames))
+	)
+=>
+	(research rt-reinforced-frames)
+)
+
+; rt-rebel-mechanics: Normal for TROOP/HW, STRIKE/HW, MECHBALL; other lineups late (research plan)
 (defrule
 	; Mechanics
 	(current-age >= tech-level-4)
+	(or
+		(research-completed ut-artillery-2)
+		(unit-type-count-total SIEGE-MISSILE-LINE >= HW-AA-FALLBACK)
+	)
+	(or
+		(goal combat-arm TROOP/HW)
+		(or
+			(goal combat-arm STRIKE/HW)
+			(goal combat-arm MECHBALL)
+		)
+	)
 	(or
 		(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p1)
 		(unit-type-count-total SIEGE-MISSILE-LINE >= TL4-aa-mobile-detect-air-alert-low-p1)
@@ -381,22 +594,72 @@
 	(research rt-rebel-mechanics)
 )
 
-; Research rt-creature-training - TL4+
+; Research rt-rebel-mechanics - TL4+
 (defrule
-	; GN Creature Training
+	; Mechanics
 	(current-age >= tech-level-4)
 	(or
-		(goal support-sam YES)
-		(goal support-artillery YES)
+		(research-completed ut-artillery-2)
+		(unit-type-count-total SIEGE-MISSILE-LINE >= HW-AA-FALLBACK)
 	)
-	(can-research-with-escrow rt-creature-training)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
+	(or
+		(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p1)
+		(unit-type-count-total SIEGE-MISSILE-LINE >= TL4-aa-mobile-detect-air-alert-low-p1)
+	)
+	(can-research rt-rebel-mechanics)
 	(or
 		(research-completed rt-reinforced-frames)
 		(not (research-available rt-reinforced-frames))
 	)
 =>
+	(research rt-rebel-mechanics)
+)
+
+; rt-creature-training: Early for STRIKE/HW, TROOP/HW, MECHBALL (research plan)
+(defrule
+	(current-age >= tech-level-4)
+	(or
+		(research-completed ut-artillery-2)
+		(unit-type-count-total SIEGE-MISSILE-LINE >= HW-AA-FALLBACK)
+	)
+	(or
+		(goal combat-arm STRIKE/HW)
+		(or
+			(goal combat-arm TROOP/HW)
+			(goal combat-arm MECHBALL)
+		)
+	)
+	(or
+		(goal support-sam YES)
+		(goal support-artillery YES)
+	)
+	(can-research-with-escrow rt-creature-training)
+=>
 	(release-escrow food)
 	(release-escrow carbon)
+	(research rt-creature-training)
+)
+
+; Research rt-creature-training - TL4+
+(defrule
+	; GN Creature Training
+	(current-age >= tech-level-4)
+	(or
+		(research-completed ut-artillery-2)
+		(unit-type-count-total SIEGE-MISSILE-LINE >= HW-AA-FALLBACK)
+	)
+	(goal defense-techs-open YES) ; late for other lineups: core TL4 techs first
+	(or
+		(goal support-sam YES)
+		(goal support-artillery YES)
+	)
+	(can-research rt-creature-training)
+	(or
+		(research-completed rt-reinforced-frames)
+		(not (research-available rt-reinforced-frames))
+	)
+=>
 	(research rt-creature-training)
 )
 
@@ -404,6 +667,10 @@
 (defrule
 	; WK Forest Vision
 	(current-age >= tech-level-4)
+	(or
+		(research-completed ut-artillery-2)
+		(unit-type-count-total SIEGE-MISSILE-LINE >= HW-AA-FALLBACK)
+	)
 	(or
 		(goal combat-arm TROOP/HW)
 		(goal combat-arm STRIKE/HW)
@@ -421,10 +688,21 @@
 	(research rt-forest-vision)
 )
 
-; Research rt-geoengnr - TL4+
+; rt-geoengnr: Normal for TROOP/HW, STRIKE/HW, MECHBALL; other lineups late (research plan)
 (defrule
 	; GO Geonosian Engineers
 	(current-age >= tech-level-4)
+	(or
+		(research-completed ut-artillery-2)
+		(unit-type-count-total SIEGE-MISSILE-LINE >= HW-AA-FALLBACK)
+	)
+	(or
+		(goal combat-arm TROOP/HW)
+		(or
+			(goal combat-arm STRIKE/HW)
+			(goal combat-arm MECHBALL)
+		)
+	)
 	(or
 		(goal support-sam YES)
 		(goal support-artillery YES)
@@ -441,10 +719,37 @@
 	(research rt-geoengnr)
 )
 
+; Research rt-geoengnr - TL4+
+(defrule
+	; GO Geonosian Engineers
+	(current-age >= tech-level-4)
+	(or
+		(research-completed ut-artillery-2)
+		(unit-type-count-total SIEGE-MISSILE-LINE >= HW-AA-FALLBACK)
+	)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
+	(or
+		(goal support-sam YES)
+		(goal support-artillery YES)
+	)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p1)
+	(can-research rt-geoengnr)
+	(or
+		(research-completed rt-rebel-mechanics)
+		(not (research-available rt-rebel-mechanics))
+	)
+=>
+	(research rt-geoengnr)
+)
+
 ; Research rt-hailfire-missiles - TL4+
 (defrule
 	; GO Hailfire Rocket Pods
 	(current-age >= tech-level-4)
+	(or
+		(research-completed ut-artillery-2)
+		(unit-type-count-total SIEGE-MISSILE-LINE >= HW-AA-FALLBACK)
+	)
 	(goal support-sam YES)
 	(unit-type-count-total SIEGE-MISSILE-LINE >= TL4-aa-mobile-detect-air-alert-low-p1)
 	(can-research-with-escrow rt-hailfire-missiles)
@@ -462,8 +767,81 @@
 ; *** Chapter 3: AIR-ALERT AA MOBILE ***
 ; =====================================================
 
+; --- AA priority: emergency AA Mobiles ---
+; Too few AA units for the air alert (aa-short, combat-arm.per): any lineup, escrow allowed.
+(defrule
+	(goal aa-short YES)
+	(goal art-upgrade-hold NO) ; upgrade window
+	(current-age >= tech-level-3)
+	(goal enemyairsighted AIR-ALERT-LOW)
+	(unit-type-count-total SIEGE-MISSILE-LINE < aa-need-low-mobile)
+	(can-train-with-escrow SIEGE-MISSILE-LINE)
+=>
+	(release-escrow carbon)
+	(release-escrow nova)
+	(release-escrow metal)
+	(train SIEGE-MISSILE-LINE)
+)
+
+(defrule
+	(goal aa-short YES)
+	(goal art-upgrade-hold NO) ; upgrade window
+	(current-age >= tech-level-3)
+	(goal enemyairsighted AIR-ALERT-GUARD)
+	(unit-type-count-total SIEGE-MISSILE-LINE < aa-need-guard-mobile)
+	(can-train-with-escrow SIEGE-MISSILE-LINE)
+=>
+	(release-escrow carbon)
+	(release-escrow nova)
+	(release-escrow metal)
+	(train SIEGE-MISSILE-LINE)
+)
+
+(defrule
+	(goal aa-short YES)
+	(goal art-upgrade-hold NO) ; upgrade window
+	(current-age >= tech-level-3)
+	(goal enemyairsighted AIR-ALERT-DANGER)
+	(unit-type-count-total SIEGE-MISSILE-LINE < aa-need-danger-mobile)
+	(can-train-with-escrow SIEGE-MISSILE-LINE)
+=>
+	(release-escrow carbon)
+	(release-escrow nova)
+	(release-escrow metal)
+	(train SIEGE-MISSILE-LINE)
+)
+
+; AA Mobile scaling: the air-alert tables hold 1 AA Mobile at every level, so they came out
+; one or two at a time. Guard keeps 4, Danger keeps 6, on any map, once an air alert is up.
+(defrule
+	(goal art-upgrade-hold NO) ; upgrade window
+	(current-age == tech-level-4)
+	(goal enemyairsighted AIR-ALERT-GUARD)
+	(unit-type-count-total SIEGE-MISSILE-LINE < 4)
+	(can-train SIEGE-MISSILE-LINE)
+=>
+	(release-escrow carbon)
+	(release-escrow nova)
+	(release-escrow metal)
+	(train SIEGE-MISSILE-LINE)
+)
+
+(defrule
+	(goal art-upgrade-hold NO) ; upgrade window
+	(current-age == tech-level-4)
+	(goal enemyairsighted AIR-ALERT-DANGER)
+	(unit-type-count-total SIEGE-MISSILE-LINE < 6)
+	(can-train SIEGE-MISSILE-LINE)
+=>
+	(release-escrow carbon)
+	(release-escrow nova)
+	(release-escrow metal)
+	(train SIEGE-MISSILE-LINE)
+)
+
 ; --- Core AA Mobile p1 ---
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal support-sam YES)
@@ -478,6 +856,7 @@
 
 ; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-low-p1-water) - TL4 WATER
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal support-sam YES)
@@ -492,6 +871,7 @@
 
 ; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-low-p1-asteroid) - TL4 ASTEROID
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal support-sam YES)
@@ -506,6 +886,7 @@
 
 ; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-low-p1-hybrid) - TL4 HYBRID
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal support-sam YES)
@@ -520,6 +901,7 @@
 
 ; --- TL3 AA Mobile air-alert low ---
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map LAND)
 	(goal support-sam YES)
@@ -536,6 +918,7 @@
 
 ; Train SIEGE-MISSILE-LINE (< TL3-aa-mobile-detect-air-alert-low-p1) - TL3 WATER
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal enemyairsighted AIR-ALERT-LOW)
@@ -552,6 +935,7 @@
 
 ; Train SIEGE-MISSILE-LINE (< TL3-aa-mobile-detect-air-alert-low-p1) - TL3 ASTEROID
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
 	(goal enemyairsighted AIR-ALERT-LOW)
@@ -568,6 +952,7 @@
 
 ; Train SIEGE-MISSILE-LINE (< TL3-aa-mobile-detect-air-alert-low-p1) - TL3 HYBRID
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal enemyairsighted AIR-ALERT-LOW)
@@ -584,6 +969,7 @@
 
 ; --- TL3 AA Mobile air-alert guard ---
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map LAND)
 	(goal enemyairsighted AIR-ALERT-GUARD)
@@ -600,6 +986,7 @@
 
 ; Train SIEGE-MISSILE-LINE (< TL3-aa-mobile-detect-air-alert-guard-p2) - TL3 WATER
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal enemyairsighted AIR-ALERT-GUARD)
@@ -616,6 +1003,7 @@
 
 ; Train SIEGE-MISSILE-LINE (< TL3-aa-mobile-detect-air-alert-guard-p2) - TL3 ASTEROID
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
 	(goal enemyairsighted AIR-ALERT-GUARD)
@@ -632,6 +1020,7 @@
 
 ; Train SIEGE-MISSILE-LINE (< TL3-aa-mobile-detect-air-alert-guard-p2) - TL3 HYBRID
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal enemyairsighted AIR-ALERT-GUARD)
@@ -648,6 +1037,7 @@
 
 ; --- TL3 AA Mobile air-alert danger ---
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map LAND)
 	(goal enemyairsighted AIR-ALERT-DANGER)
@@ -664,6 +1054,7 @@
 
 ; Train SIEGE-MISSILE-LINE (< TL3-aa-mobile-detect-air-alert-danger-p3) - TL3 WATER
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(goal enemyairsighted AIR-ALERT-DANGER)
@@ -680,6 +1071,7 @@
 
 ; Train SIEGE-MISSILE-LINE (< TL3-aa-mobile-detect-air-alert-danger-p3) - TL3 ASTEROID
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
 	(goal enemyairsighted AIR-ALERT-DANGER)
@@ -696,6 +1088,7 @@
 
 ; Train SIEGE-MISSILE-LINE (< TL3-aa-mobile-detect-air-alert-danger-p3) - TL3 HYBRID
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(goal enemyairsighted AIR-ALERT-DANGER)
@@ -712,6 +1105,7 @@
 
 ; --- TL4 AA Mobile air-alert low ---
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal enemyairsighted AIR-ALERT-LOW)
@@ -728,6 +1122,7 @@
 
 ; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-low-p1-water) - TL4 WATER
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal enemyairsighted AIR-ALERT-LOW)
@@ -744,6 +1139,7 @@
 
 ; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-low-p1-asteroid) - TL4 ASTEROID
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal enemyairsighted AIR-ALERT-LOW)
@@ -760,6 +1156,7 @@
 
 ; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-low-p1-hybrid) - TL4 HYBRID
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal enemyairsighted AIR-ALERT-LOW)
@@ -776,6 +1173,7 @@
 
 ; --- TL4 AA Mobile air-alert guard ---
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal enemyairsighted AIR-ALERT-GUARD)
@@ -792,6 +1190,7 @@
 
 ; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-guard-p2-water) - TL4 WATER
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal enemyairsighted AIR-ALERT-GUARD)
@@ -808,6 +1207,7 @@
 
 ; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-guard-p2-asteroid) - TL4 ASTEROID
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal enemyairsighted AIR-ALERT-GUARD)
@@ -824,6 +1224,7 @@
 
 ; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-guard-p2-hybrid) - TL4 HYBRID
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal enemyairsighted AIR-ALERT-GUARD)
@@ -840,6 +1241,7 @@
 
 ; --- TL4 AA Mobile air-alert danger ---
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(goal enemyairsighted AIR-ALERT-DANGER)
@@ -856,6 +1258,7 @@
 
 ; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-danger-p3-water) - TL4 WATER
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(goal enemyairsighted AIR-ALERT-DANGER)
@@ -872,6 +1275,7 @@
 
 ; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-danger-p3-asteroid) - TL4 ASTEROID
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(goal enemyairsighted AIR-ALERT-DANGER)
@@ -888,6 +1292,7 @@
 
 ; Train SIEGE-MISSILE-LINE (< TL4-aa-mobile-detect-air-alert-danger-p3-hybrid) - TL4 HYBRID
 (defrule
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(goal enemyairsighted AIR-ALERT-DANGER)
@@ -903,37 +1308,38 @@
 )
 
 ; =====================================================
-; *** Chapter 4: TL3 SIEGE AND TL4 RAMS ***
+; *** Chapter 4: TL3 SIEGE ***
 ; =====================================================
+; No Pummels or Heavy Pummel upgrade (removed).
 
-; Town-clearing only: stop requesting Pummels as soon as buildings leave town.
-; No attack-now or global targeting/radius changes; native combat selects targets.
-#load-if-defined POPULATION-CAP-25
-; Train SIEGE-RAM-LINE (< 1) - TL3+
+; Heavy nova hold: artillery (STRIKE/HW, TROOP/HW lineups) and cannons (TROOP, TROOP/HW) come first on nova.
+; Air nova spending waits while either is short and nova is low. Recomputed every pass.
 (defrule
-	(current-age >= tech-level-3)
-	(military-population >= MIL_POP_B)
-	(unit-type-count-total SIEGE-RAM-LINE < 1)
-	(enemy-buildings-in-town)
-	(can-train SIEGE-RAM-LINE)
+	(true)
 =>
-	(train SIEGE-RAM-LINE)
+	(set-goal heavy-nova-hold NO)
 )
 
-#end-if
-#load-if-not-defined POPULATION-CAP-25
-; Train SIEGE-RAM-LINE (< 2) - TL3+
 (defrule
 	(current-age >= tech-level-3)
-	(military-population >= MIL_POP_B)
-	(unit-type-count-total SIEGE-RAM-LINE < 2)
-	(enemy-buildings-in-town)
-	(can-train SIEGE-RAM-LINE)
+	(goal support-artillery YES)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p6)
+	(nova-amount < 300)
 =>
-	(train SIEGE-RAM-LINE)
+	(set-goal heavy-nova-hold YES)
 )
 
-#end-if
+(defrule
+	(current-age == tech-level-4)
+	(or
+		(goal combat-arm TROOP)
+		(goal combat-arm TROOP/HW)
+	)
+	(unit-type-count-total SIEGE-CANNON-LINE < TL4-cannon-arm-p1)
+	(nova-amount < 300)
+=>
+	(set-goal heavy-nova-hold YES)
+)
 
 ; -----------------------
 ; ARTILLERY
@@ -941,54 +1347,106 @@
 
 ; A fortress sighting can require artillery outside the regular lineup.
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-3)
 	(goal special-map LAND)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p2)
 	(can-train SIEGE-ARTILLERY-LINE)
+	(not (goal combat-arm AIR)) ; no artillery in AIR lineup
 =>
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+; TL3 army escrow copy of the rule above (SIEGE-ARTILLERY-LINE)
+(defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
+	(goal tl3-army-escrow YES) ; escrow copy
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p2)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
+	(not (goal combat-arm AIR)) ; no artillery in AIR lineup
+=>
+	(release-escrow food)
+	(release-escrow carbon)
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Extended package: TL3-artillery-core P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-3)
 	(goal special-map LAND)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p2)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p3)
-	(building-type-count-total BLDG-TRAINHEAVY >= 3)
+	(building-type-count-total BLDG-TRAINHEAVY >= 2)
 	(can-train SIEGE-ARTILLERY-LINE)
+	(not (goal combat-arm AIR)) ; no artillery in AIR lineup
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
 
+; TL3 army escrow copy of the rule above (SIEGE-ARTILLERY-LINE)
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
+	(goal tl3-army-escrow YES) ; escrow copy
+	(goal fortress-siege-hold YES)
+	(goal artillery-allowed YES)
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p2)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p3)
+	(building-type-count-total BLDG-TRAINHEAVY >= 2)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
+	(not (goal combat-arm AIR)) ; no artillery in AIR lineup
+=>
+	(release-escrow food)
+	(release-escrow carbon)
+	(release-escrow nova)
+	(train SIEGE-ARTILLERY-LINE)
+)
+
+(defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-3)
 	(goal special-map LAND)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p3)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p5)
-	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
 	(can-train SIEGE-ARTILLERY-LINE)
+	(not (goal combat-arm AIR)) ; no artillery in AIR lineup
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Train SIEGE-ARTILLERY-LINE (TL3-artillery-core p5..p6) - TL3 LAND
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-3)
 	(goal special-map LAND)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p5)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p6)
-	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
 	(can-train SIEGE-ARTILLERY-LINE)
+	(not (goal combat-arm AIR)) ; no artillery in AIR lineup
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
@@ -996,12 +1454,15 @@
 
 ; Train SIEGE-ARTILLERY-LINE (< TL3-artillery-core-p2-water) - TL3 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p2-water)
 	(can-train SIEGE-ARTILLERY-LINE)
+	(not (goal combat-arm AIR)) ; no artillery in AIR lineup
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
@@ -1009,41 +1470,50 @@
 ; Extended package: TL3-artillery-core-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p2-water)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p3-water)
-	(building-type-count-total BLDG-TRAINHEAVY >= 3)
+	(building-type-count-total BLDG-TRAINHEAVY >= 2)
 	(can-train SIEGE-ARTILLERY-LINE)
+	(not (goal combat-arm AIR)) ; no artillery in AIR lineup
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p3-water)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p5-water)
-	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
 	(can-train SIEGE-ARTILLERY-LINE)
+	(not (goal combat-arm AIR)) ; no artillery in AIR lineup
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Train SIEGE-ARTILLERY-LINE (TL3-artillery-core p5-water..p6-water) - TL3 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-3)
 	(goal special-map WATER)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p5-water)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p6-water)
-	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
 	(can-train SIEGE-ARTILLERY-LINE)
+	(not (goal combat-arm AIR)) ; no artillery in AIR lineup
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
@@ -1051,12 +1521,15 @@
 
 ; Train SIEGE-ARTILLERY-LINE (< TL3-artillery-core-p2-asteroid) - TL3 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p2-asteroid)
 	(can-train SIEGE-ARTILLERY-LINE)
+	(not (goal combat-arm AIR)) ; no artillery in AIR lineup
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
@@ -1064,41 +1537,50 @@
 ; Extended package: TL3-artillery-core-asteroid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p2-asteroid)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p3-asteroid)
-	(building-type-count-total BLDG-TRAINHEAVY >= 3)
+	(building-type-count-total BLDG-TRAINHEAVY >= 2)
 	(can-train SIEGE-ARTILLERY-LINE)
+	(not (goal combat-arm AIR)) ; no artillery in AIR lineup
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p3-asteroid)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p5-asteroid)
-	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
 	(can-train SIEGE-ARTILLERY-LINE)
+	(not (goal combat-arm AIR)) ; no artillery in AIR lineup
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Train SIEGE-ARTILLERY-LINE (TL3-artillery-core p5-asteroid..p6-asteroid) - TL3 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-3)
 	(goal special-map ASTEROID)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p5-asteroid)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p6-asteroid)
-	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
 	(can-train SIEGE-ARTILLERY-LINE)
+	(not (goal combat-arm AIR)) ; no artillery in AIR lineup
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
@@ -1106,12 +1588,15 @@
 
 ; Train SIEGE-ARTILLERY-LINE (< TL3-artillery-core-p2-hybrid) - TL3 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p2-hybrid)
 	(can-train SIEGE-ARTILLERY-LINE)
+	(not (goal combat-arm AIR)) ; no artillery in AIR lineup
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
@@ -1119,41 +1604,50 @@
 ; Extended package: TL3-artillery-core-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p2-hybrid)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p3-hybrid)
-	(building-type-count-total BLDG-TRAINHEAVY >= 3)
+	(building-type-count-total BLDG-TRAINHEAVY >= 2)
 	(can-train SIEGE-ARTILLERY-LINE)
+	(not (goal combat-arm AIR)) ; no artillery in AIR lineup
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p3-hybrid)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p5-hybrid)
-	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
 	(can-train SIEGE-ARTILLERY-LINE)
+	(not (goal combat-arm AIR)) ; no artillery in AIR lineup
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Train SIEGE-ARTILLERY-LINE (TL3-artillery-core p5-hybrid..p6-hybrid) - TL3 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-3)
 	(goal special-map HYBRID)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p5-hybrid)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p6-hybrid)
-	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
 	(can-train SIEGE-ARTILLERY-LINE)
+	(not (goal combat-arm AIR)) ; no artillery in AIR lineup
 =>
 	(train SIEGE-ARTILLERY-LINE)
 )
@@ -1161,20 +1655,28 @@
 
 ; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p2) - TL4 LAND
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
+	(goal support-artillery YES) ; no artillery in A-mech / AIR lineups
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-4)
 	(goal special-map LAND)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p2)
-	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Extended package: TL4-artillery-arm P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
+	(goal support-artillery YES) ; no artillery in A-mech / AIR lineups
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-4)
@@ -1182,13 +1684,17 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p3)
 	(building-type-count-total BLDG-TRAINHEAVY >= 3)
-	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
-	(train SIEGE-ARTILLERY-LINE)
+	(release-escrow nova)
+	(train SIEGE-ARTILLERY-LINE) ; p2->p3 no longer waits for ut-artillery-2 (LuckyLlama)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
+	(goal support-artillery YES) ; no artillery in A-mech / AIR lineups
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-4)
@@ -1197,13 +1703,18 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p5)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Train SIEGE-ARTILLERY-LINE (TL4-artillery-arm p5..p6) - TL4 LAND
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
+	(goal support-artillery YES) ; no artillery in A-mech / AIR lineups
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-4)
@@ -1212,28 +1723,37 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p6)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 
 ; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p2-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
+	(goal support-artillery YES) ; no artillery in A-mech / AIR lineups
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-4)
 	(goal special-map WATER)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p2-water)
-	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Extended package: TL4-artillery-arm-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
+	(goal support-artillery YES) ; no artillery in A-mech / AIR lineups
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-4)
@@ -1241,13 +1761,17 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2-water)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p3-water)
 	(building-type-count-total BLDG-TRAINHEAVY >= 3)
-	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
-	(train SIEGE-ARTILLERY-LINE)
+	(release-escrow nova)
+	(train SIEGE-ARTILLERY-LINE) ; p2->p3 no longer waits for ut-artillery-2 (LuckyLlama)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
+	(goal support-artillery YES) ; no artillery in A-mech / AIR lineups
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-4)
@@ -1256,13 +1780,18 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p5-water)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Train SIEGE-ARTILLERY-LINE (TL4-artillery-arm p5-water..p6-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
+	(goal support-artillery YES) ; no artillery in A-mech / AIR lineups
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-4)
@@ -1271,28 +1800,37 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p6-water)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 
 ; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p2-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
+	(goal support-artillery YES) ; no artillery in A-mech / AIR lineups
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-4)
 	(goal special-map ASTEROID)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p2-asteroid)
-	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Extended package: TL4-artillery-arm-asteroid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
+	(goal support-artillery YES) ; no artillery in A-mech / AIR lineups
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-4)
@@ -1300,13 +1838,17 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2-asteroid)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p3-asteroid)
 	(building-type-count-total BLDG-TRAINHEAVY >= 3)
-	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
-	(train SIEGE-ARTILLERY-LINE)
+	(release-escrow nova)
+	(train SIEGE-ARTILLERY-LINE) ; p2->p3 no longer waits for ut-artillery-2 (LuckyLlama)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
+	(goal support-artillery YES) ; no artillery in A-mech / AIR lineups
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-4)
@@ -1315,13 +1857,18 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p5-asteroid)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Train SIEGE-ARTILLERY-LINE (TL4-artillery-arm p5-asteroid..p6-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
+	(goal support-artillery YES) ; no artillery in A-mech / AIR lineups
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-4)
@@ -1330,28 +1877,37 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p6-asteroid)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 
 ; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p2-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
+	(goal support-artillery YES) ; no artillery in A-mech / AIR lineups
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-4)
 	(goal special-map HYBRID)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p2-hybrid)
-	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Extended package: TL4-artillery-arm-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
+	(goal support-artillery YES) ; no artillery in A-mech / AIR lineups
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-4)
@@ -1359,13 +1915,17 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2-hybrid)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p3-hybrid)
 	(building-type-count-total BLDG-TRAINHEAVY >= 3)
-	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
-	(train SIEGE-ARTILLERY-LINE)
+	(release-escrow nova)
+	(train SIEGE-ARTILLERY-LINE) ; p2->p3 no longer waits for ut-artillery-2 (LuckyLlama)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
+	(goal support-artillery YES) ; no artillery in A-mech / AIR lineups
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-4)
@@ -1374,13 +1934,18 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p5-hybrid)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Train SIEGE-ARTILLERY-LINE (TL4-artillery-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
+	(goal support-artillery YES) ; no artillery in A-mech / AIR lineups
 	(goal fortress-siege-hold YES)
 	(goal artillery-allowed YES)
 	(current-age == tech-level-4)
@@ -1389,14 +1954,17 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p6-hybrid)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 
 ; Train SIEGE-ARTILLERY-LINE - TL3
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(or
 		(goal combat-arm TROOP/HW)
@@ -1420,6 +1988,8 @@
 ; Extended package: TL3-artillery-core P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(or
 		(goal combat-arm TROOP/HW)
@@ -1428,7 +1998,7 @@
 	(goal special-map LAND)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p5)
-	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
 	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
@@ -1436,6 +2006,8 @@
 
 ; Train SIEGE-ARTILLERY-LINE (TL3-artillery-core p5..p6) - TL3 LAND
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(or
 		(goal combat-arm TROOP/HW)
@@ -1444,7 +2016,7 @@
 	(goal special-map LAND)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p5)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p6)
-	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
 	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
@@ -1454,6 +2026,8 @@
 ; Extended package: TL3-artillery-core-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(or
 		(goal combat-arm TROOP/HW)
@@ -1462,7 +2036,7 @@
 	(goal special-map WATER)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-water)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p5-water)
-	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
 	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
@@ -1470,6 +2044,8 @@
 
 ; Train SIEGE-ARTILLERY-LINE (TL3-artillery-core p5-water..p6-water) - TL3 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(or
 		(goal combat-arm TROOP/HW)
@@ -1478,7 +2054,7 @@
 	(goal special-map WATER)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p5-water)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p6-water)
-	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
 	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
@@ -1487,6 +2063,8 @@
 
 ; Train SIEGE-ARTILLERY-LINE - TL3
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(or
 		(goal combat-arm TROOP/HW)
@@ -1510,6 +2088,8 @@
 ; Extended package: TL3-artillery-core-asteroid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(or
 		(goal combat-arm TROOP/HW)
@@ -1518,7 +2098,7 @@
 	(goal special-map ASTEROID)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-asteroid)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p5-asteroid)
-	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
 	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
@@ -1526,6 +2106,8 @@
 
 ; Train SIEGE-ARTILLERY-LINE (TL3-artillery-core p5-asteroid..p6-asteroid) - TL3 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(or
 		(goal combat-arm TROOP/HW)
@@ -1534,7 +2116,7 @@
 	(goal special-map ASTEROID)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p5-asteroid)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p6-asteroid)
-	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
 	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
@@ -1544,6 +2126,8 @@
 ; Extended package: TL3-artillery-core-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(or
 		(goal combat-arm TROOP/HW)
@@ -1552,7 +2136,7 @@
 	(goal special-map HYBRID)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-hybrid)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p5-hybrid)
-	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
 	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
@@ -1560,6 +2144,8 @@
 
 ; Train SIEGE-ARTILLERY-LINE (TL3-artillery-core p5-hybrid..p6-hybrid) - TL3 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-3)
 	(or
 		(goal combat-arm TROOP/HW)
@@ -1568,7 +2154,7 @@
 	(goal special-map HYBRID)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL3-artillery-core-p5-hybrid)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL3-artillery-core-p6-hybrid)
-	(building-type-count-total BLDG-TRAINHEAVY >= 4)
+	(building-type-count-total BLDG-TRAINHEAVY >= 3)
 	(can-train SIEGE-ARTILLERY-LINE)
 =>
 	(train SIEGE-ARTILLERY-LINE)
@@ -1581,100 +2167,131 @@
 
 ; --- Core Artillery p1 ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map LAND)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p1)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p1-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map WATER)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p1-water)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p1-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map ASTEROID)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p1-asteroid)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p1-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map HYBRID)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p1-hybrid)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; --- Core Artillery p2 ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map LAND)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p2)
-	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p2-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map WATER)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p2-water)
-	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p2-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map ASTEROID)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p2-asteroid)
-	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Extended package: TL4-artillery-arm-asteroid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map ASTEROID)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2-asteroid)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p3-asteroid)
 	(building-type-count-total BLDG-TRAINHEAVY >= 3)
-	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
-	(train SIEGE-ARTILLERY-LINE)
+	(release-escrow nova)
+	(train SIEGE-ARTILLERY-LINE) ; p2->p3 no longer waits for ut-artillery-2 (LuckyLlama)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map ASTEROID)
@@ -1682,13 +2299,17 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p5-asteroid)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Train SIEGE-ARTILLERY-LINE (TL4-artillery-arm p5-asteroid..p6-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map ASTEROID)
@@ -1696,40 +2317,50 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p6-asteroid)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 
 ; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p2-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map HYBRID)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p2-hybrid)
-	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Extended package: TL4-artillery-arm-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map HYBRID)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2-hybrid)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p3-hybrid)
 	(building-type-count-total BLDG-TRAINHEAVY >= 3)
-	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
-	(train SIEGE-ARTILLERY-LINE)
+	(release-escrow nova)
+	(train SIEGE-ARTILLERY-LINE) ; p2->p3 no longer waits for ut-artillery-2 (LuckyLlama)
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map HYBRID)
@@ -1737,13 +2368,17 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p5-hybrid)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Train SIEGE-ARTILLERY-LINE (TL4-artillery-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map HYBRID)
@@ -1751,69 +2386,85 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p6-hybrid)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 
 ; --- Core Artillery p3 ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map LAND)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p3)
 	(building-type-count-total BLDG-TRAINHEAVY >= 3)
-	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
-	(train SIEGE-ARTILLERY-LINE)
+	(release-escrow nova)
+	(train SIEGE-ARTILLERY-LINE) ; p2->p3 no longer waits for ut-artillery-2 (LuckyLlama)
 )
 
 ; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p3-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map WATER)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p3-water)
 	(building-type-count-total BLDG-TRAINHEAVY >= 3)
-	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
-	(train SIEGE-ARTILLERY-LINE)
+	(release-escrow nova)
+	(train SIEGE-ARTILLERY-LINE) ; p2->p3 no longer waits for ut-artillery-2 (LuckyLlama)
 )
 
 ; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p3-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map ASTEROID)
 	(not (goal special-map WATER))
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p3-asteroid)
 	(building-type-count-total BLDG-TRAINHEAVY >= 3)
-	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
-	(train SIEGE-ARTILLERY-LINE)
+	(release-escrow nova)
+	(train SIEGE-ARTILLERY-LINE) ; p2->p3 no longer waits for ut-artillery-2 (LuckyLlama)
 )
 
 ; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p3-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map HYBRID)
 	(not (goal special-map WATER))
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p3-hybrid)
 	(building-type-count-total BLDG-TRAINHEAVY >= 3)
-	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
-	(train SIEGE-ARTILLERY-LINE)
+	(release-escrow nova)
+	(train SIEGE-ARTILLERY-LINE) ; p2->p3 no longer waits for ut-artillery-2 (LuckyLlama)
 )
 
 ; Extended package: TL4-artillery-arm-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map HYBRID)
@@ -1822,13 +2473,17 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p5-hybrid)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Train SIEGE-ARTILLERY-LINE (TL4-artillery-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map HYBRID)
@@ -1837,28 +2492,36 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p6-hybrid)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 
 ; --- Core Artillery p4 ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map LAND)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p4)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Extended package: TL4-artillery-arm P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map LAND)
@@ -1866,13 +2529,17 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p5)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Train SIEGE-ARTILLERY-LINE (TL4-artillery-arm p5..p6) - TL4 LAND
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map LAND)
@@ -1880,28 +2547,36 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p6)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 
 ; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p4-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map WATER)
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p4-water)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Extended package: TL4-artillery-arm-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map WATER)
@@ -1909,13 +2584,17 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p5-water)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Train SIEGE-ARTILLERY-LINE (TL4-artillery-arm p5-water..p6-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map WATER)
@@ -1923,14 +2602,18 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p6-water)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 
 ; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p4-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map ASTEROID)
@@ -1938,14 +2621,18 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p4-asteroid)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Extended package: TL4-artillery-arm-asteroid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map ASTEROID)
@@ -1954,13 +2641,17 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p5-asteroid)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Train SIEGE-ARTILLERY-LINE (TL4-artillery-arm p5-asteroid..p6-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map ASTEROID)
@@ -1969,14 +2660,18 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p6-asteroid)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 
 ; Train SIEGE-ARTILLERY-LINE (< TL4-artillery-arm-p4-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map HYBRID)
@@ -1984,14 +2679,18 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p4-hybrid)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )
 
 ; Extended package: TL4-artillery-arm-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal support-hold-artillery NO) ; core upgrades first
+	(goal art-upgrade-hold NO) ; upgrade window
 	(current-age == tech-level-4)
 	(goal support-artillery YES)
 	(goal special-map HYBRID)
@@ -2000,22 +2699,8 @@
 	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p5-hybrid)
 	(building-type-count-total BLDG-TRAINHEAVY >= 4)
 	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
+	(can-train-with-escrow SIEGE-ARTILLERY-LINE)
 =>
-	(train SIEGE-ARTILLERY-LINE)
-)
-
-; Train SIEGE-ARTILLERY-LINE (TL4-artillery-arm p5-hybrid..p6-hybrid) - TL4 HYBRID
-(defrule
-	(current-age == tech-level-4)
-	(goal support-artillery YES)
-	(goal special-map HYBRID)
-	(not (goal special-map WATER))
-	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p5-hybrid)
-	(unit-type-count-total SIEGE-ARTILLERY-LINE < TL4-artillery-arm-p6-hybrid)
-	(building-type-count-total BLDG-TRAINHEAVY >= 4)
-	(research-completed ut-artillery-2)
-	(can-train SIEGE-ARTILLERY-LINE)
-=>
+	(release-escrow nova)
 	(train SIEGE-ARTILLERY-LINE)
 )

@@ -28,11 +28,14 @@
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
 	(building-type-count-total BLDG-MAIN == 0)
+	(goal cc-retry-wait NO) ; last-CC rebuild was re-sent every 0.3 s into the enemy army
 	(can-build-with-escrow BLDG-MAIN)
 =>
 	(release-escrow carbon)
 	(release-escrow metal)
 	(build BLDG-MAIN)
+	(set-goal cc-retry-wait YES)
+	(enable-timer t-cc-retry 15)
 )
 
 ; Water expands to a second CC without first building a land production spine.
@@ -42,11 +45,207 @@
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
 	(building-type-count-total BLDG-MAIN == 1)
+	(goal cc-retry-wait NO)
 	(can-build-with-escrow BLDG-MAIN)
 =>
 	(release-escrow carbon)
 	(release-escrow metal)
 	(build BLDG-MAIN)
+	(set-goal cc-retry-wait YES)
+	(enable-timer t-cc-retry 45)
+)
+
+; CC retry wait (LuckyLlama recording: ~480 Command Center build orders in 2.5 min at
+; 40 min, the same worker re-sent to a few contested mid-map spots every pass while the build
+; never started). After each TL3/TL4 CC order, wait 45 s before the next try.
+(defrule
+	(true)
+=>
+	(set-goal cc-retry-wait NO)
+	(disable-self)
+)
+
+; CC backoff: each CC order starts an engine build try that keeps re-sending
+; workers to a blocked spot (173 orders at one mid-map spot over 107 s; LuckyLlama
+; 40 min: ~370). If the CC count has not risen when the 45 s wait ends, the try failed: wait
+; 240 s (cc-retry-wait 2) before the next one. cc-snap holds the count taken before the order.
+(defrule
+	(goal cc-retry-wait YES)
+	(timer-triggered t-cc-retry)
+	(goal cc-snap 1)
+	(building-type-count-total BLDG-MAIN >= 1)
+	(building-type-count-total BLDG-MAIN <= 1)
+=>
+	(set-goal cc-retry-wait 2)
+	(enable-timer t-cc-retry 240)
+)
+
+(defrule
+	(goal cc-retry-wait YES)
+	(timer-triggered t-cc-retry)
+	(goal cc-snap 2)
+	(building-type-count-total BLDG-MAIN >= 1)
+	(building-type-count-total BLDG-MAIN <= 2)
+=>
+	(set-goal cc-retry-wait 2)
+	(enable-timer t-cc-retry 240)
+)
+
+(defrule
+	(goal cc-retry-wait YES)
+	(timer-triggered t-cc-retry)
+	(goal cc-snap 3)
+	(building-type-count-total BLDG-MAIN >= 1)
+	(building-type-count-total BLDG-MAIN <= 3)
+=>
+	(set-goal cc-retry-wait 2)
+	(enable-timer t-cc-retry 240)
+)
+
+(defrule
+	(goal cc-retry-wait YES)
+	(timer-triggered t-cc-retry)
+	(goal cc-snap 4)
+	(building-type-count-total BLDG-MAIN >= 1)
+	(building-type-count-total BLDG-MAIN <= 4)
+=>
+	(set-goal cc-retry-wait 2)
+	(enable-timer t-cc-retry 240)
+)
+
+(defrule
+	(goal cc-retry-wait YES)
+	(timer-triggered t-cc-retry)
+	(goal cc-snap 5)
+	(building-type-count-total BLDG-MAIN >= 1)
+	(building-type-count-total BLDG-MAIN <= 5)
+=>
+	(set-goal cc-retry-wait 2)
+	(enable-timer t-cc-retry 240)
+)
+
+(defrule
+	(goal cc-retry-wait YES)
+	(timer-triggered t-cc-retry)
+	(goal cc-snap 6)
+	(building-type-count-total BLDG-MAIN >= 1)
+	(building-type-count-total BLDG-MAIN <= 6)
+=>
+	(set-goal cc-retry-wait 2)
+	(enable-timer t-cc-retry 240)
+)
+
+(defrule
+	(goal cc-retry-wait YES)
+	(timer-triggered t-cc-retry)
+	(goal cc-snap 7)
+	(building-type-count-total BLDG-MAIN >= 1)
+	(building-type-count-total BLDG-MAIN <= 7)
+=>
+	(set-goal cc-retry-wait 2)
+	(enable-timer t-cc-retry 240)
+)
+
+(defrule
+	(goal cc-retry-wait 2)
+	(timer-triggered t-cc-retry)
+=>
+	(set-goal cc-retry-wait NO)
+	(disable-timer t-cc-retry)
+)
+
+(defrule
+	(goal cc-retry-wait YES)
+	(timer-triggered t-cc-retry)
+=>
+	(set-goal cc-retry-wait NO)
+	(disable-timer t-cc-retry)
+)
+
+; TL3 production spine for CCs 2-3, as a gate goal so the CC rule stays under the rule size cap
+(defrule
+	(true)
+=>
+	(set-goal cc-tl3-spine NO)
+)
+
+(defrule
+	(or
+		(building-type-count-total BLDG-TRAINHEAVY >= 1)
+		(or
+			(building-type-count-total BLDG-TRAINMECH >= 2)
+			(building-type-count-total BLDG-TRAINAIR >= 2)
+		)
+	)
+=>
+	(set-goal cc-tl3-spine YES)
+)
+
+; TL3 army escrow: once the spine and 3 Command Centers stand, the core
+; packages up to p3 may spend the escrow saved for TL4 (copies of the train rules in
+; troop-center, mech-factory and heavy-weapons). TL3 armies were 2-4 units a minute.
+(defrule
+	(true)
+=>
+	(set-goal tl3-army-escrow NO)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal cc-tl3-spine YES)
+	(building-type-count BLDG-MAIN >= 3)
+=>
+	(set-goal tl3-army-escrow YES)
+)
+
+; CC backoff snapshot: the CC count while no try is pending (read when the wait ends).
+(defrule
+	(goal cc-retry-wait NO)
+	(building-type-count-total BLDG-MAIN == 1)
+=>
+	(set-goal cc-snap 1)
+)
+
+(defrule
+	(goal cc-retry-wait NO)
+	(building-type-count-total BLDG-MAIN == 2)
+=>
+	(set-goal cc-snap 2)
+)
+
+(defrule
+	(goal cc-retry-wait NO)
+	(building-type-count-total BLDG-MAIN == 3)
+=>
+	(set-goal cc-snap 3)
+)
+
+(defrule
+	(goal cc-retry-wait NO)
+	(building-type-count-total BLDG-MAIN == 4)
+=>
+	(set-goal cc-snap 4)
+)
+
+(defrule
+	(goal cc-retry-wait NO)
+	(building-type-count-total BLDG-MAIN == 5)
+=>
+	(set-goal cc-snap 5)
+)
+
+(defrule
+	(goal cc-retry-wait NO)
+	(building-type-count-total BLDG-MAIN == 6)
+=>
+	(set-goal cc-snap 6)
+)
+
+(defrule
+	(goal cc-retry-wait NO)
+	(building-type-count-total BLDG-MAIN == 7)
+=>
+	(set-goal cc-snap 7)
 )
 
 ; TL3-CCs and TL4-CCs are set in building-count before this file loads.
@@ -56,18 +255,15 @@
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
 	(building-type-count-total BLDG-MAIN < 3)
-	(or
-		(building-type-count-total BLDG-TRAINHEAVY >= 1)
-		(or
-			(building-type-count-total BLDG-TRAINMECH >= 2)
-			(building-type-count-total BLDG-TRAINAIR >= 2)
-		)
-	)
+	(goal cc-retry-wait NO)
+	(goal cc-tl3-spine YES)
 	(can-build-with-escrow BLDG-MAIN)
 =>
 	(release-escrow carbon)
 	(release-escrow metal)
 	(build BLDG-MAIN)
+	(set-goal cc-retry-wait YES)
+	(enable-timer t-cc-retry 45)
 )
 
 ; Build BLDG-MAIN (< TL4-CCs) - TL4
@@ -78,10 +274,13 @@
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
 	(building-type-count-total BLDG-MAIN < TL4-CCs)
+	(goal cc-retry-wait NO)
 	(can-build-with-escrow BLDG-MAIN)
 =>
 	(release-escrow carbon)
 	(build BLDG-MAIN)
+	(set-goal cc-retry-wait YES)
+	(enable-timer t-cc-retry 45)
 )
 
 (defrule
@@ -226,6 +425,11 @@
 	(current-age >= tech-level-3)
 	(game-time > 300) ; avoid immediate research before worker training stabilizes
 	(unit-type-count-total UNIT-WORKER >= 30)
+	; With one Command Center, both Motivators back to back stopped workers for ~5 min after TL3.
+	(or
+		(building-type-count BLDG-MAIN >= 2)
+		(current-age-time > 300)
+	)
 	(can-research-with-escrow rt-upgraded-motivator)
 =>
 	(release-escrow food)
@@ -238,6 +442,11 @@
 	(current-age >= tech-level-3)
 	(game-time > 300)
 	(unit-type-count-total UNIT-WORKER >= 30)
+	; With one Command Center, both Motivators back to back stopped workers for ~5 min after TL3.
+	(or
+		(building-type-count BLDG-MAIN >= 2)
+		(current-age-time > 300)
+	)
 	(can-research-with-escrow rt-optimized-motivator)
 =>
 	(release-escrow food)
@@ -538,6 +747,23 @@
 )
 
 
+; Prefab retry wait (110+ house orders in the first 40 s, the starting
+; workers re-sent every pass while the house never started). After each house order, wait 10 s.
+(defrule
+	(true)
+=>
+	(set-goal prefab-retry-wait NO)
+	(disable-self)
+)
+
+(defrule
+	(goal prefab-retry-wait YES)
+	(timer-triggered t-prefab-retry)
+=>
+	(set-goal prefab-retry-wait NO)
+	(disable-timer t-prefab-retry)
+)
+
 ; =====================================================
 ; *** Chapter 4: PREFABS ***
 ; =====================================================
@@ -550,10 +776,13 @@
 	(housing-headroom < 5)			; "do we need a house" check
 	(population-headroom > 0)		; normal timing: stop at the true pop cap
 	(building-type-count-total BLDG-PREFAB < prefab-shelter-limit)
+	(goal prefab-retry-wait NO)
 	(can-build-with-escrow BLDG-PREFAB)
 =>
 	(release-escrow carbon)
 	(build BLDG-PREFAB)
+	(set-goal prefab-retry-wait YES)
+	(enable-timer t-prefab-retry 10)
 )
 
 ; Build BLDG-PREFAB (< prefab-shelter-limit) - TL2
@@ -564,10 +793,13 @@
 	(housing-headroom < 10)
 	(population-headroom > 0)
 	(building-type-count-total BLDG-PREFAB < prefab-shelter-limit)
+	(goal prefab-retry-wait NO)
 	(can-build-with-escrow BLDG-PREFAB)
 =>
 	(release-escrow carbon)
 	(build BLDG-PREFAB)
+	(set-goal prefab-retry-wait YES)
+	(enable-timer t-prefab-retry 10)
 )
 
 ; Build BLDG-PREFAB (< prefab-shelter-limit) - TL2
@@ -579,10 +811,13 @@
 	(housing-headroom < 15)
 	(population-headroom > 0)
 	(building-type-count-total BLDG-PREFAB < prefab-shelter-limit)
+	(goal prefab-retry-wait NO)
 	(can-build-with-escrow BLDG-PREFAB)
 =>
 	(release-escrow carbon)
 	(build BLDG-PREFAB)
+	(set-goal prefab-retry-wait YES)
+	(enable-timer t-prefab-retry 10)
 )
 
 ; Build BLDG-PREFAB (< prefab-shelter-limit) - TL3+
@@ -593,10 +828,13 @@
 	(housing-headroom < 20) ; build lots of extra prefabs to prevent production from being capped
 	(population-headroom > 0)
 	(building-type-count-total BLDG-PREFAB < prefab-shelter-limit)
+	(goal prefab-retry-wait NO)
 	(can-build-with-escrow BLDG-PREFAB)
 =>
 	(release-escrow carbon)
 	(build BLDG-PREFAB)
+	(set-goal prefab-retry-wait YES)
+	(enable-timer t-prefab-retry 10)
 )
 
 ; Recovery path: if housing was destroyed and current pop exceeds housing,
@@ -605,10 +843,13 @@
 	(building-type-count BLDG-MAIN > 0)
 	(housing-headroom < 1)
 	(building-type-count-total BLDG-PREFAB < prefab-shelter-limit)
+	(goal prefab-retry-wait NO)
 	(can-build-with-escrow BLDG-PREFAB)
 =>
 	(release-escrow carbon)
 	(build BLDG-PREFAB)
+	(set-goal prefab-retry-wait YES)
+	(enable-timer t-prefab-retry 10)
 )
 
 ; Resilience increases prefab housing enough to trim old shelters.
@@ -886,6 +1127,7 @@
 	(current-age == tech-level-2)
 	(goal hunt-present YES)
 	(current-age-time > 180)
+	(goal lure-phase NO) ; farms wait while lure animals are still being hunted
 	(goal allowfarm YES)
 	(not (goal buildpause YES))
 	(building-type-count-total BLDG-FARM < 12)
@@ -902,6 +1144,7 @@
 	(current-age == tech-level-2)
 	(goal hunt-present YES)
 	(current-age-time > 420)
+	(goal lure-phase NO) ; farms wait while lure animals are still being hunted
 	(goal allowfarm YES)
 	(not (goal buildpause YES))
 	(building-type-count-total BLDG-FARM < 18)
@@ -1453,7 +1696,7 @@
 			)
 			(and
 				(current-age == tech-level-4)
-				(building-type-count-total BLDG-POWERCORE < 12)
+				(building-type-count-total BLDG-POWERCORE < 16) ; was 12
 			)
 		)
 	)
@@ -1520,11 +1763,9 @@
 ; spend oversized banks on forward power for remote production and shields.
 (defrule
 	(current-age == tech-level-4)
-	(current-age-time > 600)
+	(current-age-time > 300) ; was 600
 	(goal forward-ground-core YES)
-	(carbon-amount > 2500)
-	(food-amount > 1000)
-	(nova-amount > 500)
+	(carbon-amount > 1200) ; was 2500; food 1000 and nova 500 gates dropped
 	(not (goal buildpause YES))
 	(building-type-count-total BLDG-POWERCORE >= 5)
 	(building-type-count-total BLDG-POWERCORE < 8)

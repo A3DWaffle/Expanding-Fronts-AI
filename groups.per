@@ -43,6 +43,17 @@
 	(set-strategic-number sn-percent-attack-boats 50)
 )
 
+; TL4: every personality commits the whole army.
+(defrule
+	(goal aready YES)
+	(goal attacktype NORM)
+	(current-age == tech-level-4)
+=>
+	(set-strategic-number sn-percent-attack-soldiers 100)
+	(set-strategic-number sn-percent-attack-air 100)
+	(set-strategic-number sn-percent-attack-boats 100)
+)
+
 ; Clearly stronger than every enemy: commit everything, whatever the personality.
 (defrule
 	(goal aready YES)
@@ -91,6 +102,23 @@
 	)
 =>
 	(set-strategic-number sn-percent-attack-boats 100)
+)
+
+; After a TL3+ LAND launch (aready back to NO), new units stay home. With the
+; percentage left at 100 the engine kept drafting every new unit into the one
+; attack group, so each 16-unit group left as soon as the last one died and the
+; army reached the enemy one group after another (game 3: 348 units in one
+; unbroken stream, 35:11-49:00). The next attack goes as a full wave when aready
+; is set again. Groups already out are not recalled. TSA keeps its own behavior.
+(defrule
+	(current-age >= tech-level-3)
+	(goal land-attack-policy YES)
+	(goal aready NO)
+	(goal attacktype NORM)
+	(attack-soldier-count > 0) ; the launched wave has its units
+	(not (strategic-number sn-percent-attack-soldiers == 0))
+=>
+	(set-strategic-number sn-percent-attack-soldiers 0)
 )
 
 ; A WATER fleet can still launch while the TL3 mobile reserve rebuilds.

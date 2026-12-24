@@ -272,6 +272,7 @@
 ; Trooper-line replacements.
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(goal advinfcen YES)
 	(current-age == tech-level-1)
 	(or
@@ -286,6 +287,7 @@
 
 ; Train ADV-TROOPER-LINE (< TL2-trooper-core) - TL2
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(goal advinfcen YES)
 	(current-age == tech-level-2)
 	(or
@@ -302,6 +304,7 @@
 
 ; Use the smaller water constants so this helper package stays capped.
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(goal advinfcen YES)
 	(current-age == tech-level-3)
 	(or
@@ -316,6 +319,7 @@
 
 ; Train ADV-TROOPER-LINE (< TL4-trooper-arm-water) - TL4
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(goal advinfcen YES)
 	(current-age == tech-level-4)
 	(or
@@ -403,10 +407,8 @@
 
 (defrule
 	(civ-selected GEONOSIANS)
-	(can-research-with-escrow rt-brainworms)
+	(can-research rt-brainworms) ; spare resources only (research plan)
 =>
-	(release-escrow food)
-	(release-escrow nova)
 	(research rt-brainworms)
 )
 

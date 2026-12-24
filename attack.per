@@ -56,7 +56,7 @@
 ;	Chapter 3B: TL2 RUSH READINESS
 ;	Chapter 3C: TL3/TL4 ATTACK READINESS
 ;	Chapter 3D: ALL-OUT ATTACK WHEN CLEARLY STRONGER
-;	Chapter 3E: COUNTER-ATTACK AFTER A HOME DEFENCE
+;	Chapter 3E: COUNTER-ATTACK AFTER A HOME DEFENSE
 ;	Chapter 4: SWITCHING BETWEEN NORMAL ATTACK AND TSA
 ;	Chapter 5A: REGULAR ATTACK EXECUTION
 ;	Chapter 5B: TOWN SIZE ATTACK CONTROL
@@ -108,33 +108,36 @@
 ; openingstyle is selected by load-random in randomgame.per.
 ; The selected personality file then sets openingstyle itself.
 
+
+
 (defrule
 	(goal opening-announced NO)
 	(goal openingstyle STYLE-AGGRESSIVE)
 =>
-	(chat-to-all "WAFFLE: Personality AGGRESSIVE")
 	(set-goal rushsize NORM)
 	(generate-random-number 10)
 	(set-goal opening-announced YES)
 )
 
 ; Chat "WAFFLE: Personality DEFENSIVE" - Defensive
+
+
 (defrule
 	(goal opening-announced NO)
 	(goal openingstyle STYLE-DEFENSIVE)
 =>
-	(chat-to-all "WAFFLE: Personality DEFENSIVE")
 	(set-goal rushsize SMOL)
 	(generate-random-number 10)
 	(set-goal opening-announced YES)
 )
 
 ; Chat "WAFFLE: Personality RUSH" - Rush
+
+
 (defrule
 	(goal opening-announced NO)
 	(goal openingstyle STYLE-RUSH)
 =>
-	(chat-to-all "WAFFLE: Personality RUSH")
 	(set-goal rushsize BIG)
 	(generate-random-number 10)
 	(set-goal opening-announced YES)
@@ -244,6 +247,21 @@
 	(not (players-military-population any-enemy >= MIL_POP_A))
 =>
 	(set-strategic-number sn-special-attack-type2 UNIT-WORKER)
+	(set-strategic-number sn-special-attack-influence2 2147483647)
+)
+
+; TL4 finishing push: while we are clearly stronger (attack-overwhelm, 3D) and an
+; enemy still has a Command Center, go for the Command Centers. Must stay after
+; the TL4 target rules above so it wins the pass. In testing, the winner
+; held 2.5x for 35+ min but its army chased Attackers mid-map while the loser's
+; CCs kept retraining workers, and the game never ended.
+(defrule
+	(not (goal special-map WATER))
+	(current-age == tech-level-4)
+	(goal attack-overwhelm YES)
+	(cc-players-building-type-count any-enemy BLDG-MAIN > 0)
+=>
+	(set-strategic-number sn-special-attack-type2 BLDG-MAIN)
 	(set-strategic-number sn-special-attack-influence2 2147483647)
 )
 
@@ -1446,28 +1464,36 @@
 
 ; Temporary playtest messages: one hold and one clear per AI per match.
 ; Do not say an attack launched: independent siege/readiness checks still apply.
+
+
 (defrule
 	(goal attack-strength-debug-phase 0)
 	(goal attack-strength-hold YES)
 =>
-	(chat-to-all "ATTACK STRENGTH: LOWER - HOLD")
-	(chat-local "ATTACK STRENGTH: LOWER - HOLD")
 	(set-goal attack-strength-debug-phase 1)
 )
 
 ; Chat "ATTACK STRENGTH: RECOVERED - CLEAR"
+
+
 (defrule
 	(goal attack-strength-debug-phase 1)
 	(goal attack-strength-hold NO)
 =>
-	(chat-to-all "ATTACK STRENGTH: RECOVERED - CLEAR")
-	(chat-local "ATTACK STRENGTH: RECOVERED - CLEAR")
 	(set-goal attack-strength-debug-phase 2)
 )
 #end-if
 
 ; Remember observed enemy Fortresses and recompute siege readiness each pass.
 #load-if-not-defined MONUMENT-RACE
+; Unset goals start at -1, so the hold below never turned on ("Turn it on").
+(defrule
+	(true)
+=>
+	(set-goal enemy-fortress-seen NO)
+	(disable-self)
+)
+
 ; Set enemy-fortress-seen=YES
 (defrule
 	(goal enemy-fortress-seen NO)
@@ -1484,6 +1510,8 @@
 )
 
 ; Set fortress-siege-hold=YES - TL3+
+; Factions without artillery stay held through TL3 and use fighters / bombers instead
+; (airbase.per); a Fortress kills a ground army without siege.
 (defrule
 	(current-age >= tech-level-3)
 	(goal enemy-fortress-seen YES)
@@ -1585,7 +1613,7 @@
 
 ; Siege escort. Artillery and Cannons walk behind faster units, and the engine attack
 ; group fills with whatever is idle at home, so siege reached the enemy alone
-; (tester 2026-12-04: "unaccompanied Art"). Hold ordinary ground launches while siege
+; ("unaccompanied Art"). Hold ordinary ground launches while siege
 ; is more than 40% of the army and train escorts first. TSA is unchanged.
 ; Set siege-escort-hold=NO
 (defrule
@@ -3635,17 +3663,18 @@
 )
 
 ; Chat "ATTACK GROUP: LOSSES - REGROUP"
+
+
 (defrule
 	(goal land-regroup-phase 2)
 	(goal land-regroup-debug 0)
 =>
-	(chat-to-all "ATTACK GROUP: LOSSES - REGROUP")
-	(chat-local "ATTACK GROUP: LOSSES - REGROUP")
 	(set-goal land-regroup-debug 1)
 )
 
-; Set land-regroup-phase=0 - Rush
+; Set land-regroup-phase=0 - Rush (TL3; TL4 uses the rule below the Defensive one)
 (defrule
+	(current-age < tech-level-4)
 	(goal land-regroup-phase 2)
 	(goal land-core-ready YES)
 	(goal fortress-siege-hold NO)
@@ -3656,8 +3685,9 @@
 	(set-goal land-regroup-phase 0)
 )
 
-; Set land-regroup-phase=0 - Aggressive
+; Set land-regroup-phase=0 - Aggressive (TL3; TL4 uses the rule below the Defensive one)
 (defrule
+	(current-age < tech-level-4)
 	(goal land-regroup-phase 2)
 	(goal land-core-ready YES)
 	(goal fortress-siege-hold NO)
@@ -3680,14 +3710,30 @@
 	(set-goal land-regroup-phase 0)
 )
 
+; Set land-regroup-phase=0 - TL4 Rush and Aggressive. The Rush rebuild size equals
+; one attack group, so a lost TL4 attack relaunched as soon as a single group was
+; home (game 3: LOSSES and REBUILT in the same second). TL4 waits for the Defensive
+; rebuild size (32 at 250 pop) whatever the personality.
+(defrule
+	(current-age >= tech-level-4)
+	(goal land-regroup-phase 2)
+	(goal land-core-ready YES)
+	(goal fortress-siege-hold NO)
+	(goal attack-strength-hold NO)
+	(not (goal openingstyle STYLE-DEFENSIVE))
+	(defend-soldier-count >= land-rebuild-defensive)
+=>
+	(set-goal land-regroup-phase 0)
+)
+
 ; Chat "ATTACK GROUP: REBUILT - READY"
+
+
 (defrule
 	(goal land-regroup-debug 1)
 	(goal land-regroup-phase 0)
 	(goal land-attack-policy YES)
 =>
-	(chat-to-all "ATTACK GROUP: REBUILT - READY")
-	(chat-local "ATTACK GROUP: REBUILT - READY")
 	(set-goal land-regroup-debug 2)
 )
 
@@ -3703,7 +3749,7 @@
 
 ; A strength hold must also stop automatic groups, not just attack-now.
 ; Only while no group is out: zeroing the groups with one deployed left it standing
-; mid-map (tester screenshot 2026-12-03).
+; mid-map.
 (defrule
 	(goal attack-strength-hold YES)
 	(attack-soldier-count <= 0)
@@ -3714,7 +3760,7 @@
 
 ; Town Size Attack can form groups without an explicit attack-now.
 ; Only while no group is out: losing artillery mid-attack turned this hold on and
-; left the deployed group standing (same fix as the TL3 core hold, 2026-12-03).
+; left the deployed group standing (same fix as the TL3 core hold).
 (defrule
 	(goal fortress-siege-hold YES)
 	(attack-soldier-count <= 0)
@@ -3734,7 +3780,127 @@
 
 #end-if
 
-; SN sn-number-attack-groups=1 - TL3+
+; TL4 core upgrade hold: no TL4 attack launches while a core unit
+; upgrade of the lineup is still to research. Each upgrade waits for p2 of its unit, so
+; the army builds up first. An upgrade the civ cannot research does not hold.
+; The hold opens after 900 s in TL4 regardless (safety release below the hold rules).
+(defrule
+	(current-age == tech-level-4)
+=>
+	(set-goal tl4-upgrade-hold NO)
+)
+
+; Hold for Heavy Artillery
+(defrule
+	(current-age == tech-level-4)
+	(or
+		(goal combat-arm STRIKE/HW)
+		(or
+			(goal combat-arm TROOP/HW)
+			(goal combat-arm MECHBALL)
+		)
+	)
+	(goal support-artillery YES)
+	(not (research-completed ut-artillery-2))
+	(research-available ut-artillery-2)
+=>
+	(set-goal tl4-upgrade-hold YES)
+)
+
+; Hold for Heavy Strike Mech
+(defrule
+	(current-age == tech-level-4)
+	(goal combat-arm STRIKE/HW)
+	(goal support-strike YES)
+	(not (research-completed ut-single-mech-2))
+	(research-available ut-single-mech-2)
+=>
+	(set-goal tl4-upgrade-hold YES)
+)
+
+; Hold for Heavy Mech Destroyer
+(defrule
+	(current-age == tech-level-4)
+	(or
+		(goal combat-arm MECHBALL)
+		(goal combat-arm DEATHBALL)
+	)
+	(not (research-completed ut-dual-mech-2))
+	(research-available ut-dual-mech-2)
+=>
+	(set-goal tl4-upgrade-hold YES)
+)
+
+; Hold for Heavy Assault Mech
+(defrule
+	(current-age == tech-level-4)
+	(or
+		(goal combat-arm DEATHBALL)
+		(goal combat-arm TROOP)
+	)
+	(goal support-assault-mech YES)
+	(not (research-completed ut-multi-mech-2))
+	(research-available ut-multi-mech-2)
+=>
+	(set-goal tl4-upgrade-hold YES)
+)
+
+; Hold for Repeater Trooper
+(defrule
+	(current-age == tech-level-4)
+	(or
+		(goal combat-arm TROOP)
+		(goal combat-arm TROOP/HW)
+	)
+	(goal support-repeater YES)
+	(not (research-completed ut-laser-4))
+	(research-available ut-laser-4)
+=>
+	(set-goal tl4-upgrade-hold YES)
+)
+
+; Hold for Shield Modifications (AIR: air units lean on these, not unit upgrades)
+(defrule
+	(current-age == tech-level-4)
+	(goal combat-arm AIR)
+	(not (research-completed rt-shield-mods))
+	(research-available rt-shield-mods)
+=>
+	(set-goal tl4-upgrade-hold YES)
+)
+
+; Hold for Efficient Manufacturing (AIR: air units lean on these, not unit upgrades)
+(defrule
+	(current-age == tech-level-4)
+	(goal combat-arm AIR)
+	(not (research-completed rt-drafted-labor))
+	(research-available rt-drafted-labor)
+=>
+	(set-goal tl4-upgrade-hold YES)
+)
+
+; Hold for Armored Platework (AIR: air units lean on these, not unit upgrades)
+(defrule
+	(current-age == tech-level-4)
+	(goal combat-arm AIR)
+	(not (research-completed rt-armor-plating))
+	(research-available rt-armor-plating)
+=>
+	(set-goal tl4-upgrade-hold YES)
+)
+
+; Safety release: after 15 minutes in TL4 the hold opens even if
+; a core upgrade is still missing, so an AI that never reaches p2 is not stuck home.
+(defrule
+	(current-age == tech-level-4)
+	(current-age-time > 900)
+=>
+	(set-goal tl4-upgrade-hold NO)
+)
+
+; SN sn-number-attack-groups=1 - TL3+, every map. One ground group at a time
+; (6 groups off WATER let groups leave one by one as each filled and reach
+; the enemy one after another, LuckyLlama "rallying to death"). WATER needs one for transports.
 (defrule
 	(current-age >= tech-level-3)
 	(goal fortress-siege-hold NO)
@@ -3743,14 +3909,26 @@
 	(not (goal land-regroup-phase 2))
 	(strategic-number sn-number-attack-groups == 0)
 	(goal tl3-mobile-core-ready YES)
+	(goal tl4-upgrade-hold NO) ; TL4 core upgrades first
 =>
 	(set-strategic-number sn-number-attack-groups 1)
+)
+
+; SN sn-number-attack-groups=0 - TL4 while the core upgrade hold is on. Only while
+; no group is out, so a group already attacking is not stranded.
+(defrule
+	(current-age == tech-level-4)
+	(goal tl4-upgrade-hold YES)
+	(attack-soldier-count <= 0)
+	(not (strategic-number sn-number-attack-groups == 0))
+=>
+	(set-strategic-number sn-number-attack-groups 0)
 )
 
 ; SN sn-number-attack-groups=0 - TL3
 ; Only hold while no group is out. Readiness means "a spare Strike Mech at home", so it
 ; reads NO once the army launches or its mechs die; zeroing the groups then left the
-; deployed troopers standing mid-map (tester screenshot 2026-12-03; air fix 2026-11-23).
+; deployed troopers standing mid-map (air fix).
 (defrule
 	(current-age == tech-level-3)
 	(goal tl3-mobile-core-ready NO)
@@ -3763,11 +3941,12 @@
 ; Set tl3-air-groups-held=YES (+1 SN) - TL3
 ; Only hold while no air group is out. Readiness means "a spare Fighter at home",
 ; so it reads NO as soon as the whole air force launches; zeroing the air groups
-; then pulled the deployed Fighters back mid-raid (tester report 2026-11-23).
+; then pulled the deployed Fighters back mid-raid.
 (defrule
 	(current-age == tech-level-3)
 	(goal tl3-mobile-core-ready NO)
 	(goal tl3-air-groups-held NO)
+	(not (goal fighter-opening YES)) ; the opening Fighter raid is not held
 	(attack-air-count <= 0)
 =>
 	(set-strategic-number sn-number-air-attack-groups 0)
@@ -3776,10 +3955,80 @@
 
 ; Set tl3-air-groups-held=NO (+1 SN)
 (defrule
+	(current-age == tech-level-3) ; TL4 uses the air-follows-ground pair below
 	(goal tl3-mobile-core-ready YES)
 	(goal tl3-air-groups-held YES)
 =>
 	(set-strategic-number sn-number-air-attack-groups 1) ; one air ball sized in sn-soldiers.per; 40 small groups streamed into AA
+	(set-goal tl3-air-groups-held NO)
+)
+
+; TL4 air follows the ground army (forum plan): non-AIR lineups keep the air
+; group home while no ground units are out, so it never flies into AA alone or during a
+; rebuild. It leaves once ground units are out drawing the AA.
+; Monument Race has no lineup roll: its air is not held.
+#load-if-not-defined MONUMENT-RACE
+(defrule
+	(current-age == tech-level-4)
+	(not (goal combat-arm AIR))
+	(not (goal special-map WATER))
+	(goal tl3-air-groups-held NO)
+	(attack-soldier-count <= 0)
+	(attack-air-count <= 0)
+=>
+	(set-strategic-number sn-number-air-attack-groups 0)
+	(set-goal tl3-air-groups-held YES)
+)
+
+; TL4 core upgrade hold keeps every lineup's air home too
+(defrule
+	(current-age == tech-level-4)
+	(goal tl4-upgrade-hold YES)
+	(goal tl3-air-groups-held NO)
+	(attack-air-count <= 0)
+=>
+	(set-strategic-number sn-number-air-attack-groups 0)
+	(set-goal tl3-air-groups-held YES)
+)
+
+(defrule
+	(current-age == tech-level-4)
+	(goal tl3-air-groups-held YES)
+	(goal tl4-upgrade-hold NO) ; TL4 core upgrades first
+	(or
+		(and
+			(attack-soldier-count > 0)
+			(not (goal land-regroup-phase 2))
+		)
+		(or
+			(goal combat-arm AIR)
+			(goal special-map WATER)
+		)
+	)
+=>
+	(set-strategic-number sn-number-air-attack-groups 1)
+	(set-goal tl3-air-groups-held NO)
+)
+#end-if
+
+#load-if-defined MONUMENT-RACE
+(defrule
+	(current-age == tech-level-4)
+	(goal tl3-air-groups-held YES)
+=>
+	(set-strategic-number sn-number-air-attack-groups 1)
+	(set-goal tl3-air-groups-held NO)
+)
+#end-if
+
+; Early TL3 Fighter raid: a small Fighter-only group goes for workers
+; as soon as it exists, without waiting for the ground core.
+(defrule
+	(current-age == tech-level-3)
+	(goal fighter-opening YES)
+	(goal tl3-air-groups-held YES)
+=>
+	(set-strategic-number sn-number-air-attack-groups 1)
 	(set-goal tl3-air-groups-held NO)
 )
 
@@ -3848,13 +4097,14 @@
 
 ; Set attacksonhold-auto=NO - TL4
 ; Release once the key TL4 techs are in (the original importantT4research list from
-; research.per). That setter was removed in 800c866 and the goal retired on 11-27,
+; research.per). That setter was removed and the goal retired,
 ; which left this rule with no condition: the AI attacked on its first TL4 pass with
-; its TL3 army and testers wiped it easily (2026-12-04). The 600 s / 24-military
+; its TL3 army and testers wiped it easily. The 600 s / 24-military
 ; fallback below still releases a slow tech-up.
 (defrule
 	(current-age == tech-level-4)
-	(goal tl4-key-techs YES) ; the five key TL4 techs (constants.per)
+	(goal tl4-key-techs YES) ; the key TL4 techs (constants.per)
+	(goal tl4-upgrade-hold NO) ; and the core unit upgrades
 =>
 	(set-goal attacksonhold-auto NO)
 	(disable-self)
@@ -3864,6 +4114,7 @@
 (defrule
 	(current-age == tech-level-4)
 	(goal attacksonhold-auto YES)
+	(goal tl4-upgrade-hold NO) ; core upgrades first; the hold opens itself at 900 s
 	(current-age-time > 600)
 	(military-population >= 24)
 =>
@@ -4313,13 +4564,14 @@
 	(set-goal opening-attack-target TARGET-WORKERS)
 )
 
-; Experimental late-game Jedi pulse.
+; Late-game Jedi pulse.
 ; Use one full ground-only attack-now when Masters appear. The previous tiny
 ; commander-selection pulse was too easy for the attack group builder to miss.
 (defrule
 	(current-age == tech-level-4)
 	(goal jediattack JEDIATTACK-NO)
 	(goal support-masters YES)
+	(goal tl4-upgrade-hold NO) ; TL4 core upgrades first
 	(or
 		(shared-goal treatytimer 0)
 		(shared-goal treatytimer 1)
@@ -4765,6 +5017,7 @@
 ; higher tech levels are much simpler to get your head around
 ; moderate uses this logic too
 
+; TL3 re-attack wait by personality: keeps attacks coming at 20-23 min (Llama)
 (defrule
 	(current-age == tech-level-3)
 	(timer-triggered t-attackgroup-alt)
@@ -4772,6 +5025,54 @@
 	(goal attacksonhold-manual NO)
 	(goal attacksonhold-scn NO)
 	(goal fortress-siege-hold NO)
+	(goal openingstyle STYLE-AGGRESSIVE)
+=>
+	(disable-timer t-attackgroup-alt)
+	(enable-timer t-attackgroup-alt 180) ; Aggressive: 3 min
+	(set-goal aready YES)
+)
+
+; Set aready=YES - TL3 Rush
+(defrule
+	(current-age == tech-level-3)
+	(timer-triggered t-attackgroup-alt)
+	(goal attacksonhold-auto NO)
+	(goal attacksonhold-manual NO)
+	(goal attacksonhold-scn NO)
+	(goal fortress-siege-hold NO)
+	(goal openingstyle STYLE-RUSH)
+=>
+	(disable-timer t-attackgroup-alt)
+	(enable-timer t-attackgroup-alt 240) ; Rush: 4 min
+	(set-goal aready YES)
+)
+
+; Set aready=YES - TL3 Defensive
+(defrule
+	(current-age == tech-level-3)
+	(timer-triggered t-attackgroup-alt)
+	(goal attacksonhold-auto NO)
+	(goal attacksonhold-manual NO)
+	(goal attacksonhold-scn NO)
+	(goal fortress-siege-hold NO)
+	(goal openingstyle STYLE-DEFENSIVE)
+=>
+	(disable-timer t-attackgroup-alt)
+	(enable-timer t-attackgroup-alt 300) ; Defensive: 5 min
+	(set-goal aready YES)
+)
+
+; Set aready=YES - TL3 no personality
+(defrule
+	(current-age == tech-level-3)
+	(timer-triggered t-attackgroup-alt)
+	(goal attacksonhold-auto NO)
+	(goal attacksonhold-manual NO)
+	(goal attacksonhold-scn NO)
+	(goal fortress-siege-hold NO)
+	(not (goal openingstyle STYLE-AGGRESSIVE))
+	(not (goal openingstyle STYLE-RUSH))
+	(not (goal openingstyle STYLE-DEFENSIVE))
 =>
 	(disable-timer t-attackgroup-alt)
 	(enable-timer t-attackgroup-alt 540) ; wait just a bit
@@ -4788,7 +5089,7 @@
 	(goal fortress-siege-hold NO)
 =>
 	(disable-timer t-attackgroup-alt)
-	(enable-timer t-attackgroup-alt 540) ; groups now, not TSA (2026-12-05)
+	(enable-timer t-attackgroup-alt 540) ; groups now, not TSA
 	(set-goal aready YES)
 )
 
@@ -5267,7 +5568,7 @@
 #end-if
 
 ; -----------------------------------------------------
-; *** Chapter 3E: COUNTER-ATTACK AFTER A HOME DEFENCE ***
+; *** Chapter 3E: COUNTER-ATTACK AFTER A HOME DEFENSE ***
 ; -----------------------------------------------------
 ; raid-attack-memory holds town-under-attack for about 30 s (init-goals.per).
 ; When it clears with a strong army at home, the attack timer comes forward.
@@ -5301,28 +5602,31 @@
 	(set-goal home-army-strong YES)
 )
 
-; Set home-defence-seen=1 - TL2+, base attacked
+; Set home-defense-seen=1 - TL2+, base attacked
 (defrule
 	(current-age >= tech-level-2)
 	(not (goal raid-attack-memory 0))
 =>
-	(set-goal home-defence-seen 1)
+	(set-goal home-defense-seen 1)
 )
 
-; Set home-defence-seen=2 - base quiet again: the counter-attack may go this pass
+; Set home-defense-seen=2 - base quiet again: the counter-attack may go this pass
 (defrule
-	(goal home-defence-seen 1)
+	(goal home-defense-seen 1)
 	(goal raid-attack-memory 0)
 =>
-	(set-goal home-defence-seen 2)
+	(set-goal home-defense-seen 2)
 )
 
 #load-if-not-defined DIFFICULTY-EASIEST
 #load-if-not-defined DIFFICULTY-EASY
 #load-if-not-defined DIFFICULTY-MODERATE
 ; Counter-attack - TL2
+
+
+; Same facts as the debug chat rule above, without the chat
 (defrule
-	(goal home-defence-seen 2)
+	(goal home-defense-seen 2)
 	(current-age == tech-level-2)
 	(goal aready NO)
 	(goal attacktype NORM)
@@ -5336,12 +5640,14 @@
 =>
 	(disable-timer t-attackgroup-alt)
 	(enable-timer t-attackgroup-alt 10)
-	(chat-local-to-self "ATTACK GROUP: COUNTER-ATTACK")
 )
 
 ; Counter-attack - TL3+
+
+
+; Same facts as the debug chat rule above, without the chat
 (defrule
-	(goal home-defence-seen 2)
+	(goal home-defense-seen 2)
 	(current-age >= tech-level-3)
 	(goal aready NO)
 	(goal attacktype NORM)
@@ -5357,17 +5663,16 @@
 =>
 	(disable-timer t-attackgroup-alt)
 	(enable-timer t-attackgroup-alt 10)
-	(chat-local-to-self "ATTACK GROUP: COUNTER-ATTACK")
 )
 #end-if
 #end-if
 #end-if
 
-; Set home-defence-seen=0
+; Set home-defense-seen=0
 (defrule
-	(goal home-defence-seen 2)
+	(goal home-defense-seen 2)
 =>
-	(set-goal home-defence-seen 0)
+	(set-goal home-defense-seen 0)
 )
 
 ; -----------------------------------------------------
@@ -5375,7 +5680,7 @@
 ; -----------------------------------------------------
 
 ; TL3/TL4 attack with groups. TSA only when the AI is at its pop cap with a big
-; army it cannot grow any more (2026-12-05).
+; army it cannot grow any more.
 (defrule
 	(not (goal attacktype TSA))
 	(population >= popcap)
@@ -6012,14 +6317,14 @@
 
 ; Final LAND composition/recovery vetoes run before batch debug and ally signals.
 ; Keep existing readiness queued through the regular 30-second retry path.
+
+
 (defrule
 	(goal land-attack-policy YES)
 	(goal aready YES)
 	(goal ground-release-state GROUND-CORE-LOW)
 	(goal attack-batch-debug-phase 0)
 =>
-	(chat-to-all "ATTACK GROUP: CORE LOW - WAIT")
-	(chat-local "ATTACK GROUP: CORE LOW - WAIT")
 	(set-goal attack-batch-debug-phase 1)
 )
 
@@ -6049,6 +6354,8 @@
 ; Total military and troops already attacking do not satisfy this check.
 #load-if-not-defined MONUMENT-RACE
 ; Chat "ATTACK GROUP: SMALL - WAIT" - TL3+ Rush
+
+
 (defrule
 	(current-age >= tech-level-3)
 	(goal aready YES)
@@ -6062,8 +6369,6 @@
 	(goal ground-release-state GROUND-GATHERING)
 	(goal attack-batch-debug-phase 0)
 =>
-	(chat-to-all "ATTACK GROUP: SMALL - WAIT")
-	(chat-local "ATTACK GROUP: SMALL - WAIT")
 	(set-goal attack-batch-debug-phase 1)
 )
 
@@ -6086,6 +6391,8 @@
 )
 
 ; Chat "ATTACK GROUP: SMALL - WAIT" - TL3+ Aggressive
+
+
 (defrule
 	(current-age >= tech-level-3)
 	(goal aready YES)
@@ -6099,8 +6406,6 @@
 	(goal ground-release-state GROUND-GATHERING)
 	(goal attack-batch-debug-phase 0)
 =>
-	(chat-to-all "ATTACK GROUP: SMALL - WAIT")
-	(chat-local "ATTACK GROUP: SMALL - WAIT")
 	(set-goal attack-batch-debug-phase 1)
 )
 
@@ -6123,6 +6428,8 @@
 )
 
 ; Chat "ATTACK GROUP: SMALL - WAIT" - TL3+ Defensive
+
+
 (defrule
 	(current-age >= tech-level-3)
 	(goal aready YES)
@@ -6136,8 +6443,6 @@
 	(goal ground-release-state GROUND-GATHERING)
 	(goal attack-batch-debug-phase 0)
 =>
-	(chat-to-all "ATTACK GROUP: SMALL - WAIT")
-	(chat-local "ATTACK GROUP: SMALL - WAIT")
 	(set-goal attack-batch-debug-phase 1)
 )
 
@@ -6160,6 +6465,8 @@
 )
 
 ; Chat "ATTACK GROUP: READY" - TL3+
+
+
 (defrule
 	(current-age >= tech-level-3)
 	(goal aready YES)
@@ -6172,8 +6479,6 @@
 	(goal attack-batch-debug-phase 1)
 	(goal ground-release-state GROUND-READY)
 =>
-	(chat-to-all "ATTACK GROUP: READY")
-	(chat-local "ATTACK GROUP: READY")
 	(set-goal attack-batch-debug-phase 2)
 )
 
@@ -6385,10 +6690,18 @@
 	(enable-timer t-attackgroup-alt 900)
 )
 
-; TSA limit and rest (2026-12-03). A TSA held forever while the population stayed near
+; TSA limit and rest. A TSA held forever while the population stayed near
 ; the cap, and the pop-cap rule restarted it as soon as it ended. Now a TSA lasts at
 ; most 10 min and the pop-cap restart then rests 5 min. The attack timer, join-ins,
 ; and human orders can still start one (attack-overwhelm waits for the rest).
+; Unset goals start at -1, so tsa-state never left -1 and the TSA limit and rest never ran.
+(defrule
+	(true)
+=>
+	(set-goal tsa-state 0)
+	(disable-self)
+)
+
 (defrule
 	(goal tsa-state 0)
 	(not (goal attackTSAhold EXHAUSTED))
@@ -7054,7 +7367,7 @@
 #end-if
 #end-if
 
-; RAID EXPERIMENT: allocation and tracking.
+; Raids: allocation and tracking.
 (defrule
 	(current-age == tech-level-1)
 	(goal raid-phase 0)
@@ -7072,7 +7385,7 @@
 	(set-goal aready NO)
 	(set-strategic-number sn-percent-attack-soldiers 0)
 	(set-strategic-number sn-number-attack-groups 0)
-	(set-strategic-number sn-gather-defense-units 1)
+	; sn-gather-defense-units is left to sn-soldiers.per (1 when quiet, 0 under attack)
 )
 
 ; SN sn-number-attack-groups=1 - TL2 Aggressive

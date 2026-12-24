@@ -15,6 +15,8 @@
 ;	Chapter 3: LINEUP TEMPLATE (EXAMPLE ONLY)
 ;	Chapter 4: CIV MATRICES
 ;	Chapter 5: TL3 MOBILE PLAN
+;	Chapter 6: SUPPORT UNIT GATE
+;	Chapter 7: AA PRIORITY
 ;
 ; =====================================================
 ; *** Chapter 0: SETUP ***
@@ -45,13 +47,31 @@
 		(goal special-map WATER)
 		(goal special-map HYBRID)
 	)
+	(goal debug-chat YES)
+=>
+	(disable-self)
+)
+
+; Same facts as the debug chat rule above, without the chat
+(defrule
+	(or
+		(goal special-map WATER)
+		(goal special-map HYBRID)
+	)
 =>
 	(set-goal support-sea YES)
-	(chat-local-to-self "WAFFLE: Combat support SEA enabled.")
 	(disable-self)
 )
 
 ; Chat "WAFFLE: Water map support: air and sealift en..." - WATER
+(defrule
+	(goal special-map WATER)
+	(goal debug-chat YES)
+=>
+	(disable-self)
+)
+
+; Same facts as the debug chat rule above, without the chat
 (defrule
 	(goal special-map WATER)
 =>
@@ -62,7 +82,6 @@
 	(set-strategic-number sn-number-boat-attack-groups 5)
 	(set-strategic-number sn-minimum-boat-attack-group-size 5)
 	(set-strategic-number sn-maximum-boat-attack-group-size 9)
-	(chat-local-to-self "WAFFLE: Water map support: air and sealift enabled.")
 	(disable-self)
 )
 
@@ -93,8 +112,8 @@
 (defrule
 	(game-time > 2)
 	(goal combat-arm TROOP)
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Main lineup TROOP")
 	(disable-self)
 )
 
@@ -102,8 +121,8 @@
 (defrule
 	(game-time > 2)
 	(goal combat-arm TROOP/HW)
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Main lineup TROOP/HW")
 	(disable-self)
 )
 
@@ -111,8 +130,8 @@
 (defrule
 	(game-time > 2)
 	(goal combat-arm STRIKE/HW)
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Main lineup STRIKE/HW")
 	(disable-self)
 )
 
@@ -120,8 +139,8 @@
 (defrule
 	(game-time > 2)
 	(goal combat-arm MECHBALL)
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Main lineup MECHBALL")
 	(disable-self)
 )
 
@@ -129,8 +148,8 @@
 (defrule
 	(game-time > 2)
 	(goal combat-arm DEATHBALL)
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Main lineup DEATHBALL")
 	(disable-self)
 )
 
@@ -138,8 +157,8 @@
 (defrule
 	(game-time > 2)
 	(goal combat-arm AIR)
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Main lineup AIR")
 	(disable-self)
 )
 
@@ -147,8 +166,8 @@
 (defrule
 	(game-time > 2)
 	(goal combat-arm SEA)
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Main lineup SEA")
 	(disable-self)
 )
 
@@ -156,8 +175,8 @@
 (defrule
 	(game-time > 2)
 	(goal support-aircraft YES)
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Support AIRCRAFT")
 	(disable-self)
 )
 
@@ -165,8 +184,8 @@
 (defrule
 	(game-time > 2)
 	(goal support-artillery YES)
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Support ARTILLERY")
 	(disable-self)
 )
 
@@ -174,8 +193,8 @@
 (defrule
 	(game-time > 2)
 	(goal support-assault-mech YES)
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Support ASSAULT-MECH")
 	(disable-self)
 )
 
@@ -183,8 +202,8 @@
 (defrule
 	(game-time > 2)
 	(goal support-grenadiers YES)
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Support GRENADIERS")
 	(disable-self)
 )
 
@@ -192,8 +211,8 @@
 (defrule
 	(game-time > 2)
 	(goal support-masters YES)
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Support MASTERS")
 	(disable-self)
 )
 
@@ -201,8 +220,8 @@
 (defrule
 	(game-time > 2)
 	(goal support-uu YES)
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Support UU")
 	(disable-self)
 )
 
@@ -210,8 +229,8 @@
 (defrule
 	(game-time > 2)
 	(goal support-mounted YES)
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Support MOUNTED")
 	(disable-self)
 )
 
@@ -219,8 +238,8 @@
 (defrule
 	(game-time > 2)
 	(goal support-acklay YES)
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Support ACKLAY")
 	(disable-self)
 )
 
@@ -228,8 +247,8 @@
 (defrule
 	(game-time > 2)
 	(goal support-sea YES)
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Support SEA")
 	(disable-self)
 )
 
@@ -237,8 +256,8 @@
 (defrule
 	(game-time > 2)
 	(goal support-sealift YES)
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Support SEALIFT")
 	(disable-self)
 )
 
@@ -246,8 +265,8 @@
 (defrule
 	(game-time > 2)
 	(goal support-airlift YES)
+	(goal debug-chat YES)
 =>
-	(chat-to-all "WAFFLE: Support AIRLIFT")
 	(disable-self)
 )
 
@@ -316,7 +335,7 @@
 	(set-goal support-sam YES)
 	(set-goal support-aircraft YES)
 	(set-goal support-uu YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(disable-self)
 )
 
@@ -341,7 +360,7 @@
 	(set-goal support-sam YES)
 	(set-goal support-aircraft NO)
 	(set-goal support-uu YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(disable-self)
 )
 
@@ -364,7 +383,7 @@
 	; Extras
 	(set-goal support-sam YES)
 	(set-goal support-aircraft YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(disable-self)
 )
 
@@ -389,7 +408,7 @@
 	(set-goal support-sam YES)
 	(set-goal support-aircraft YES)
 	(set-goal support-uu YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(disable-self)
 )
 
@@ -418,7 +437,7 @@
 	(set-goal support-sam YES)
 	(set-goal support-aircraft YES)
 	(set-goal support-uu YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 )
 
 ; Set combat-arm=AIR, support-aircraft=YES ...
@@ -442,7 +461,7 @@
 	; Extras
 	(set-goal support-sam NO)
 	(set-goal support-uu YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(disable-self)
 )
 
@@ -469,7 +488,7 @@
 	; Extras
 	(set-goal support-sam NO)
 	(set-goal support-aircraft YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(set-goal support-uu YES)
 	(disable-self)
 )
@@ -494,7 +513,7 @@
 	(set-goal support-apc NO)
 	; Extras
 	(set-goal support-sam NO)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(set-goal support-uu YES)
 	(disable-self)
 )
@@ -764,7 +783,7 @@
 	(set-goal support-sam NO)
 	(set-goal support-aircraft YES)
 	(set-goal support-uu YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(disable-self)
 )
 
@@ -789,7 +808,7 @@
 	; Extras
 	(set-goal support-sam NO)
 	(set-goal support-uu YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(disable-self)
 )
 
@@ -1243,7 +1262,7 @@
 	(set-goal support-sam NO)
 	(set-goal support-aircraft YES)
 	(set-goal support-uu YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(disable-self)
 )
 
@@ -1269,7 +1288,7 @@
 	(set-goal support-sam NO)
 	(set-goal support-aircraft YES)
 	(set-goal support-uu YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(disable-self)
 )
 
@@ -1295,7 +1314,7 @@
 	(set-goal support-sam NO)
 	(set-goal support-aircraft YES)
 	(set-goal support-uu YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(disable-self)
 )
 
@@ -1320,7 +1339,7 @@
 	; Extras
 	(set-goal support-sam NO)
 	(set-goal support-uu YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(disable-self)
 )
 
@@ -1349,7 +1368,7 @@
 	(set-goal support-sam YES)
 	(set-goal support-aircraft NO)
 	(set-goal support-uu YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(disable-self)
 )
 
@@ -1375,7 +1394,7 @@
 	(set-goal support-sam YES)
 	(set-goal support-aircraft NO)
 	(set-goal support-uu YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(disable-self)
 )
 
@@ -1400,7 +1419,7 @@
 	(set-goal support-sam YES)
 	(set-goal support-aircraft NO)
 	(set-goal support-uu YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(disable-self)
 )
 
@@ -1429,7 +1448,7 @@
 	(set-goal support-sam NO)
 	(set-goal support-aircraft YES)
 	(set-goal support-uu YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(disable-self)
 )
 
@@ -1455,7 +1474,7 @@
 	(set-goal support-sam NO)
 	(set-goal support-aircraft YES)
 	(set-goal support-uu YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(disable-self)
 )
 
@@ -1481,7 +1500,7 @@
 	(set-goal support-sam NO)
 	(set-goal support-aircraft YES)
 	(set-goal support-uu YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(disable-self)
 )
 
@@ -1507,7 +1526,7 @@
 	(set-goal support-sam NO)
 	(set-goal support-aircraft YES)
 	(set-goal support-uu YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(disable-self)
 )
 
@@ -1533,7 +1552,7 @@
 	(set-goal support-sam NO)
 	(set-goal support-aircraft YES)
 	(set-goal support-uu YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(disable-self)
 )
 
@@ -1558,7 +1577,7 @@
 	; Extras
 	(set-goal support-sam NO)
 	(set-goal support-uu YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(disable-self)
 )
 
@@ -1587,7 +1606,7 @@
 	(set-goal support-sam YES)
 	(set-goal support-aircraft NO)
 	(set-goal support-uu YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(disable-self)
 )
 
@@ -1609,11 +1628,177 @@
 	(set-goal support-sam YES)
 	(set-goal support-aircraft NO)
 	(set-goal support-uu YES)
-	(set-goal support-masters YES)
+	(set-goal support-masters NO) ; Masters off for now
 	(disable-self)
 )
 
 #end-if
+
+#end-if
+
+#load-if-not-defined MONUMENT-RACE ; no lineup roll in Monument Race
+; -----------------------------------------------------
+; TL3 LANE (user 2026-12-14): "pick a lane between strike mechs and fighters in TL3.
+; Both is too much." LAND only (ASTEROID / WATER force aircraft). Strike lineups (STRIKE/HW,
+; MECHBALL, DEATHBALL) fly no Fighters in TL3; AIR trains no Strikes; TROOP / TROOP/HW follow
+; their aircraft roll. The rolls are saved on the first TL3 pass and restored at TL4, so TL4
+; support is unchanged. Everything TL3 keyed on support-aircraft (Fighter rules, the mobile
+; plan below, ground release) follows the lane.
+; -----------------------------------------------------
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(not (goal tl3-lane-set YES))
+	(goal support-aircraft YES)
+=>
+	(set-goal aircraft-roll YES)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(not (goal tl3-lane-set YES))
+	(not (goal support-aircraft YES))
+=>
+	(set-goal aircraft-roll NO)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(not (goal tl3-lane-set YES))
+	(goal support-strike YES)
+=>
+	(set-goal strike-roll YES)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(not (goal tl3-lane-set YES))
+	(not (goal support-strike YES))
+=>
+	(set-goal strike-roll NO)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(not (goal tl3-lane-set YES))
+=>
+	(set-goal tl3-lane-set YES)
+)
+
+; Strike lane: no TL3 Fighters (AA Troopers support the Strikes, troop-center.per).
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(or
+		(goal combat-arm STRIKE/HW)
+		(or
+			(goal combat-arm MECHBALL)
+			(goal combat-arm DEATHBALL)
+		)
+	)
+=>
+	(set-goal support-aircraft NO)
+)
+
+; Fighter lane: no TL3 Strikes (Bombers support the Fighters, airbase.per).
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(goal combat-arm AIR)
+=>
+	(set-goal support-strike NO)
+	(set-goal support-aircraft YES) ; the mobile plan tracks Fighters
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(goal support-aircraft NO)
+	(goal debug-chat YES)
+=>
+	(disable-self)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(goal support-aircraft YES)
+	(goal debug-chat YES)
+=>
+	(disable-self)
+)
+
+; TROOP / TROOP/HW had no lane gate, so both Fighters and Strikes could stay on in TL3.
+; They follow the aircraft roll: Fighter roll -> no Strikes, else Strikes -> no Fighters.
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(or
+		(goal combat-arm TROOP)
+		(goal combat-arm TROOP/HW)
+	)
+	(goal aircraft-roll YES)
+=>
+	(set-goal support-strike NO)
+	(set-goal support-aircraft YES)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal special-map LAND)
+	(or
+		(goal combat-arm TROOP)
+		(goal combat-arm TROOP/HW)
+	)
+	(goal aircraft-roll NO)
+=>
+	(set-goal support-aircraft NO)
+	(set-goal support-strike YES)
+)
+
+; TL4: the rolled support comes back once.
+(defrule
+	(current-age >= tech-level-4)
+	(goal tl3-lane-set YES)
+	(goal aircraft-roll YES)
+=>
+	(set-goal support-aircraft YES)
+)
+
+(defrule
+	(current-age >= tech-level-4)
+	(goal tl3-lane-set YES)
+	(goal aircraft-roll NO)
+=>
+	(set-goal support-aircraft NO)
+)
+
+(defrule
+	(current-age >= tech-level-4)
+	(goal tl3-lane-set YES)
+	(goal strike-roll YES)
+=>
+	(set-goal support-strike YES)
+)
+
+(defrule
+	(current-age >= tech-level-4)
+	(goal tl3-lane-set YES)
+	(goal strike-roll NO)
+=>
+	(set-goal support-strike NO)
+)
+
+(defrule
+	(current-age >= tech-level-4)
+	(goal tl3-lane-set YES)
+=>
+	(set-goal tl3-lane-set NO)
+)
 
 #end-if
 
@@ -2802,3 +2987,380 @@
 =>
 	(set-goal tl3-mobile-priority MOBILE-RESERVE)
 )
+
+; TL3 Strike cap (user 2026-12-14): no TL3 rule trains past TL3-mech1-max Strike Mechs, so
+; that many is ready and covers the floor and reserve (land-wave-rush and land-core-spare-N
+; can be higher). Without this, more than 4 deployed soldiers at 250 pop held every TL3 attack.
+(defrule
+	(current-age == tech-level-3)
+	(goal support-aircraft NO)
+	(unit-type-count UNIT-MECH1-LINE >= TL3-mech1-max)
+=>
+	(set-goal tl3-mobile-core-ready YES)
+)
+
+(defrule
+	(current-age == tech-level-3)
+	(goal support-aircraft NO)
+	(unit-type-count-total UNIT-MECH1-LINE >= TL3-mech1-max)
+=>
+	(set-goal tl3-mobile-priority NO)
+)
+
+; =====================================================
+; *** Chapter 6: SUPPORT UNIT GATE ***
+; =====================================================
+
+#load-if-not-defined MONUMENT-RACE
+
+; TL4: support units wait until the lineup's core unit upgrades are in.
+; Each core upgrade waits for p2 of its unit, so the core is built and upgraded first.
+; Enemy-alert counters are not gated. An upgrade the civ cannot research does not hold.
+(defrule
+	(true)
+=>
+	(set-goal core-upgrade-gate NO)
+	(set-goal support-hold-laser NO)
+	(set-goal support-hold-mounted NO)
+	(set-goal support-hold-mech1 NO)
+	(set-goal support-hold-mech3 NO)
+	(set-goal support-hold-artillery NO)
+	(set-goal support-hold-air NO)
+)
+
+; Repeater
+(defrule
+	(current-age == tech-level-4)
+	(or
+		(goal combat-arm TROOP)
+		(goal combat-arm TROOP/HW)
+	)
+	(goal support-repeater YES)
+	(not (research-completed ut-laser-4))
+	(research-available ut-laser-4)
+=>
+	(set-goal core-upgrade-gate YES)
+)
+
+; Stimpacks
+(defrule
+	(current-age == tech-level-4)
+	(or
+		(goal combat-arm TROOP)
+		(goal combat-arm TROOP/HW)
+	)
+	(not (research-completed rt-stimpacks))
+	(research-available rt-stimpacks)
+=>
+	(set-goal core-upgrade-gate YES)
+)
+
+; Adv Mountie
+(defrule
+	(current-age == tech-level-4)
+	(goal combat-arm AIR)
+	(goal support-mounted YES)
+	(not (research-completed ut-mounted-3))
+	(research-available ut-mounted-3)
+=>
+	(set-goal core-upgrade-gate YES)
+)
+
+; Shield Modifications
+(defrule
+	(current-age == tech-level-4)
+	(goal combat-arm AIR)
+	(not (research-completed rt-shield-mods))
+	(research-available rt-shield-mods)
+=>
+	(set-goal core-upgrade-gate YES)
+)
+
+; Hvy Artillery
+(defrule
+	(current-age == tech-level-4)
+	(or
+		(goal combat-arm STRIKE/HW)
+		(or
+			(goal combat-arm TROOP/HW)
+			(goal combat-arm MECHBALL)
+		)
+	)
+	(goal support-artillery YES)
+	(not (research-completed ut-artillery-2))
+	(research-available ut-artillery-2)
+=>
+	(set-goal core-upgrade-gate YES)
+)
+
+; Hvy Strike Mech
+(defrule
+	(current-age == tech-level-4)
+	(goal combat-arm STRIKE/HW)
+	(not (research-completed ut-single-mech-2))
+	(research-available ut-single-mech-2)
+=>
+	(set-goal core-upgrade-gate YES)
+)
+
+; Hvy Mech Destroyer
+(defrule
+	(current-age == tech-level-4)
+	(or
+		(goal combat-arm MECHBALL)
+		(goal combat-arm DEATHBALL)
+	)
+	(not (research-completed ut-dual-mech-2))
+	(research-available ut-dual-mech-2)
+=>
+	(set-goal core-upgrade-gate YES)
+)
+
+; Hvy Assault Mech
+(defrule
+	(current-age == tech-level-4)
+	(or
+		(goal combat-arm DEATHBALL)
+		(goal combat-arm TROOP)
+	)
+	(goal support-assault-mech YES)
+	(not (research-completed ut-multi-mech-2))
+	(research-available ut-multi-mech-2)
+=>
+	(set-goal core-upgrade-gate YES)
+)
+
+; Safety release: after 15 minutes in TL4 the gate opens even if a core upgrade is missing
+(defrule
+	(current-age == tech-level-4)
+	(current-age-time > 900)
+=>
+	(set-goal core-upgrade-gate NO)
+)
+
+; Repeaters are core in TROOP and TROOP/HW
+(defrule
+	(goal core-upgrade-gate YES)
+	(not (goal combat-arm TROOP))
+	(not (goal combat-arm TROOP/HW))
+=>
+	(set-goal support-hold-laser YES)
+)
+
+; Mounted are core in AIR
+(defrule
+	(goal core-upgrade-gate YES)
+	(not (goal combat-arm AIR))
+=>
+	(set-goal support-hold-mounted YES)
+)
+
+; Strike Mechs are core in STRIKE/HW
+(defrule
+	(goal core-upgrade-gate YES)
+	(not (goal combat-arm STRIKE/HW))
+=>
+	(set-goal support-hold-mech1 YES)
+)
+
+; Assault Mechs are core in DEATHBALL and TROOP
+(defrule
+	(goal core-upgrade-gate YES)
+	(not (goal combat-arm DEATHBALL))
+	(not (goal combat-arm TROOP))
+=>
+	(set-goal support-hold-mech3 YES)
+)
+
+; Artillery is core in STRIKE/HW, TROOP/HW and MECHBALL
+(defrule
+	(goal core-upgrade-gate YES)
+	(not (goal combat-arm STRIKE/HW))
+	(not (goal combat-arm TROOP/HW))
+	(not (goal combat-arm MECHBALL))
+=>
+	(set-goal support-hold-artillery YES)
+)
+
+; MECHBALL: Artillery waits for Heavy Mech Destroyer (121 Artillery and no Hvy Destroyer)
+(defrule
+	(goal core-upgrade-gate YES)
+	(goal combat-arm MECHBALL)
+	(not (research-completed ut-dual-mech-2))
+	(research-available ut-dual-mech-2)
+=>
+	(set-goal support-hold-artillery YES)
+)
+
+; Aircraft are core in AIR
+(defrule
+	(goal core-upgrade-gate YES)
+	(not (goal combat-arm AIR))
+=>
+	(set-goal support-hold-air YES)
+)
+
+#end-if
+
+; =====================================================
+; *** Chapter 7: AA PRIORITY ***
+; =====================================================
+
+#load-if-not-defined MONUMENT-RACE
+
+; Enemy air: AA units must match the air alert level. While they fall short, aa-hold stops all
+; other military training (every non-AA train rule checks it) and the emergency AA rules in
+; troop-center.per and heavy-weapons.per train up to these targets, escrow included.
+; Not held: AA units, Fighters, Interceptors, workers, trade and transports.
+; A level is met by enough AA Troopers, OR enough AA Mobiles (or AA Destroyers), OR the mix.
+#load-if-defined POPULATION-CAP-25
+(defconst aa-need-low-trooper 1)
+(defconst aa-need-low-mobile 1)
+(defconst aa-need-guard-trooper 2)
+(defconst aa-need-guard-mobile 2)
+(defconst aa-mix-guard-trooper 1)
+(defconst aa-mix-guard-mobile 1)
+(defconst aa-need-danger-trooper 4)
+(defconst aa-need-danger-mobile 3)
+(defconst aa-mix-danger-trooper 2)
+(defconst aa-mix-danger-mobile 1)
+#end-if
+#load-if-defined POPULATION-CAP-50
+(defconst aa-need-low-trooper 1)
+(defconst aa-need-low-mobile 1)
+(defconst aa-need-guard-trooper 2)
+(defconst aa-need-guard-mobile 2)
+(defconst aa-mix-guard-trooper 1)
+(defconst aa-mix-guard-mobile 1)
+(defconst aa-need-danger-trooper 4)
+(defconst aa-need-danger-mobile 3)
+(defconst aa-mix-danger-trooper 2)
+(defconst aa-mix-danger-mobile 1)
+#end-if
+#load-if-not-defined POPULATION-CAP-25
+#load-if-not-defined POPULATION-CAP-50
+(defconst aa-need-low-trooper 2)
+(defconst aa-need-low-mobile 1)
+(defconst aa-need-guard-trooper 4)
+(defconst aa-need-guard-mobile 4)
+(defconst aa-mix-guard-trooper 2)
+(defconst aa-mix-guard-mobile 2)
+(defconst aa-need-danger-trooper 8)
+(defconst aa-need-danger-mobile 6)
+(defconst aa-mix-danger-trooper 4)
+(defconst aa-mix-danger-mobile 3)
+#end-if
+#end-if
+
+(defrule
+	(true)
+=>
+	(set-goal aa-hold-phase AA-PHASE-IDLE) ; unset goals start at -1
+	(disable-self)
+)
+
+(defrule
+	(true)
+=>
+	(set-goal aa-short NO)
+	(set-goal aa-hold NO)
+)
+
+; LOW: 1-2 enemy aircraft
+(defrule
+	(goal enemyairsighted AIR-ALERT-LOW)
+	(unit-type-count-total UNIT-MISSILE-LINE < aa-need-low-trooper)
+	(unit-type-count-total SIEGE-MISSILE-LINE < aa-need-low-mobile)
+	(unit-type-count-total BOAT-MISSILE-LINE < aa-need-low-mobile)
+=>
+	(set-goal aa-short YES)
+)
+
+; GUARD: 3+ enemy aircraft
+(defrule
+	(goal enemyairsighted AIR-ALERT-GUARD)
+	(unit-type-count-total UNIT-MISSILE-LINE < aa-need-guard-trooper)
+	(unit-type-count-total SIEGE-MISSILE-LINE < aa-need-guard-mobile)
+	(unit-type-count-total BOAT-MISSILE-LINE < aa-need-guard-mobile)
+	(or
+		(unit-type-count-total UNIT-MISSILE-LINE < aa-mix-guard-trooper)
+		(unit-type-count-total SIEGE-MISSILE-LINE < aa-mix-guard-mobile)
+	)
+=>
+	(set-goal aa-short YES)
+)
+
+; DANGER: 6+ enemy aircraft or an Air Cruiser
+(defrule
+	(goal enemyairsighted AIR-ALERT-DANGER)
+	(unit-type-count-total UNIT-MISSILE-LINE < aa-need-danger-trooper)
+	(unit-type-count-total SIEGE-MISSILE-LINE < aa-need-danger-mobile)
+	(unit-type-count-total BOAT-MISSILE-LINE < aa-need-danger-mobile)
+	(or
+		(unit-type-count-total UNIT-MISSILE-LINE < aa-mix-danger-trooper)
+		(unit-type-count-total SIEGE-MISSILE-LINE < aa-mix-danger-mobile)
+	)
+=>
+	(set-goal aa-short YES)
+)
+
+; Nothing that can train AA yet (TL1, or no Troop Center / Heavy Weapons Factory): do not hold.
+(defrule
+	(goal aa-short YES)
+	(or
+		(current-age < tech-level-2)
+		(and
+			(building-type-count BLDG-TRAINTROOPER < 1)
+			(or
+				(current-age < tech-level-3)
+				(building-type-count BLDG-TRAINHEAVY < 1)
+			)
+		)
+	)
+=>
+	(set-goal aa-short NO)
+)
+
+; The hold lasts 120 s at most, then normal training gets 30 s, so an AI that cannot
+; afford or place AA units is never stuck without an army.
+(defrule
+	(goal aa-hold-phase AA-PHASE-IDLE)
+	(goal aa-short YES)
+=>
+	(set-goal aa-hold-phase AA-PHASE-HOLD)
+	(disable-timer t-aa-hold)
+	(enable-timer t-aa-hold 120)
+)
+
+(defrule
+	(goal aa-hold-phase AA-PHASE-HOLD)
+	(goal aa-short NO)
+=>
+	(set-goal aa-hold-phase AA-PHASE-IDLE)
+	(disable-timer t-aa-hold)
+)
+
+(defrule
+	(goal aa-hold-phase AA-PHASE-REST)
+	(timer-triggered t-aa-hold)
+=>
+	(set-goal aa-hold-phase AA-PHASE-IDLE)
+	(disable-timer t-aa-hold)
+)
+
+(defrule
+	(goal aa-hold-phase AA-PHASE-HOLD)
+	(timer-triggered t-aa-hold)
+=>
+	(set-goal aa-hold-phase AA-PHASE-REST)
+	(disable-timer t-aa-hold)
+	(enable-timer t-aa-hold 30)
+)
+
+(defrule
+	(goal aa-hold-phase AA-PHASE-HOLD)
+=>
+	(set-goal aa-hold YES)
+)
+
+#end-if

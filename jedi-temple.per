@@ -26,14 +26,6 @@
 	(disable-self)
 )
 
-; Debug: announce when a temple unit successfully claims a holocron.
-(defrule
-	(unit-type-count-total UNIT-JEDIHOLO-LINE > 0)
-=>
-	(chat-to-all "252: My holocron!")
-	(disable-self)
-)
-
 ; =====================================================
 ; *** Chapter 1: BUILDINGS ***
 ; =====================================================
@@ -58,10 +50,7 @@
 ; Build BLDG-TRAINJEDI (< 4) - TL4
 (defrule
 	(current-age == tech-level-4)
-	(or
-		(goal support-masters YES)
-		(goal support-uu YES)
-	)
+	(goal support-masters YES) ; only Masters train here; UU come from the Fortress
 	(nova-amount > 25)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
@@ -101,6 +90,7 @@
 ; )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age >= tech-level-3)
 	(game-time > 1500)
 	(game-time < 3600)
@@ -118,6 +108,7 @@
 
 ; The shared ten-minute timer walks holocroncollectionservices upward after a failed collector.
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age >= tech-level-3)
 	(game-time > 1500)
 	(game-time < 3600)
@@ -150,6 +141,8 @@
 
 ; --- Master p1: Cannon p1 prerequisite ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map LAND)
@@ -171,6 +164,8 @@
 ; Extended package: TL4-master-supp P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map LAND)
@@ -191,6 +186,8 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map LAND)
@@ -212,6 +209,8 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map LAND)
@@ -234,6 +233,8 @@
 
 ; Train UNIT-MASTER-LINE (TL4-master-supp p5..p6) - TL4 LAND
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map LAND)
@@ -257,6 +258,8 @@
 
 ; Train UNIT-MASTER-LINE (< TL4-master-supp-p1-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map WATER)
@@ -277,6 +280,8 @@
 
 ; Train UNIT-MASTER-LINE (< TL4-master-supp-p1-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map ASTEROID)
@@ -297,6 +302,8 @@
 
 ; Train UNIT-MASTER-LINE (< TL4-master-supp-p1-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map HYBRID)
@@ -317,6 +324,8 @@
 
 ; --- Master p2: Cannon p2 prerequisite ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map LAND)
@@ -337,72 +346,11 @@
 
 ; Extended package: TL4-master-supp P5/P6 (125% / 150% of P4).
 
-(defrule
-	(current-age == tech-level-4)
-	(goal support-masters YES)
-	(goal special-map LAND)
-	(unit-type-count SIEGE-CANNON-LINE > 0)
-	(unit-type-count SIEGE-CANNON-LINE >= TL4-cannon-arm-p4)
-	(unit-type-count-total UNIT-MASTER-LINE >= TL4-master-supp-p2)
-	(unit-type-count-total UNIT-MASTER-LINE < TL4-master-supp-p3)
-	(building-type-count-total BLDG-TRAINJEDI >= 3)
-	(can-train UNIT-MASTER-LINE)
-	(or
-		(unit-type-count-total UNIT-MECH3-LINE >= TL4-mech3-arm-p4)
-		(or
-			(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p4)
-			(not (research-available rt-jedi-mind-trick))
-		)
-	)
-=>
-	(train UNIT-MASTER-LINE)
-)
-
-(defrule
-	(current-age == tech-level-4)
-	(goal support-masters YES)
-	(goal special-map LAND)
-	(unit-type-count SIEGE-CANNON-LINE > 0)
-	(unit-type-count SIEGE-CANNON-LINE >= TL4-cannon-arm-p4)
-	(unit-type-count-total UNIT-MASTER-LINE >= TL4-master-supp-p3)
-	(unit-type-count-total UNIT-MASTER-LINE < TL4-master-supp-p5)
-	(building-type-count-total BLDG-TRAINJEDI >= 4)
-	(can-train UNIT-MASTER-LINE)
-	(or
-		(unit-type-count-total UNIT-MECH3-LINE >= TL4-mech3-arm-p4)
-		(or
-			(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p4)
-			(not (research-available rt-jedi-mind-trick))
-		)
-	)
-=>
-	(train UNIT-MASTER-LINE)
-)
-
-(defrule
-	(current-age == tech-level-4)
-	(goal support-masters YES)
-	(goal special-map LAND)
-	(unit-type-count SIEGE-CANNON-LINE > 0)
-	(unit-type-count SIEGE-CANNON-LINE >= TL4-cannon-arm-p5)
-	(unit-type-count-total UNIT-MASTER-LINE >= TL4-master-supp-p5)
-	(unit-type-count-total UNIT-MASTER-LINE < TL4-master-supp-p6)
-	(building-type-count-total BLDG-TRAINJEDI >= 4)
-	(can-train UNIT-MASTER-LINE)
-	(or
-		(unit-type-count-total UNIT-MECH3-LINE >= TL4-mech3-arm-p5)
-		(or
-			(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p5)
-			(not (research-available rt-jedi-mind-trick))
-		)
-	)
-=>
-	(train UNIT-MASTER-LINE)
-)
-
 
 ; Train UNIT-MASTER-LINE (< TL4-master-supp-p2-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map WATER)
@@ -424,6 +372,8 @@
 ; Extended package: TL4-master-supp-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map WATER)
@@ -445,6 +395,8 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map WATER)
@@ -467,6 +419,8 @@
 
 ; Train UNIT-MASTER-LINE (TL4-master-supp p5-water..p6-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map WATER)
@@ -490,6 +444,8 @@
 
 ; Train UNIT-MASTER-LINE (< TL4-master-supp-p2-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map ASTEROID)
@@ -511,6 +467,8 @@
 ; Extended package: TL4-master-supp-asteroid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map ASTEROID)
@@ -532,6 +490,8 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map ASTEROID)
@@ -554,6 +514,8 @@
 
 ; Train UNIT-MASTER-LINE (TL4-master-supp p5-asteroid..p6-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map ASTEROID)
@@ -577,6 +539,8 @@
 
 ; Train UNIT-MASTER-LINE (< TL4-master-supp-p2-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map HYBRID)
@@ -598,6 +562,8 @@
 ; Extended package: TL4-master-supp-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map HYBRID)
@@ -619,6 +585,8 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map HYBRID)
@@ -641,6 +609,8 @@
 
 ; Train UNIT-MASTER-LINE (TL4-master-supp p5-hybrid..p6-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map HYBRID)
@@ -664,6 +634,8 @@
 
 ; --- Master p3: Cannon p3 prerequisite ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map LAND)
@@ -687,6 +659,8 @@
 ; Extended package: TL4-master-supp P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map LAND)
@@ -710,6 +684,8 @@
 
 ; Train UNIT-MASTER-LINE (TL4-master-supp p5..p6) - TL4 LAND
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map LAND)
@@ -734,6 +710,8 @@
 
 ; Train UNIT-MASTER-LINE (< TL4-master-supp-p3-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map WATER)
@@ -757,6 +735,8 @@
 ; Extended package: TL4-master-supp-water P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map WATER)
@@ -780,6 +760,8 @@
 
 ; Train UNIT-MASTER-LINE (TL4-master-supp p5-water..p6-water) - TL4 WATER
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map WATER)
@@ -804,6 +786,8 @@
 
 ; Train UNIT-MASTER-LINE (< TL4-master-supp-p3-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map ASTEROID)
@@ -827,6 +811,8 @@
 ; Extended package: TL4-master-supp-asteroid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map ASTEROID)
@@ -850,6 +836,8 @@
 
 ; Train UNIT-MASTER-LINE (TL4-master-supp p5-asteroid..p6-asteroid) - TL4 ASTEROID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map ASTEROID)
@@ -874,6 +862,8 @@
 
 ; Train UNIT-MASTER-LINE (< TL4-master-supp-p3-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map HYBRID)
@@ -897,6 +887,8 @@
 ; Extended package: TL4-master-supp-hybrid P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map HYBRID)
@@ -920,6 +912,8 @@
 
 ; Train UNIT-MASTER-LINE (TL4-master-supp p5-hybrid..p6-hybrid) - TL4 HYBRID
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-masters YES)
 	(goal special-map HYBRID)
@@ -952,6 +946,7 @@
 ; --- First Nightsister Hunter ---
 ; Black Sun uses Hunters for holocron collection instead of basic Jedi.
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age >= tech-level-3)
 	(game-time > 1500)
 	(game-time < 3600)
@@ -968,6 +963,7 @@
 
 ; --- Replacement Nightsister Hunter ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age >= tech-level-2)
 	(game-time > 1500)
 	(game-time < 3600)
@@ -990,6 +986,7 @@
 
 ; --- T3 Nightsister Hunter ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal support-uu YES)
 	(not (goal passiveage YES))
@@ -1002,6 +999,7 @@
 ; Extended package: unique-hunter-supp P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal support-uu YES)
 	(not (goal passiveage YES))
@@ -1015,6 +1013,7 @@
 
 ; Train UU-JEDIALT-LINE (unique-hunter-supp p5..p6) - TL3
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
 	(current-age == tech-level-3)
 	(goal support-uu YES)
 	(not (goal passiveage YES))
@@ -1029,6 +1028,8 @@
 
 ; --- T4 Nightsister Hunter ---
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-uu YES)
 	(unit-type-count UU-JEDIALT-LINE < unique-hunter-supp-p2)
@@ -1040,6 +1041,8 @@
 ; Extended package: unique-hunter-supp P5/P6 (125% / 150% of P4).
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-uu YES)
 	(unit-type-count-total UU-JEDIALT-LINE >= unique-hunter-supp-p2)
@@ -1051,6 +1054,8 @@
 )
 
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-uu YES)
 	(unit-type-count-total UU-JEDIALT-LINE >= unique-hunter-supp-p3)
@@ -1063,6 +1068,8 @@
 
 ; Train UU-JEDIALT-LINE (unique-hunter-supp p5..p6) - TL4
 (defrule
+	(goal aa-hold NO) ; enemy air: AA units first
+	(goal core-upgrade-gate NO) ; core upgrades first
 	(current-age == tech-level-4)
 	(goal support-uu YES)
 	(unit-type-count-total UU-JEDIALT-LINE >= unique-hunter-supp-p5)
@@ -1094,12 +1101,13 @@
 ; Research rt-jedi-agility - TL2+
 (defrule
 	; Force Agility, Jedi go fast.
-	(current-age >= tech-level-2)
+	(current-age >= tech-level-3)
+	(goal support-masters YES) ; Jedi lineups only (LuckyLlama)
 	(nova-amount >= 300)
 	(or
-		(unit-type-count-total UNIT-JEDI-LINE > 0)
-		(unit-type-count-total UNIT-MASTER-LINE > 0)
-	)
+		(unit-type-count UNIT-JEDI-LINE >= 4)
+		(unit-type-count UNIT-MASTER-LINE >= 4)
+	) ; a real Jedi force, not one or two
 	(can-research-with-escrow rt-jedi-agility)
 =>
 	(release-escrow nova)
@@ -1262,12 +1270,12 @@
 
 ; Research rt-artusiancrystals
 (defrule
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
 	; IR Artusian Crystals
 	(military-population >= MIL_POP_A)
-	(can-research-with-escrow rt-artusiancrystals)
+	(can-research rt-artusiancrystals)
 =>
-	(release-escrow food)
-	(release-escrow nova)
 	(research rt-artusiancrystals)
 )
 

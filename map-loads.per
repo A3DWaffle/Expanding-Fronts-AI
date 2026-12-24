@@ -27,7 +27,7 @@
 	(set-goal hunt-present NO)
 	(set-goal special-map LAND)
 	(set-goal map-object-detected NO)
-	(set-strategic-number snc-lure-amount 0)
+	(set-goal lure-amount 0)
 	(disable-self)
 )
 
@@ -98,7 +98,7 @@
 	(game-time < 10)
 	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 4)
 =>
-	(set-strategic-number snc-lure-amount 1)
+	(set-goal lure-amount 1)
 	(disable-self)
 )
 ; two lure per player: two players is 4 lure
@@ -107,23 +107,23 @@
 	(game-time < 10)
 	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 8)
 =>
-	(set-strategic-number snc-lure-amount 2)
+	(set-goal lure-amount 2)
 	(disable-self)
 )
-; SN snc-lure-amount=3
+; Set lure-amount=3
 (defrule
 	(game-time < 10)
 	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 12)
 =>
-	(set-strategic-number snc-lure-amount 3)
+	(set-goal lure-amount 3)
 	(disable-self)
 )
-; SN snc-lure-amount=4
+; Set lure-amount=4
 (defrule
 	(game-time < 10)
 	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 16)
 =>
-	(set-strategic-number snc-lure-amount 4)
+	(set-goal lure-amount 4)
 	(disable-self)
 )
 
@@ -156,31 +156,31 @@
 	(game-time < 10)
 	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 6)
 =>
-	(set-strategic-number snc-lure-amount 1)
+	(set-goal lure-amount 1)
 	(disable-self)
 )
-; SN snc-lure-amount=2
+; Set lure-amount=2
 (defrule
 	(game-time < 10)
 	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 12)
 =>
-	(set-strategic-number snc-lure-amount 2)
+	(set-goal lure-amount 2)
 	(disable-self)
 )
-; SN snc-lure-amount=3
+; Set lure-amount=3
 (defrule
 	(game-time < 10)
 	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 18)
 =>
-	(set-strategic-number snc-lure-amount 3)
+	(set-goal lure-amount 3)
 	(disable-self)
 )
-; SN snc-lure-amount=4
+; Set lure-amount=4
 (defrule
 	(game-time < 10)
 	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 24)
 =>
-	(set-strategic-number snc-lure-amount 4)
+	(set-goal lure-amount 4)
 	(disable-self)
 )
 #end-if
@@ -211,31 +211,31 @@
 	(game-time < 10)
 	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 8)
 =>
-	(set-strategic-number snc-lure-amount 1)
+	(set-goal lure-amount 1)
 	(disable-self)
 )
-; SN snc-lure-amount=2
+; Set lure-amount=2
 (defrule
 	(game-time < 10)
 	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 16)
 =>
-	(set-strategic-number snc-lure-amount 2)
+	(set-goal lure-amount 2)
 	(disable-self)
 )
-; SN snc-lure-amount=3
+; Set lure-amount=3
 (defrule
 	(game-time < 10)
 	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 24)
 =>
-	(set-strategic-number snc-lure-amount 3)
+	(set-goal lure-amount 3)
 	(disable-self)
 )
-; SN snc-lure-amount=4
+; Set lure-amount=4
 (defrule
 	(game-time < 10)
 	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 32)
 =>
-	(set-strategic-number snc-lure-amount 4)
+	(set-goal lure-amount 4)
 	(disable-self)
 )
 
@@ -267,31 +267,31 @@
 	(game-time < 10)
 	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 12)
 =>
-	(set-strategic-number snc-lure-amount 1)
+	(set-goal lure-amount 1)
 	(disable-self)
 )
-; SN snc-lure-amount=2
+; Set lure-amount=2
 (defrule
 	(game-time < 10)
 	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 24)
 =>
-	(set-strategic-number snc-lure-amount 2)
+	(set-goal lure-amount 2)
 	(disable-self)
 )
-; SN snc-lure-amount=3
+; Set lure-amount=3
 (defrule
 	(game-time < 10)
 	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 36)
 =>
-	(set-strategic-number snc-lure-amount 3)
+	(set-goal lure-amount 3)
 	(disable-self)
 )
-; SN snc-lure-amount=4
+; Set lure-amount=4
 (defrule
 	(game-time < 10)
 	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 48)
 =>
-	(set-strategic-number snc-lure-amount 4)
+	(set-goal lure-amount 4)
 	(disable-self)
 )
 
@@ -345,38 +345,38 @@
 ; one lure per player is 8 lure
 ; AI sees double so make that 16
 (defrule
-	(strategic-number snc-lure-amount < 1)
+	(goal lure-amount 0)
 	(game-time < 10)
 	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 16)
 =>
-	(set-strategic-number snc-lure-amount 1)
+	(set-goal lure-amount 1)
 	(disable-self)
 )
-; SN snc-lure-amount=2
+; Set lure-amount=2
 (defrule
-	(strategic-number snc-lure-amount < 2)
+	(or (goal lure-amount 0) (goal lure-amount 1))
 	(game-time < 10)
 	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 32)
 =>
-	(set-strategic-number snc-lure-amount 2)
+	(set-goal lure-amount 2)
 	(disable-self)
 )
-; SN snc-lure-amount=3
+; Set lure-amount=3
 (defrule
-	(strategic-number snc-lure-amount < 3)
+	(or (goal lure-amount 0) (or (goal lure-amount 1) (goal lure-amount 2)))
 	(game-time < 10)
 	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 48)
 =>
-	(set-strategic-number snc-lure-amount 3)
+	(set-goal lure-amount 3)
 	(disable-self)
 )
-; SN snc-lure-amount=4
+; Set lure-amount=4
 (defrule
-	(strategic-number snc-lure-amount < 4)
+	(or (goal lure-amount 0) (or (goal lure-amount 1) (or (goal lure-amount 2) (goal lure-amount 3))))
 	(game-time < 10)
 	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 64)
 =>
-	(set-strategic-number snc-lure-amount 4)
+	(set-goal lure-amount 4)
 	(disable-self)
 )
 
@@ -425,43 +425,43 @@
 	(disable-self)
 )
 
-; SN snc-lure-amount=1
+; Set lure-amount=1
 (defrule
-	(strategic-number snc-lure-amount < 1)
+	(goal lure-amount 0)
 	(game-time < 10)
 	(cc-players-unit-type-count 0 7435 >= 4)
 =>
-	(set-strategic-number snc-lure-amount 1)
+	(set-goal lure-amount 1)
 	(disable-self)
 )
 
-; SN snc-lure-amount=2
+; Set lure-amount=2
 (defrule
-	(strategic-number snc-lure-amount < 2)
+	(or (goal lure-amount 0) (goal lure-amount 1))
 	(game-time < 10)
 	(cc-players-unit-type-count 0 7435 >= 8)
 =>
-	(set-strategic-number snc-lure-amount 2)
+	(set-goal lure-amount 2)
 	(disable-self)
 )
 
-; SN snc-lure-amount=3
+; Set lure-amount=3
 (defrule
-	(strategic-number snc-lure-amount < 3)
+	(or (goal lure-amount 0) (or (goal lure-amount 1) (goal lure-amount 2)))
 	(game-time < 10)
 	(cc-players-unit-type-count 0 7435 >= 12)
 =>
-	(set-strategic-number snc-lure-amount 3)
+	(set-goal lure-amount 3)
 	(disable-self)
 )
 
-; SN snc-lure-amount=4
+; Set lure-amount=4
 (defrule
-	(strategic-number snc-lure-amount < 4)
+	(or (goal lure-amount 0) (or (goal lure-amount 1) (or (goal lure-amount 2) (goal lure-amount 3))))
 	(game-time < 10)
 	(cc-players-unit-type-count 0 7435 >= 16)
 =>
-	(set-strategic-number snc-lure-amount 4)
+	(set-goal lure-amount 4)
 	(disable-self)
 )
 
@@ -489,8 +489,47 @@
 (defrule
 	(current-age == tech-level-1)
 	(game-time < 480)
-	(strategic-number snc-lure-amount > 0)
+	(not (goal lure-amount 0))
 	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE > 0)
+=>
+	(set-goal lure-phase YES)
+)
+
+; TL2 keeps the window while at least half the starting lures are alive (lure-amount
+; 1-4 means at least 4, 8, 12 or 16 at the start, counted for the whole map), up to
+; 15:00. TL2 farms waited for nothing, so workers farmed beside live Rontos.
+(defrule
+	(current-age == tech-level-2)
+	(game-time < 900)
+	(goal lure-amount 1)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 2)
+=>
+	(set-goal lure-phase YES)
+)
+
+(defrule
+	(current-age == tech-level-2)
+	(game-time < 900)
+	(goal lure-amount 2)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 4)
+=>
+	(set-goal lure-phase YES)
+)
+
+(defrule
+	(current-age == tech-level-2)
+	(game-time < 900)
+	(goal lure-amount 3)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 6)
+=>
+	(set-goal lure-phase YES)
+)
+
+(defrule
+	(current-age == tech-level-2)
+	(game-time < 900)
+	(goal lure-amount 4)
+	(cc-players-unit-type-count 0 GAIA-ANIMAL-LURE-LINE >= 8)
 =>
 	(set-goal lure-phase YES)
 )
@@ -816,8 +855,16 @@
 (defrule
 	(not (game-time > 8)) ; map mode is settled once "Final map mode" is announced
 	(cc-players-unit-type-count 0 OBJ-LANDMAP > 0)
+	(goal debug-chat YES)
 =>
-	(chat-local-to-self "WAFFLE: Land map marker detected")
+	(disable-self)
+)
+
+; Same facts as the debug chat rule above, without the chat
+(defrule
+	(not (game-time > 8)) ; map mode is settled once "Final map mode" is announced
+	(cc-players-unit-type-count 0 OBJ-LANDMAP > 0)
+=>
 	(set-goal special-map LAND)
 	(set-goal map-object-detected YES)
 	(disable-self)
@@ -827,8 +874,16 @@
 (defrule
 	(not (game-time > 8)) ; map mode is settled once "Final map mode" is announced
 	(cc-players-unit-type-count 0 OBJ-HYBRIDMAP > 0)
+	(goal debug-chat YES)
 =>
-	(chat-local-to-self "WAFFLE: Hybrid map marker detected")
+	(disable-self)
+)
+
+; Same facts as the debug chat rule above, without the chat
+(defrule
+	(not (game-time > 8)) ; map mode is settled once "Final map mode" is announced
+	(cc-players-unit-type-count 0 OBJ-HYBRIDMAP > 0)
+=>
 	(set-goal special-map HYBRID)
 	(set-goal map-object-detected YES)
 	(disable-self)
@@ -838,8 +893,16 @@
 (defrule
 	(not (game-time > 8)) ; map mode is settled once "Final map mode" is announced
 	(cc-players-unit-type-count 0 OBJ-WATERMAP > 0)
+	(goal debug-chat YES)
 =>
-	(chat-local-to-self "WAFFLE: Water map marker detected")
+	(disable-self)
+)
+
+; Same facts as the debug chat rule above, without the chat
+(defrule
+	(not (game-time > 8)) ; map mode is settled once "Final map mode" is announced
+	(cc-players-unit-type-count 0 OBJ-WATERMAP > 0)
+=>
 	(set-goal special-map WATER)
 	(set-goal map-object-detected YES)
 	(disable-self)
@@ -849,8 +912,16 @@
 (defrule
 	(not (game-time > 8)) ; map mode is settled once "Final map mode" is announced
 	(cc-players-unit-type-count 0 OBJ-ASTEROIDMAP > 0)
+	(goal debug-chat YES)
 =>
-	(chat-local-to-self "WAFFLE: Asteroid map marker detected")
+	(disable-self)
+)
+
+; Same facts as the debug chat rule above, without the chat
+(defrule
+	(not (game-time > 8)) ; map mode is settled once "Final map mode" is announced
+	(cc-players-unit-type-count 0 OBJ-ASTEROIDMAP > 0)
+=>
 	(set-goal special-map ASTEROID)
 	(set-goal map-object-detected YES)
 	(disable-self)
@@ -880,8 +951,8 @@
 (defrule
 	(game-time > 8)
 	(goal special-map LAND)
+	(goal debug-chat YES)
 =>
-	(chat-local-to-self "WAFFLE: Final map mode LAND")
 	(disable-self)
 )
 
@@ -889,8 +960,8 @@
 (defrule
 	(game-time > 8)
 	(goal special-map WATER)
+	(goal debug-chat YES)
 =>
-	(chat-local-to-self "WAFFLE: Final map mode WATER")
 	(disable-self)
 )
 
@@ -898,8 +969,8 @@
 (defrule
 	(game-time > 8)
 	(goal special-map HYBRID)
+	(goal debug-chat YES)
 =>
-	(chat-local-to-self "WAFFLE: Final map mode HYBRID")
 	(disable-self)
 )
 
@@ -907,7 +978,7 @@
 (defrule
 	(game-time > 8)
 	(goal special-map ASTEROID)
+	(goal debug-chat YES)
 =>
-	(chat-local-to-self "WAFFLE: Final map mode ASTEROID")
 	(disable-self)
 )

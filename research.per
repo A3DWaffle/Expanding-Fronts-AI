@@ -17,6 +17,45 @@
 ; *** Chapter 0: SETUP ***
 ; =====================================================
 
+; TL4 defense techs wait for the key TL4 techs, Heavy Artillery (artillery lineups) and
+; Shield Modifications (air support), or 15 min of TL4.
+
+(defrule
+	(true)
+	=>
+	(set-goal defense-techs-open YES))
+
+(defrule
+	(current-age == tech-level-4)
+	(current-age-time < 900)
+	(not (goal tl4-key-techs YES))
+	=>
+	(set-goal defense-techs-open NO))
+
+(defrule
+	(current-age == tech-level-4)
+	(current-age-time < 900)
+	(goal support-artillery YES)
+	(research-available ut-artillery-2)
+	=>
+	(set-goal defense-techs-open NO))
+
+(defrule
+	(current-age == tech-level-4)
+	(current-age-time < 900)
+	(goal support-aircraft YES)
+	(research-available rt-shield-mods)
+	=>
+	(set-goal defense-techs-open NO))
+
+; Core unit upgrades first: closed while the TL4 upgrade hold is on (LuckyLlama)
+(defrule
+	(current-age == tech-level-4)
+	(current-age-time < 900)
+	(goal tl4-upgrade-hold YES)
+	=>
+	(set-goal defense-techs-open NO))
+
 ; -----------------------------------------------------
 ; *** Chapter 1: GLOBAL PRIORITY ***
 ; -----------------------------------------------------
@@ -29,37 +68,200 @@
 ; Update: A train is actually one of the most efficent ways to link data. So what I've done is linked techs to another tech in all unit training buildings
 ; thereby making this strategy moot but the above is a viable strategy as well.
 
+; Heavy Artillery first (replay review): heavy-weapons.per loads near the end, so
+; every earlier file (troop-center, mech-factory, airbase, ...) spent the nova first and the
+; 400 carbon / 600 nova upgrade was never bought in 29 min of TL4. Same gates as the
+; heavy-weapons.per rules, which stay as a fallback for branches that skip this file.
+
+
+(defrule
+	(current-age >= tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map LAND)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2)
+	(can-research-with-escrow ut-artillery-2)
+	=>
+	(release-escrow carbon)
+	(release-escrow nova)
+	(research ut-artillery-2))
+
+
+
+(defrule
+	(current-age >= tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map WATER)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2-water)
+	(can-research-with-escrow ut-artillery-2)
+	=>
+	(release-escrow carbon)
+	(release-escrow nova)
+	(research ut-artillery-2))
+
+
+
+(defrule
+	(current-age >= tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map ASTEROID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2-asteroid)
+	(can-research-with-escrow ut-artillery-2)
+	=>
+	(release-escrow carbon)
+	(release-escrow nova)
+	(research ut-artillery-2))
+
+
+
+(defrule
+	(current-age >= tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map HYBRID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2-hybrid)
+	(can-research-with-escrow ut-artillery-2)
+	=>
+	(release-escrow carbon)
+	(release-escrow nova)
+	(research ut-artillery-2))
+
 (defrule
 	; Efficient Buildings
 	(current-age >= tech-level-3)
+	(not (goal tl4-upgrade-hold YES)) ; TL4: core unit upgrades first (opens by 900 s)
 	(can-research-with-escrow rt-effbldgs)
-=>
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+	=>
 	(release-escrow nova)
-	(research rt-effbldgs)
-)
+	(research rt-effbldgs))
 
 ; Research rt-automated-processes - TL4+
 (defrule
 	; Automated Processes
 	(current-age >= tech-level-4)
 	(can-research-with-escrow rt-automated-processes)
-=>
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+	=>
 	(release-escrow food)
 	(release-escrow nova)
-	(research rt-automated-processes)
-)
+	(research rt-automated-processes))
+
+; Advanced AA Turret window (user 2026-12-14, like Heavy Artillery): 200 carbon / 500 ore at
+; the Research Center. Researched in 2 of 11 recordings: plain can-research needed 500 ore outside
+; escrow and an idle Research Center. While wanted and affordable, every other Research Center
+; research waits up to 150 s of every 180 s so the centre comes free.
+(defrule
+	(true)
+	=>
+	(set-goal aaturret-upgrade-want NO))
+
+(defrule
+	(current-age >= tech-level-4)
+	(goal enemyairsighted AIR-ALERT-DANGER) ; 6+ enemy air units: ASAP, no wait for the core TL4 techs
+	(building-type-count BLDG-MISSILE-LINE >= 2) ; only with AA turrets to upgrade
+	(not (research-completed ut-adv-missile-turret))
+	(research-available ut-adv-missile-turret)
+	=>
+	(set-goal aaturret-upgrade-want YES))
+
+; Homing Sensors shares the window: against a DANGER air alert other Research Center research
+; waits for it too. Its research rules are in research-center.per.
+(defrule
+	(true)
+	=>
+	(set-goal homing-upgrade-want NO))
+
+(defrule
+	(current-age >= tech-level-4)
+	(goal enemyairsighted AIR-ALERT-DANGER)
+	(building-type-count BLDG-RESCTR > 0)
+	(or
+		(unit-type-count UNIT-MISSILE-LINE >= 1)
+		(or
+			(unit-type-count SIEGE-MISSILE-LINE >= 1)
+			(building-type-count BLDG-MISSILE-LINE >= 1)))
+	(not (research-completed rt-homing-sensors))
+	(research-available rt-homing-sensors)
+	=>
+	(set-goal homing-upgrade-want YES))
+
+(defrule
+	(true)
+	=>
+	(enable-timer t-aaturret-upgrade 1)
+	(set-goal aaturret-upgrade-hold NO) ; unset goals start at -1
+	(disable-self))
+
+(defrule
+	(goal aaturret-upgrade-hold NO)
+	(or
+		(goal homing-upgrade-want YES)
+		(and
+			(goal aaturret-upgrade-want YES)
+			(and
+				(carbon-amount >= 200)
+				(metal-amount >= 500))))
+	(timer-triggered t-aaturret-upgrade)
+	=>
+	(set-goal aaturret-upgrade-hold YES)
+	(enable-timer t-aaturret-upgrade 150))
+
+(defrule
+	(goal aaturret-upgrade-hold YES)
+	(or
+		(timer-triggered t-aaturret-upgrade)
+		(and
+			(goal aaturret-upgrade-want NO)
+			(goal homing-upgrade-want NO)))
+	=>
+	(set-goal aaturret-upgrade-hold NO)
+	(enable-timer t-aaturret-upgrade 30))
+
+; Advanced AA Turret window timer: the one-shot arm above fires once at start, before TL4,
+; so the window never opened. Re-arm every 30 s while the window is closed or the want/resources are not met.
+(defrule
+	(timer-triggered t-aaturret-upgrade)
+	(goal aaturret-upgrade-hold NO)
+	(goal homing-upgrade-want NO)
+	(or
+		(goal aaturret-upgrade-want NO)
+		(or
+			(carbon-amount < 200)
+			(metal-amount < 500)))
+	=>
+	(enable-timer t-aaturret-upgrade 30))
 
 ; Research ut-adv-missile-turret - TL4+
 (defrule
 	; Adv Missile Turret
-	(current-age >= tech-level-4)
-	(not (goal enemyairsighted AIR-ALERT-NONE))
+	(goal aaturret-upgrade-want YES)
 	(can-research-with-escrow ut-adv-missile-turret) ; important tech
-=>
+	=>
 	(release-escrow carbon)
 	(release-escrow metal)
-	(research ut-adv-missile-turret)
-)
+	(research ut-adv-missile-turret))
+
+; Advanced AA Turret debug chat (replay review): one line per milestone, once per game.
+(defrule
+	(goal aaturret-upgrade-want YES)
+	(goal debug-chat YES)
+	=>
+	(disable-self))
+
+(defrule
+	(goal aaturret-upgrade-hold YES)
+	(goal debug-chat YES)
+	=>
+	(disable-self))
+
+(defrule
+	(current-age == tech-level-4)
+	(goal aaturret-upgrade-want YES)
+	(or
+		(carbon-amount < 200)
+		(metal-amount < 500))
+	(goal debug-chat YES)
+	=>
+	(disable-self))
 
 
 ;==============================
@@ -72,11 +274,11 @@
 	(goal combat-arm SEA)
 	(building-type-count BLDG-TRAINBOAT > 0)
 	(can-research-with-escrow rt-redesigned-specs)
-=>
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+	=>
 	(release-escrow food)
 	(release-escrow nova)
-	(research rt-redesigned-specs)
-)
+	(research rt-redesigned-specs))
 
 ; Research rt-adv-propulsion - TL4+
 (defrule
@@ -84,11 +286,11 @@
 	(current-age >= tech-level-4)
 	(goal combat-arm SEA)
 	(can-research-with-escrow rt-adv-propulsion)
-=>
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+	=>
 	(release-escrow food)
 	(release-escrow nova)
-	(research rt-adv-propulsion)
-)
+	(research rt-adv-propulsion))
 
 ; Research rt-redoubled-efforts - TL4+
 (defrule
@@ -96,11 +298,11 @@
 	(current-age >= tech-level-4)
 	(goal combat-arm SEA)
 	(can-research-with-escrow rt-redoubled-efforts)
-=>
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+	=>
 	(release-escrow food)
 	(release-escrow nova)
-	(research rt-redoubled-efforts)
-)
+	(research rt-redoubled-efforts))
 
 ; Research rt-adv-scanners - TL4+
 (defrule
@@ -108,11 +310,11 @@
 	(current-age >= tech-level-4)
 	(goal combat-arm SEA)
 	(can-research-with-escrow rt-adv-scanners)
-=>
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+	=>
 	(release-escrow carbon)
 	(release-escrow nova)
-	(research rt-adv-scanners)
-)
+	(research rt-adv-scanners))
 
 ; -----------------------------------------------------
 ; *** Chapter 3: COMMAND CENTER ***
@@ -125,9 +327,9 @@
 	(current-age == tech-level-2)
 	(military-population >= MIL_POP_A)
 	(can-research rt-sensor-beacon)
-=>
-	(research rt-sensor-beacon)
-)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+	=>
+	(research rt-sensor-beacon))
 
 ; Research rt-sensor-beacon - TL3+
 (defrule
@@ -136,9 +338,9 @@
 	(building-type-count BLDG-MAIN > 3)
 	(military-population >= MIL_POP_A)
 	(can-research rt-sensor-beacon)
-=>
-	(research rt-sensor-beacon)
-)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+	=>
+	(research rt-sensor-beacon))
 
 ; Research rt-sensor-array - TL3+
 (defrule
@@ -147,32 +349,44 @@
 	(building-type-count BLDG-MAIN > 3)
 	(military-population >= MIL_POP_A)
 	(can-research rt-sensor-array)
-=>
-	(research rt-sensor-array)
-)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+	=>
+	(research rt-sensor-array))
+
+; rt-self-regeneration: ASAP for TROOP, TROOP/HW (research plan)
+(defrule
+	(current-age >= tech-level-4)
+	(or
+		(goal combat-arm TROOP)
+		(goal combat-arm TROOP/HW))
+	(can-research-with-escrow rt-self-regeneration)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+	=>
+	(release-escrow food)
+	(release-escrow carbon)
+	(release-escrow nova)
+	(research rt-self-regeneration))
 
 ; Research rt-self-regeneration - TL4+
 (defrule
 	; WK Self Regeneration
 	(current-age >= tech-level-4)
-	(can-research-with-escrow rt-self-regeneration)
-=>
-	(release-escrow food)
-	(release-escrow carbon)
-	(release-escrow nova)
-	(research rt-self-regeneration)
-)
+	(goal defense-techs-open YES) ; late for other lineups: core TL4 techs first
+	(can-research rt-self-regeneration)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+	=>
+	(research rt-self-regeneration))
 
 ; Research rt-diligence - TL4+
 (defrule
 	; GO Geonosian Diligence
 	(current-age >= tech-level-4)
 	(can-research-with-escrow rt-diligence)
-=>
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+	=>
 	(release-escrow food)
 	(release-escrow nova)
-	(research rt-diligence)
-)
+	(research rt-diligence))
 
 ; -----------------------------------------------------
 ; *** Chapter 4: DEFENSIVE RESEARCH ***
@@ -184,102 +398,94 @@
 	; Hvy Wall
 	(goal allow-wall ALLOW)
 	(building-type-count BLDG-BARRIER-LINE > 0)
-	(can-research-with-escrow ut-heavy-wall)
-=>
-	(release-escrow carbon)
-	(release-escrow metal)
-	(research ut-heavy-wall)
-)
+	(can-research ut-heavy-wall)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+	=>
+	(research ut-heavy-wall))
 
 ; Research ut-shield-wall
 (defrule
 	; Shield Wall
 	(goal allow-wall ALLOW)
 	(building-type-count BLDG-BARRIER-LINE > 0)
-	(can-research-with-escrow ut-shield-wall)
-=>
-	(release-escrow carbon)
-	(release-escrow metal)
-	(research ut-shield-wall)
-)
+	(can-research ut-shield-wall)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+	=>
+	(research ut-shield-wall))
 
 ; Research ut-medium-turret - TL3+
 (defrule
 	; Medium Turret
 	(current-age >= tech-level-3)
 	(building-type-count BLDG-TURRET-LINE > 0)
-	(can-research-with-escrow ut-medium-turret)
-=>
-	(release-escrow food)
-	(release-escrow carbon)
-	(research ut-medium-turret)
-)
+	(can-research ut-medium-turret)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+	=>
+	(research ut-medium-turret))
 
 ; Research ut-adv-turret - TL4+
 (defrule
 	; Adv Turret
 	(current-age >= tech-level-4)
 	(building-type-count BLDG-TURRET-LINE > 0)
-	(can-research-with-escrow ut-adv-turret)
-=>
-	(release-escrow carbon)
-	(release-escrow food)
-	(research ut-adv-turret)
-)
+	(goal defense-techs-open YES)
+	(can-research ut-adv-turret)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+	=>
+	(research ut-adv-turret))
 
 ; Research rt-aa-battery - TL4+
 (defrule
 	; Anti-Air Battery
 	(current-age >= tech-level-4)
 	(military-population >= MIL_POP_A)
+	(goal enemyairsighted AIR-ALERT-DANGER) ; 6+ enemy air units (LuckyLlama)
+	(goal defense-techs-open YES) ; no early bypass any more
 	(can-research rt-aa-battery)
-=>
-	(research rt-aa-battery)
-)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+	=>
+	(research rt-aa-battery))
 
 ; Research rt-strgsupr - TL4+
 (defrule
 	; Strengthened Superstructure
 	(current-age >= tech-level-4)
 	(military-population >= MIL_POP_B)
-	(can-research-with-escrow rt-strgsupr)
-=>
-	(release-escrow carbon)
-	(release-escrow metal)
-	(research rt-strgsupr)
-)
+	(goal defense-techs-open YES)
+	(can-research rt-strgsupr)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+	=>
+	(research rt-strgsupr))
 
 ; Research rt-suprshld - TL4+
 (defrule
 	; Superconducting Shields
 	(current-age >= tech-level-4)
 	(military-population >= MIL_POP_B)
-	(can-research-with-escrow rt-suprshld)
-=>
-	(release-escrow carbon)
-	(release-escrow nova)
-	(research rt-suprshld)
-)
+	(goal defense-techs-open YES)
+	(can-research rt-suprshld)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+	=>
+	(research rt-suprshld))
 
 ; Research rt-strgassy - TL4+
 (defrule
 	; Strengthened Assembly
 	(current-age >= tech-level-4)
 	(military-population >= MIL_POP_B)
-	(can-research-with-escrow rt-strgassy) ; Hah, (g)assy!
-=>
-	(release-escrow carbon)
-	(release-escrow metal)
-	(research rt-strgassy)
-)
+	(goal defense-techs-open YES)
+	(can-research rt-strgassy) ; Hah, (g)assy!
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+	=>
+	(research rt-strgassy))
 
 ; Research rt-pwrcshld - TL4+
 (defrule
 	; Power Core Shielding
 	(current-age >= tech-level-4)
 	(military-population >= MIL_POP_B)
-	(can-research-with-escrow rt-pwrcshld)
-=>
-	(release-escrow metal)
-	(research rt-pwrcshld)
-)
+	(goal defense-techs-open YES)
+	(can-research rt-pwrcshld)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+	=>
+	(research rt-pwrcshld))

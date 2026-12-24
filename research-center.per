@@ -16,10 +16,20 @@
 ; *** Chapter 0: SETUP ***
 ; =====================================================
 
+; Start the big-building retry timers; a build rule
+; can fire while its timer is triggered and restarts it for 15 s.
+(defrule
+	(true)
+=>
+	(enable-timer t-resctr-retry 1)
+	(disable-self)
+)
+
 ; TL3 builds 3 CCs (2 on WATER), so the old "more than 3 finished CCs" check left the
 ; Research Center, its techs and the support-aircraft NO Airbase unbuilt all of TL3
-; (2026-12-05). It is an extra: it still waits for the finished CCs.
+;. It is an extra: it still waits for the finished CCs.
 (defrule
+	(timer-triggered t-resctr-retry) ; 15 s between tries: a blocked spot was re-ordered every pass
 	(current-age >= tech-level-3)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
@@ -35,10 +45,27 @@
 =>
 	(release-escrow carbon)
 	(build BLDG-RESCTR)
+	(enable-timer t-resctr-retry 15)
+)
+
+; DANGER air alert: the Research Center (Homing Sensors, Adv AA Turret) does not wait for the CCs
+(defrule
+	(timer-triggered t-resctr-retry)
+	(current-age == tech-level-4)
+	(goal enemyairsighted AIR-ALERT-DANGER)
+	(not (goal buildpause YES))
+	(goal raid-build-open YES)
+	(building-type-count-total BLDG-RESCTR == 0)
+	(can-build-with-escrow BLDG-RESCTR)
+=>
+	(release-escrow carbon)
+	(build BLDG-RESCTR)
+	(enable-timer t-resctr-retry 15)
 )
 
 ; Build BLDG-RESCTR - TL4
 (defrule
+	(timer-triggered t-resctr-retry) ; 15 s between tries: a blocked spot was re-ordered every pass
 	(current-age == tech-level-4)
 	(not (goal buildpause YES))
 	(goal raid-build-open YES)
@@ -51,6 +78,7 @@
 =>
 	(release-escrow carbon)
 	(build BLDG-RESCTR)
+	(enable-timer t-resctr-retry 15)
 )
 
 ; -----------------------------------------------------
@@ -58,11 +86,30 @@
 ; -----------------------------------------------------
 
 (defrule
-	; Homing Sensors
-	(current-age >= tech-level-4)
-	(current-age-time > 90)
-	(not (goal enemyairsighted AIR-ALERT-LOW))
+	; Homing Sensors ASAP against a DANGER air alert with any AA to benefit (research.per).
+	; Runs inside the research window, which keeps the Research Center free for it.
+	(goal homing-upgrade-want YES)
 	(can-research-with-escrow rt-homing-sensors)
+=>
+	(release-escrow food)
+	(release-escrow nova)
+	(research rt-homing-sensors)
+)
+
+; Homing Sensors, AA situation: any enemy air alert above NONE, with AA on the field.
+; Skips the late defense-techs-open gate and the DANGER threshold, so AA teams get homing in time.
+(defrule
+	(current-age >= tech-level-4)
+	(not (goal enemyairsighted AIR-ALERT-NONE))
+	(or
+		(unit-type-count UNIT-MISSILE-LINE >= 3)
+		(or
+			(unit-type-count SIEGE-MISSILE-LINE >= 2)
+			(building-type-count BLDG-MISSILE-LINE >= 2)
+		)
+	)
+	(can-research-with-escrow rt-homing-sensors)
+	(not (goal aaturret-upgrade-hold YES))
 =>
 	(release-escrow food)
 	(release-escrow nova)
@@ -76,6 +123,7 @@
 	(current-age-time > 90)
 	(military-population >= MIL_POP_A)
 	(can-research-with-escrow rt-tracking-computer)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
@@ -86,13 +134,13 @@
 (defrule
 	; Durasteel Reinforced Support Beams
 	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
 	(current-age-time > 90)
 	(building-type-count-total BLDG-GOVTCTR > 0)
 	(military-population >= MIL_POP_B)
-	(can-research-with-escrow rt-durasteel)
+	(can-research rt-durasteel)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
 =>
-	(release-escrow food)
-	(release-escrow metal)
 	(research rt-durasteel)
 )
 
@@ -100,12 +148,12 @@
 (defrule
 	; Permacite Plating
 	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
 	(current-age-time > 90)
 	(military-population >= MIL_POP_B)
-	(can-research-with-escrow rt-permacite-plating)
+	(can-research rt-permacite-plating)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
 =>
-	(release-escrow metal)
-	(release-escrow food)
 	(research rt-permacite-plating)
 )
 
@@ -113,20 +161,25 @@
 (defrule
 	; Power Calibrator
 	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
 	(current-age-time > 90)
 	(military-population >= MIL_POP_B)
-	(can-research-with-escrow rt-power-calibrator)
+	(can-research rt-power-calibrator)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
 =>
-	(release-escrow food)
-	(release-escrow metal)
 	(research rt-power-calibrator)
 )
 
-; Hvy Weapons Engineers: existing Artillery/AA packages OR the map's Cannon P1.
-; Cannons come from Fortresses and do not require a Heavy Weapons Factory.
-; Existing and queued units count, matching the original upgrade prerequisites.
+; rt-hvy-weapons-engineers: Normal for MECHBALL, TROOP/HW, STRIKE/HW; other lineups late (research plan)
 (defrule
 	(current-age >= tech-level-4)
+	(or
+		(goal combat-arm MECHBALL)
+		(or
+			(goal combat-arm TROOP/HW)
+			(goal combat-arm STRIKE/HW)
+		)
+	)
 	(current-age-time > 90)
 	(goal special-map LAND)
 	(or
@@ -143,15 +196,50 @@
 		)
 	)
 	(can-research-with-escrow rt-hvy-weapons-engineers)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
 =>
 	(release-escrow food)
 	(release-escrow carbon)
 	(research rt-hvy-weapons-engineers)
 )
 
-; Research rt-hvy-weapons-engineers - TL4+ WATER
+; Hvy Weapons Engineers: existing Artillery/AA packages OR the map's Cannon P1.
+; Cannons come from Fortresses and do not require a Heavy Weapons Factory.
+; Existing and queued units count, matching the original upgrade prerequisites.
 (defrule
 	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
+	(current-age-time > 90)
+	(goal special-map LAND)
+	(or
+		(and
+			(or
+				(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2)
+				(unit-type-count-total SIEGE-MISSILE-LINE >= TL4-aa-mobile-detect-air-alert-low-p2)
+			)
+			(building-type-count-total BLDG-TRAINHEAVY > 0)
+		)
+		(and
+			(unit-type-count-total SIEGE-CANNON-LINE > 0)
+			(unit-type-count-total SIEGE-CANNON-LINE >= TL4-cannon-arm-p1)
+		)
+	)
+	(can-research rt-hvy-weapons-engineers)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+=>
+	(research rt-hvy-weapons-engineers)
+)
+
+; rt-hvy-weapons-engineers: Normal for MECHBALL, TROOP/HW, STRIKE/HW; other lineups late (research plan)
+(defrule
+	(current-age >= tech-level-4)
+	(or
+		(goal combat-arm MECHBALL)
+		(or
+			(goal combat-arm TROOP/HW)
+			(goal combat-arm STRIKE/HW)
+		)
+	)
 	(current-age-time > 90)
 	(goal special-map WATER)
 	(or
@@ -168,15 +256,48 @@
 		)
 	)
 	(can-research-with-escrow rt-hvy-weapons-engineers)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
 =>
 	(release-escrow food)
 	(release-escrow carbon)
 	(research rt-hvy-weapons-engineers)
 )
 
-; Research rt-hvy-weapons-engineers - TL4+ ASTEROID
+; Research rt-hvy-weapons-engineers - TL4+ WATER
 (defrule
 	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
+	(current-age-time > 90)
+	(goal special-map WATER)
+	(or
+		(and
+			(or
+				(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2)
+				(unit-type-count-total SIEGE-MISSILE-LINE >= TL4-aa-mobile-detect-air-alert-low-p2)
+			)
+			(building-type-count-total BLDG-TRAINHEAVY > 0)
+		)
+		(and
+			(unit-type-count-total SIEGE-CANNON-LINE > 0)
+			(unit-type-count-total SIEGE-CANNON-LINE >= TL4-cannon-arm-p1-water)
+		)
+	)
+	(can-research rt-hvy-weapons-engineers)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+=>
+	(research rt-hvy-weapons-engineers)
+)
+
+; rt-hvy-weapons-engineers: Normal for MECHBALL, TROOP/HW, STRIKE/HW; other lineups late (research plan)
+(defrule
+	(current-age >= tech-level-4)
+	(or
+		(goal combat-arm MECHBALL)
+		(or
+			(goal combat-arm TROOP/HW)
+			(goal combat-arm STRIKE/HW)
+		)
+	)
 	(current-age-time > 90)
 	(goal special-map ASTEROID)
 	(or
@@ -193,15 +314,48 @@
 		)
 	)
 	(can-research-with-escrow rt-hvy-weapons-engineers)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
 =>
 	(release-escrow food)
 	(release-escrow carbon)
 	(research rt-hvy-weapons-engineers)
 )
 
-; Research rt-hvy-weapons-engineers - TL4+ HYBRID
+; Research rt-hvy-weapons-engineers - TL4+ ASTEROID
 (defrule
 	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
+	(current-age-time > 90)
+	(goal special-map ASTEROID)
+	(or
+		(and
+			(or
+				(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2)
+				(unit-type-count-total SIEGE-MISSILE-LINE >= TL4-aa-mobile-detect-air-alert-low-p2)
+			)
+			(building-type-count-total BLDG-TRAINHEAVY > 0)
+		)
+		(and
+			(unit-type-count-total SIEGE-CANNON-LINE > 0)
+			(unit-type-count-total SIEGE-CANNON-LINE >= TL4-cannon-arm-p1-asteroid)
+		)
+	)
+	(can-research rt-hvy-weapons-engineers)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+=>
+	(research rt-hvy-weapons-engineers)
+)
+
+; rt-hvy-weapons-engineers: Normal for MECHBALL, TROOP/HW, STRIKE/HW; other lineups late (research plan)
+(defrule
+	(current-age >= tech-level-4)
+	(or
+		(goal combat-arm MECHBALL)
+		(or
+			(goal combat-arm TROOP/HW)
+			(goal combat-arm STRIKE/HW)
+		)
+	)
 	(current-age-time > 90)
 	(goal special-map HYBRID)
 	(or
@@ -218,9 +372,35 @@
 		)
 	)
 	(can-research-with-escrow rt-hvy-weapons-engineers)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
 =>
 	(release-escrow food)
 	(release-escrow carbon)
+	(research rt-hvy-weapons-engineers)
+)
+
+; Research rt-hvy-weapons-engineers - TL4+ HYBRID
+(defrule
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
+	(current-age-time > 90)
+	(goal special-map HYBRID)
+	(or
+		(and
+			(or
+				(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2)
+				(unit-type-count-total SIEGE-MISSILE-LINE >= TL4-aa-mobile-detect-air-alert-low-p2)
+			)
+			(building-type-count-total BLDG-TRAINHEAVY > 0)
+		)
+		(and
+			(unit-type-count-total SIEGE-CANNON-LINE > 0)
+			(unit-type-count-total SIEGE-CANNON-LINE >= TL4-cannon-arm-p1-hybrid)
+		)
+	)
+	(can-research rt-hvy-weapons-engineers)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+=>
 	(research rt-hvy-weapons-engineers)
 )
 
@@ -228,14 +408,26 @@
 ; *** Chapter 2: UNIQUE TECHS ***
 ; -----------------------------------------------------
 
+; rt-droidupg: Early for all but AIR (research plan)
 (defrule
-	; CF Droid Upgrades
 	(current-age >= tech-level-4)
-	(current-age-time > 90)
+	(not (goal combat-arm AIR))
 	(can-research-with-escrow rt-droidupg)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
 =>
 	(release-escrow carbon)
 	(release-escrow nova)
+	(research rt-droidupg)
+)
+
+(defrule
+	; CF Droid Upgrades
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late for other lineups: core TL4 techs first
+	(current-age-time > 90)
+	(can-research rt-droidupg)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
+=>
 	(research rt-droidupg)
 )
 
@@ -243,12 +435,12 @@
 (defrule
 	; RA Evacuation Protocols
 	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
 	(current-age-time > 90)
 	(military-population >= MIL_POP_B)
-	(can-research-with-escrow rt-evac)
+	(can-research rt-evac)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
 =>
-	(release-escrow food)
-	(release-escrow nova)
 	(research rt-evac)
 )
 
@@ -256,12 +448,12 @@
 (defrule
 	; IR Fortress Worlds
 	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
 	(current-age-time > 90)
 	(military-population >= MIL_POP_B)
-	(can-research-with-escrow rt-fortressworlds)
+	(can-research rt-fortressworlds)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
 =>
-	(release-escrow carbon)
-	(release-escrow metal)
 	(research rt-fortressworlds)
 )
 
@@ -272,6 +464,7 @@
 	(current-age-time > 90)
 	(not (goal enemyairsighted AIR-ALERT-NONE))
 	(can-research-with-escrow rt-adv-torpedoes)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
 =>
 	(release-escrow carbon)
 	(release-escrow metal)
@@ -288,6 +481,7 @@
 	(current-age-time > 90)
 	(military-population >= MIL_POP_B)
 	(can-research-with-escrow rt-rotation-bearings)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
 =>
 	(release-escrow food)
 	(release-escrow metal)
@@ -297,12 +491,12 @@
 ; Research rt-ion-accelerator - TL3+
 (defrule
 	; Ion Accu-Accelerator
-	(current-age >= tech-level-3)
+	(current-age >= tech-level-4)
+	(goal defense-techs-open YES) ; late: core TL4 techs first (research plan)
 	(current-age-time > 90)
 	(military-population >= MIL_POP_A)
-	(can-research-with-escrow rt-ion-accelerator)
+	(can-research rt-ion-accelerator)
+	(not (goal aaturret-upgrade-hold YES)) ; Research Center free for Adv AA Turret
 =>
-	(release-escrow carbon)
-	(release-escrow nova)
 	(research rt-ion-accelerator)
 )

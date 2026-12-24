@@ -83,6 +83,16 @@
 			(game-time > 1680)
 		)
 	)
+	(or
+		(not (goal openingstyle STYLE-DEFENSIVE))
+		(or
+			(and
+				(game-time > 1680)
+				(building-type-count-total BLDG-FARM >= 25)
+			)
+			(game-time > 1800)
+		)
+	) ; Defensive: TL4 at 28 min with 25 farms, else 30 (Llama)
 	(can-research-with-escrow tech-level-4)
 =>
 	(release-escrow food)

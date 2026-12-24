@@ -149,7 +149,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount > 0)
+	(not (goal lure-amount 0))
 	(or
 		(carbon-amount < 400)
 		(food-amount < 250)
@@ -163,7 +163,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount > 0)
+	(not (goal lure-amount 0))
 	(or
 		(carbon-amount < 400)
 		(food-amount < 250)
@@ -177,7 +177,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount > 0)
+	(not (goal lure-amount 0))
 	(or
 		(carbon-amount < 400)
 		(food-amount < 250)
@@ -191,7 +191,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount > 0)
+	(not (goal lure-amount 0))
 	(or
 		(carbon-amount < 400)
 		(food-amount < 250)
@@ -205,7 +205,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount == 0)
+	(goal lure-amount 0)
 	(or
 		(carbon-amount < 400)
 		(food-amount < 250)
@@ -219,7 +219,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount == 0)
+	(goal lure-amount 0)
 	(or
 		(carbon-amount < 400)
 		(food-amount < 250)
@@ -233,7 +233,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount == 0)
+	(goal lure-amount 0)
 	(or
 		(carbon-amount < 400)
 		(food-amount < 250)
@@ -247,7 +247,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount == 0)
+	(goal lure-amount 0)
 	(or
 		(carbon-amount < 400)
 		(food-amount < 250)
@@ -683,7 +683,7 @@
 (defrule
 	(current-age == tech-level-1)
 	(game-time > cheat-timeout)
-	(strategic-number snc-lure-amount > 0)
+	(not (goal lure-amount 0))
 =>
 	(cc-add-resource carbon 25)
 	(cc-add-resource food 80)
@@ -694,7 +694,7 @@
 (defrule
 	(current-age == tech-level-1)
 	(game-time > cheat-timeout)
-	(strategic-number snc-lure-amount == 0)
+	(goal lure-amount 0)
 =>
 	(cc-add-resource carbon 50)
 	(cc-add-resource food 80)
@@ -742,7 +742,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount > 0)
+	(not (goal lure-amount 0))
 	(or
 		(carbon-amount < 650)
 		(food-amount < 425)
@@ -757,7 +757,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount > 0)
+	(not (goal lure-amount 0))
 	(or
 		(carbon-amount < 650)
 		(food-amount < 425)
@@ -772,7 +772,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount > 0)
+	(not (goal lure-amount 0))
 	(or
 		(carbon-amount < 650)
 		(food-amount < 425)
@@ -787,7 +787,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount > 0)
+	(not (goal lure-amount 0))
 	(or
 		(carbon-amount < 650)
 		(food-amount < 425)
@@ -802,7 +802,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount == 0)
+	(goal lure-amount 0)
 	(or
 		(carbon-amount < 650)
 		(food-amount < 425)
@@ -817,7 +817,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount == 0)
+	(goal lure-amount 0)
 	(or
 		(carbon-amount < 650)
 		(food-amount < 425)
@@ -832,7 +832,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount == 0)
+	(goal lure-amount 0)
 	(or
 		(carbon-amount < 650)
 		(food-amount < 425)
@@ -847,7 +847,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount == 0)
+	(goal lure-amount 0)
 	(or
 		(carbon-amount < 650)
 		(food-amount < 425)
@@ -896,7 +896,7 @@
 ; Set cheatlure=NO
 (defrule
 	(goal cheatlure YES)
-	(strategic-number snc-lure-amount == 0)
+	(goal lure-amount 0)
 =>
 	(set-goal cheatlure NO)
 )
@@ -924,7 +924,7 @@
 	(goal agingup NO)
 	(game-time > 600)
 	(food-amount < 500)
-	(strategic-number snc-lure-amount > 0)
+	(not (goal lure-amount 0))
 	(unit-type-count UNIT-WORKER > 10)
 =>
 	(cc-add-resource food 12)
@@ -937,7 +937,7 @@
 	(goal agingup NO)
 	(game-time > 600)
 	(food-amount < 500)
-	(strategic-number snc-lure-amount == 0)
+	(goal lure-amount 0)
 	(unit-type-count UNIT-WORKER > 10)
 =>
 	(cc-add-resource food 12)
@@ -1073,7 +1073,7 @@
 		(not (goal hunt-present YES))
 	)
 	(goal agingup NO)
-	(carbon-amount < 2200) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 2200) ; each resource has its own cap
 =>
 	(cc-add-resource carbon 600)
 	(cc-add-resource metal 12)
@@ -1115,7 +1115,7 @@
 	)
 	(goal agingup NO)
 	(unit-type-count UNIT-WORKER >= 15)
-	(carbon-amount < 2200) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 2200) ; each resource has its own cap
 =>
 	(cc-add-resource carbon 70)
 	(cc-add-resource metal 2)
@@ -1159,7 +1159,7 @@
 	)
 	(goal agingup NO)
 	(unit-type-count UNIT-WORKER >= 20)
-	(carbon-amount < 2200) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 2200) ; each resource has its own cap
 =>
 	(cc-add-resource carbon 70)
 	(cc-add-resource metal 2)
@@ -1203,7 +1203,7 @@
 	)
 	(goal agingup NO)
 	(unit-type-count UNIT-WORKER >= 25)
-	(carbon-amount < 2200) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 2200) ; each resource has its own cap
 =>
 	(cc-add-resource carbon 70)
 	(cc-add-resource metal 2)
@@ -1247,7 +1247,7 @@
 	)
 	(goal agingup NO)
 	(unit-type-count UNIT-WORKER >= 30)
-	(carbon-amount < 2200) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 2200) ; each resource has its own cap
 =>
 	(cc-add-resource carbon 70)
 	(cc-add-resource metal 2)
@@ -1291,7 +1291,7 @@
 	)
 	(goal agingup NO)
 	(unit-type-count UNIT-WORKER >= 35)
-	(carbon-amount < 2200) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 2200) ; each resource has its own cap
 =>
 	(cc-add-resource carbon 70)
 	(cc-add-resource metal 2)
@@ -1346,7 +1346,7 @@
 	(current-age == tech-level-3)
 	(goal agingup NO)
 	(not (current-age-time > 900)) ; ends after 15 min in TL3 (was: until importantT3research DONE)
-	(carbon-amount < 1900) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 1900) ; each resource has its own cap
 =>
 	(cc-add-resource carbon 220)
 	(cc-add-resource metal 12)
@@ -1372,7 +1372,7 @@
 	(cc-add-resource nova 125)
 )
 
-; TL4 INCOME (2026-12-03): same brake as Hardest (11-25). The caps used to be an OR
+; TL4 INCOME: same brake as Hardest. The caps used to be an OR
 ; list, so the gift paid while ANY resource was low (almost always), and a larger
 ; package started after 30 min. Now: gifts only while carbon < 3000, food < 2000 and
 ; nova < 1000, never while attack-overwhelm is YES, full for TL4 minutes 3-15, half
@@ -1385,7 +1385,7 @@
 	(current-age-time > 180)
 	(not (current-age-time > 900))
 	(goal attack-overwhelm NO)
-	(carbon-amount < 3000) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 3000) ; each resource has its own cap
 =>
 	(cc-add-resource carbon 650)
 	(cc-add-resource metal 15)
@@ -1421,7 +1421,7 @@
 	(not (current-age-time > 900))
 	(unit-type-count UNIT-WORKER >= 20)
 	(goal attack-overwhelm NO)
-	(carbon-amount < 3000) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 3000) ; each resource has its own cap
 =>
 	(cc-add-resource carbon 60)
 	(cc-add-resource metal 2)
@@ -1459,7 +1459,7 @@
 	(not (current-age-time > 900))
 	(unit-type-count UNIT-WORKER >= 25)
 	(goal attack-overwhelm NO)
-	(carbon-amount < 3000) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 3000) ; each resource has its own cap
 =>
 	(cc-add-resource carbon 60)
 	(cc-add-resource metal 2)
@@ -1497,7 +1497,7 @@
 	(not (current-age-time > 900))
 	(unit-type-count UNIT-WORKER >= 30)
 	(goal attack-overwhelm NO)
-	(carbon-amount < 3000) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 3000) ; each resource has its own cap
 =>
 	(cc-add-resource carbon 60)
 	(cc-add-resource metal 2)
@@ -1535,7 +1535,7 @@
 	(not (current-age-time > 900))
 	(unit-type-count UNIT-WORKER >= 35)
 	(goal attack-overwhelm NO)
-	(carbon-amount < 3000) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 3000) ; each resource has its own cap
 =>
 	(cc-add-resource carbon 60)
 	(cc-add-resource metal 2)
@@ -1573,7 +1573,7 @@
 	(not (current-age-time > 900))
 	(unit-type-count UNIT-WORKER >= 40)
 	(goal attack-overwhelm NO)
-	(carbon-amount < 3000) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 3000) ; each resource has its own cap
 =>
 	(cc-add-resource carbon 60)
 	(cc-add-resource metal 2)
@@ -1609,7 +1609,7 @@
 	(current-age == tech-level-4)
 	(current-age-time > 900)
 	(goal attack-overwhelm NO)
-	(carbon-amount < 3000) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 3000) ; each resource has its own cap
 =>
 	(cc-add-resource carbon 325)
 	(cc-add-resource metal 8)
@@ -1675,7 +1675,7 @@
 	(current-age == tech-level-3)
 	(current-age-time > 240)
 	(goal agingup NO)
-	(carbon-amount < 2400) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 2400) ; each resource has its own cap
 =>
 	(cc-add-resource carbon 135)
 	(cc-add-resource metal 3)
@@ -1719,7 +1719,7 @@
 (defrule
 	(current-age == tech-level-1)
 	(game-time > cheat-timeout)
-	(strategic-number snc-lure-amount > 0)
+	(not (goal lure-amount 0))
 =>
 	(cc-add-resource carbon 35)
 	(cc-add-resource food 50)
@@ -1730,7 +1730,7 @@
 (defrule
 	(current-age == tech-level-1)
 	(game-time > cheat-timeout)
-	(strategic-number snc-lure-amount == 0)
+	(goal lure-amount 0)
 =>
 	(cc-add-resource carbon 65)
 	(cc-add-resource food 50)
@@ -1761,15 +1761,17 @@
 	(disable-self)
 )
 
-; cc-add-resource - TL4
+; cc-add-resource - TL4. With the engine's +500 each the AI gets 2100 carbon,
+; 1150 food, 1050 nova, 750 ore (first 12-07 doubling; the second doubling,
+; 4200 / 2300 / 2100 / 1500, was undone 12-14 after LuckyLlama's TL4 feedback).
 (defrule
 	(current-age == tech-level-4)
 	(game-time > cheat-timeout)
 =>
-	(cc-add-resource carbon 550)
-	(cc-add-resource food 75)
-	(cc-add-resource nova 25)
-	(cc-add-resource metal -125)
+	(cc-add-resource carbon 1600)
+	(cc-add-resource food 650)
+	(cc-add-resource nova 550)
+	(cc-add-resource metal 250)
 	(disable-self)
 )
 
@@ -1780,7 +1782,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount > 0)
+	(not (goal lure-amount 0))
 	(or
 		(carbon-amount < 800)
 		(food-amount < 500)
@@ -1795,7 +1797,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount > 0)
+	(not (goal lure-amount 0))
 	(or
 		(carbon-amount < 800)
 		(food-amount < 500)
@@ -1810,7 +1812,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount > 0)
+	(not (goal lure-amount 0))
 	(or
 		(carbon-amount < 800)
 		(food-amount < 500)
@@ -1825,7 +1827,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount > 0)
+	(not (goal lure-amount 0))
 	(or
 		(carbon-amount < 800)
 		(food-amount < 500)
@@ -1840,7 +1842,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount == 0)
+	(goal lure-amount 0)
 	(or
 		(carbon-amount < 800)
 		(food-amount < 500)
@@ -1855,7 +1857,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount == 0)
+	(goal lure-amount 0)
 	(or
 		(carbon-amount < 800)
 		(food-amount < 500)
@@ -1870,7 +1872,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount == 0)
+	(goal lure-amount 0)
 	(or
 		(carbon-amount < 800)
 		(food-amount < 500)
@@ -1885,7 +1887,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-1)
 	(goal agingup NO)
-	(strategic-number snc-lure-amount == 0)
+	(goal lure-amount 0)
 	(or
 		(carbon-amount < 800)
 		(food-amount < 500)
@@ -1896,89 +1898,7 @@
 )
 
 
-; TL1 stuck-age nudges
-
-(defrule
-	(current-age == tech-level-1)
-	(goal agingup NO)
-	(game-time > 300)
-=>
-	(set-goal cheatlure YES)
-	(disable-self)
-)
-
-; Set cheatlure=YES - TL1
-(defrule
-	(current-age == tech-level-1)
-	(goal agingup NO)
-	(game-time > 360)
-=>
-	(set-goal cheatlure YES)
-	(disable-self)
-)
-
-; Set cheatlure=YES - TL1
-(defrule
-	(current-age == tech-level-1)
-	(goal agingup NO)
-	(game-time > 420)
-=>
-	(set-goal cheatlure YES)
-	(disable-self)
-)
-
-; Set cheatlure=YES - TL1
-(defrule
-	(current-age == tech-level-1)
-	(goal agingup NO)
-	(game-time > 480)
-=>
-	(set-goal cheatlure YES)
-	(disable-self)
-)
-
-; cc-add-resource - TL1
-(defrule
-	(current-age == tech-level-1)
-	(goal agingup NO)
-	(game-time > 540)
-=>
-	(cc-add-resource food 45)
-	(disable-self)
-)
-
-; Roll random 1-10
-(defrule
-	(goal cheatlure YES)
-=>
-	(generate-random-number 10)
-)
-
-; Set cheatlure=NO
-(defrule
-	(goal cheatlure YES)
-	(random-number == 1)
-=>
-	(cc-add-resource food 20)
-	(set-goal cheatlure NO)
-)
-
-; cc-add-resource - TL1
-(defrule
-	(current-age == tech-level-1)
-	(goal agingup NO)
-	(food-amount < 500)
-	(game-time > cheat-timeout)
-	(or
-		(game-time > 600)
-		(or
-			(players-current-age any-enemy >= tech-level-2)
-			(players-current-age any-ally >= tech-level-2)
-		)
-	)
-=>
-	(cc-add-resource food 30)
-)
+; TL1 stuck-age nudges removed (review form)
 
 
 ; TL2 baseline plus worker bonus income
@@ -2141,7 +2061,7 @@
 		(not (goal hunt-present YES))
 	)
 	(goal agingup NO)
-	(carbon-amount < 2400) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 2400) ; each resource has its own cap
 =>
 	(cc-add-resource carbon 850)
 	(cc-add-resource metal 22)
@@ -2168,7 +2088,22 @@
 		(not (goal hunt-present YES))
 	)
 	(goal agingup NO)
-	(nova-amount < 650)
+	(goal openingstyle STYLE-DEFENSIVE)
+	(nova-amount < 1000) ; Defensive
+=>
+	(cc-add-resource nova 325)
+)
+
+(defrule
+	(timer-triggered t-aicheat)
+	(current-age == tech-level-3)
+	(or
+		(current-age-time > 240)
+		(not (goal hunt-present YES))
+	)
+	(goal agingup NO)
+	(not (goal openingstyle STYLE-DEFENSIVE))
+	(nova-amount < 650) ; Rush/Aggressive
 =>
 	(cc-add-resource nova 325)
 )
@@ -2183,7 +2118,7 @@
 	)
 	(goal agingup NO)
 	(unit-type-count UNIT-WORKER >= 15)
-	(carbon-amount < 2400) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 2400) ; each resource has its own cap
 =>
 	(cc-add-resource carbon 125)
 	(cc-add-resource metal 3)
@@ -2212,7 +2147,23 @@
 	)
 	(goal agingup NO)
 	(unit-type-count UNIT-WORKER >= 15)
-	(nova-amount < 650)
+	(goal openingstyle STYLE-DEFENSIVE)
+	(nova-amount < 1000) ; Defensive
+=>
+	(cc-add-resource nova 50)
+)
+
+(defrule
+	(timer-triggered t-aicheat)
+	(current-age == tech-level-3)
+	(or
+		(current-age-time > 240)
+		(not (goal hunt-present YES))
+	)
+	(goal agingup NO)
+	(unit-type-count UNIT-WORKER >= 15)
+	(not (goal openingstyle STYLE-DEFENSIVE))
+	(nova-amount < 650) ; Rush/Aggressive
 =>
 	(cc-add-resource nova 50)
 )
@@ -2227,7 +2178,7 @@
 	)
 	(goal agingup NO)
 	(unit-type-count UNIT-WORKER >= 20)
-	(carbon-amount < 2400) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 2400) ; each resource has its own cap
 =>
 	(cc-add-resource carbon 125)
 	(cc-add-resource metal 3)
@@ -2256,7 +2207,23 @@
 	)
 	(goal agingup NO)
 	(unit-type-count UNIT-WORKER >= 20)
-	(nova-amount < 650)
+	(goal openingstyle STYLE-DEFENSIVE)
+	(nova-amount < 1000) ; Defensive
+=>
+	(cc-add-resource nova 50)
+)
+
+(defrule
+	(timer-triggered t-aicheat)
+	(current-age == tech-level-3)
+	(or
+		(current-age-time > 240)
+		(not (goal hunt-present YES))
+	)
+	(goal agingup NO)
+	(unit-type-count UNIT-WORKER >= 20)
+	(not (goal openingstyle STYLE-DEFENSIVE))
+	(nova-amount < 650) ; Rush/Aggressive
 =>
 	(cc-add-resource nova 50)
 )
@@ -2271,7 +2238,7 @@
 	)
 	(goal agingup NO)
 	(unit-type-count UNIT-WORKER >= 25)
-	(carbon-amount < 2400) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 2400) ; each resource has its own cap
 =>
 	(cc-add-resource carbon 125)
 	(cc-add-resource metal 3)
@@ -2300,7 +2267,23 @@
 	)
 	(goal agingup NO)
 	(unit-type-count UNIT-WORKER >= 25)
-	(nova-amount < 650)
+	(goal openingstyle STYLE-DEFENSIVE)
+	(nova-amount < 1000) ; Defensive
+=>
+	(cc-add-resource nova 50)
+)
+
+(defrule
+	(timer-triggered t-aicheat)
+	(current-age == tech-level-3)
+	(or
+		(current-age-time > 240)
+		(not (goal hunt-present YES))
+	)
+	(goal agingup NO)
+	(unit-type-count UNIT-WORKER >= 25)
+	(not (goal openingstyle STYLE-DEFENSIVE))
+	(nova-amount < 650) ; Rush/Aggressive
 =>
 	(cc-add-resource nova 50)
 )
@@ -2315,7 +2298,7 @@
 	)
 	(goal agingup NO)
 	(unit-type-count UNIT-WORKER >= 30)
-	(carbon-amount < 2400) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 2400) ; each resource has its own cap
 =>
 	(cc-add-resource carbon 125)
 	(cc-add-resource metal 3)
@@ -2344,7 +2327,23 @@
 	)
 	(goal agingup NO)
 	(unit-type-count UNIT-WORKER >= 30)
-	(nova-amount < 650)
+	(goal openingstyle STYLE-DEFENSIVE)
+	(nova-amount < 1000) ; Defensive
+=>
+	(cc-add-resource nova 50)
+)
+
+(defrule
+	(timer-triggered t-aicheat)
+	(current-age == tech-level-3)
+	(or
+		(current-age-time > 240)
+		(not (goal hunt-present YES))
+	)
+	(goal agingup NO)
+	(unit-type-count UNIT-WORKER >= 30)
+	(not (goal openingstyle STYLE-DEFENSIVE))
+	(nova-amount < 650) ; Rush/Aggressive
 =>
 	(cc-add-resource nova 50)
 )
@@ -2359,7 +2358,7 @@
 	)
 	(goal agingup NO)
 	(unit-type-count UNIT-WORKER >= 35)
-	(carbon-amount < 2400) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 2400) ; each resource has its own cap
 =>
 	(cc-add-resource carbon 125)
 	(cc-add-resource metal 3)
@@ -2388,7 +2387,23 @@
 	)
 	(goal agingup NO)
 	(unit-type-count UNIT-WORKER >= 35)
-	(nova-amount < 650)
+	(goal openingstyle STYLE-DEFENSIVE)
+	(nova-amount < 1000) ; Defensive
+=>
+	(cc-add-resource nova 50)
+)
+
+(defrule
+	(timer-triggered t-aicheat)
+	(current-age == tech-level-3)
+	(or
+		(current-age-time > 240)
+		(not (goal hunt-present YES))
+	)
+	(goal agingup NO)
+	(unit-type-count UNIT-WORKER >= 35)
+	(not (goal openingstyle STYLE-DEFENSIVE))
+	(nova-amount < 650) ; Rush/Aggressive
 =>
 	(cc-add-resource nova 50)
 )
@@ -2433,8 +2448,9 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-3)
 	(goal agingup NO)
+	(goal openingstyle STYLE-DEFENSIVE) ; Rush/Aggressive: none
 	(not (current-age-time > 900)) ; ends after 15 min in TL3 (was: until importantT3research DONE)
-	(carbon-amount < 2400) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 2400) ; each resource has its own cap
 =>
 	(cc-add-resource carbon 350)
 	(cc-add-resource metal 21)
@@ -2444,6 +2460,7 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-3)
 	(goal agingup NO)
+	(goal openingstyle STYLE-DEFENSIVE) ; Rush/Aggressive: none
 	(not (current-age-time > 900)) ; ends after 15 min in TL3 (was: until importantT3research DONE)
 	(food-amount < 1400)
 =>
@@ -2454,19 +2471,20 @@
 	(timer-triggered t-aicheat)
 	(current-age == tech-level-3)
 	(goal agingup NO)
+	(goal openingstyle STYLE-DEFENSIVE) ; Rush/Aggressive: none
 	(not (current-age-time > 900)) ; ends after 15 min in TL3 (was: until importantT3research DONE)
-	(nova-amount < 650)
+	(nova-amount < 1000) ; was 650
 =>
 	(cc-add-resource nova 225)
 )
 
 
-; TL4 INCOME (2026-12-03): testers (Hardest) found TL4 far too rich. Minutes 3-15 paid up
+; TL4 INCOME: testers (Hardest) found TL4 far too rich. Minutes 3-15 paid up
 ; to 1850 carbon per 150 s. Now: base 650c (was 1100), worker bonus 75c at 25+ and 35+
 ; workers only (was 150c at 25/30/35/40/45), lower caps (carbon < 1500, food < 1000,
 ; nova < 600) and no gift while a Town Size Attack runs or attack-overwhelm is YES. After
-; 15 min: half base, no worker bonus. Previous block: tools/tsa-rest-backup-2026-12-03.
-; 11-25 brake (caps, overwhelm pause, taper, no 30-min escalation) kept.
+; 15 min: half base, no worker bonus.
+; Brake (caps, overwhelm pause, taper, no 30-min escalation) kept.
 
 ; TL4 base, minutes 3-15
 (defrule
@@ -2476,7 +2494,7 @@
 	(not (current-age-time > 900))
 	(goal attack-overwhelm NO)
 	(goal attackTSAhold EXHAUSTED) ; no gift while a Town Size Attack runs
-	(carbon-amount < 1500) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 3000) ; was 1500
 =>
 	(cc-add-resource carbon 650)
 	(cc-add-resource metal 15)
@@ -2489,9 +2507,9 @@
 	(not (current-age-time > 900))
 	(goal attack-overwhelm NO)
 	(goal attackTSAhold EXHAUSTED) ; no gift while a Town Size Attack runs
-	(food-amount < 1000)
+	(food-amount < 2000) ; was 1000
 =>
-	(cc-add-resource food 450)
+	(cc-add-resource food 625) ; was 500, +25%
 )
 
 (defrule
@@ -2501,9 +2519,9 @@
 	(not (current-age-time > 900))
 	(goal attack-overwhelm NO)
 	(goal attackTSAhold EXHAUSTED) ; no gift while a Town Size Attack runs
-	(nova-amount < 600)
+	(nova-amount < 1500) ; was 600
 =>
-	(cc-add-resource nova 260)
+	(cc-add-resource nova 375) ; was 300, +25%
 )
 
 
@@ -2516,7 +2534,7 @@
 	(unit-type-count UNIT-WORKER >= 25)
 	(goal attack-overwhelm NO)
 	(goal attackTSAhold EXHAUSTED) ; no gift while a Town Size Attack runs
-	(carbon-amount < 1500) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 3000) ; was 1500
 =>
 	(cc-add-resource carbon 75)
 	(cc-add-resource metal 2)
@@ -2530,9 +2548,9 @@
 	(unit-type-count UNIT-WORKER >= 25)
 	(goal attack-overwhelm NO)
 	(goal attackTSAhold EXHAUSTED) ; no gift while a Town Size Attack runs
-	(food-amount < 1000)
+	(food-amount < 2000) ; was 1000
 =>
-	(cc-add-resource food 58)
+	(cc-add-resource food 73) ; was 58, +25%
 )
 
 (defrule
@@ -2543,9 +2561,9 @@
 	(unit-type-count UNIT-WORKER >= 25)
 	(goal attack-overwhelm NO)
 	(goal attackTSAhold EXHAUSTED) ; no gift while a Town Size Attack runs
-	(nova-amount < 600)
+	(nova-amount < 1500) ; was 600
 =>
-	(cc-add-resource nova 35)
+	(cc-add-resource nova 44) ; was 35, +25%
 )
 
 
@@ -2558,7 +2576,7 @@
 	(unit-type-count UNIT-WORKER >= 35)
 	(goal attack-overwhelm NO)
 	(goal attackTSAhold EXHAUSTED) ; no gift while a Town Size Attack runs
-	(carbon-amount < 1500) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 3000) ; was 1500
 =>
 	(cc-add-resource carbon 75)
 	(cc-add-resource metal 2)
@@ -2572,9 +2590,9 @@
 	(unit-type-count UNIT-WORKER >= 35)
 	(goal attack-overwhelm NO)
 	(goal attackTSAhold EXHAUSTED) ; no gift while a Town Size Attack runs
-	(food-amount < 1000)
+	(food-amount < 2000) ; was 1000
 =>
-	(cc-add-resource food 58)
+	(cc-add-resource food 73) ; was 58, +25%
 )
 
 (defrule
@@ -2585,9 +2603,9 @@
 	(unit-type-count UNIT-WORKER >= 35)
 	(goal attack-overwhelm NO)
 	(goal attackTSAhold EXHAUSTED) ; no gift while a Town Size Attack runs
-	(nova-amount < 600)
+	(nova-amount < 1500) ; was 600
 =>
-	(cc-add-resource nova 35)
+	(cc-add-resource nova 44) ; was 35, +25%
 )
 
 
@@ -2598,7 +2616,7 @@
 	(current-age-time > 900)
 	(goal attack-overwhelm NO)
 	(goal attackTSAhold EXHAUSTED) ; no gift while a Town Size Attack runs
-	(carbon-amount < 1500) ; each resource has its own cap (2026-12-03)
+	(carbon-amount < 3000) ; was 1500
 =>
 	(cc-add-resource carbon 325)
 	(cc-add-resource metal 8)
@@ -2610,9 +2628,9 @@
 	(current-age-time > 900)
 	(goal attack-overwhelm NO)
 	(goal attackTSAhold EXHAUSTED) ; no gift while a Town Size Attack runs
-	(food-amount < 1000)
+	(food-amount < 2000) ; was 1000
 =>
-	(cc-add-resource food 225)
+	(cc-add-resource food 281) ; was 225, +25%
 )
 
 (defrule
@@ -2621,12 +2639,606 @@
 	(current-age-time > 900)
 	(goal attack-overwhelm NO)
 	(goal attackTSAhold EXHAUSTED) ; no gift while a Town Size Attack runs
-	(nova-amount < 600)
+	(nova-amount < 1500) ; was 600
 =>
-	(cc-add-resource nova 130)
+	(cc-add-resource nova 163) ; was 130, +25%
 )
 
+; Unit upgrade refund: Hardest gets half the cost of each unit upgrade
+; back once it completes (100% from 12-07 to 12-14; back to half after LuckyLlama 12-14:
+; "about 5 fully upgraded unit lines"). A tech paid by a vital grant below gets no refund. Costs from genie_x2.dat (same for every civ). Not in Defend the
+; Monument, which can start with upgrades done.
+#load-if-not-defined DEFEND-MONUMENT
 
+; Trooper upgrade (Laser 2): 50 food 10 nova
+(defrule
+	(research-completed ut-laser-2)
+=>
+	(cc-add-resource food 25)
+	(cc-add-resource nova 5)
+	(disable-self)
+)
+
+; Heavy Trooper: 175 food 240 nova
+(defrule
+	(research-completed ut-laser-3)
+=>
+	(cc-add-resource food 87)
+	(cc-add-resource nova 120)
+	(disable-self)
+)
+
+; Repeater Trooper: 225 food 360 nova
+(defrule
+	(research-completed ut-laser-4)
+	(not (goal vital-grant-laser4 YES)) ; its vital grant already paid for it
+=>
+	(cc-add-resource food 112)
+	(cc-add-resource nova 180)
+	(disable-self)
+)
+
+; Heavy Anti-Air Trooper: 100 food 50 nova
+(defrule
+	(research-completed ut-missile-troop-2)
+=>
+	(cc-add-resource food 50)
+	(cc-add-resource nova 25)
+	(disable-self)
+)
+
+; Heavy Mounted Trooper: 100 food 100 nova
+(defrule
+	(research-completed ut-mounted-2)
+=>
+	(cc-add-resource food 50)
+	(cc-add-resource nova 50)
+	(disable-self)
+)
+
+; Advanced Mounted Trooper: 200 food 200 nova
+(defrule
+	(research-completed ut-mounted-3)
+=>
+	(cc-add-resource food 100)
+	(cc-add-resource nova 100)
+	(disable-self)
+)
+
+; Flame Trooper 2: 100 food 100 nova
+(defrule
+	(research-completed ut-flametroop-2)
+=>
+	(cc-add-resource food 50)
+	(cc-add-resource nova 50)
+	(disable-self)
+)
+
+; Flame Trooper 3: 200 food 200 nova
+(defrule
+	(research-completed ut-flametroop-3)
+=>
+	(cc-add-resource food 100)
+	(cc-add-resource nova 100)
+	(disable-self)
+)
+
+; Heavy Strike Mech: 450 carbon 600 nova
+(defrule
+	(research-completed ut-single-mech-2)
+	(not (goal vital-grant-mech1 YES)) ; its vital grant already paid for it
+=>
+	(cc-add-resource carbon 225)
+	(cc-add-resource nova 300)
+	(disable-self)
+)
+
+; Heavy Mech Destroyer: 500 carbon 750 nova
+(defrule
+	(research-completed ut-dual-mech-2)
+	(not (goal vital-grant-mech2 YES)) ; its vital grant already paid for it
+=>
+	(cc-add-resource carbon 250)
+	(cc-add-resource nova 375)
+	(disable-self)
+)
+
+; Heavy Assault Mech: 600 food 600 nova
+(defrule
+	(research-completed ut-multi-mech-2)
+	(not (goal vital-grant-mech3 YES)) ; its vital grant already paid for it
+=>
+	(cc-add-resource food 300)
+	(cc-add-resource nova 300)
+	(disable-self)
+)
+
+; Heavy Artillery: 400 carbon 600 nova
+(defrule
+	(research-completed ut-artillery-2)
+	(not (goal vital-grant-art2 YES)) ; its vital grant already paid for it
+=>
+	(cc-add-resource carbon 200)
+	(cc-add-resource nova 300)
+	(disable-self)
+)
+
+; Heavy Anti-Air Mobile: 300 food 100 nova
+(defrule
+	(research-completed ut-missile-launcher-2)
+=>
+	(cc-add-resource food 150)
+	(cc-add-resource nova 50)
+	(disable-self)
+)
+
+; Heavy Pummel: 300 carbon 250 nova
+(defrule
+	(research-completed ut-ram-2)
+=>
+	(cc-add-resource carbon 150)
+	(cc-add-resource nova 125)
+	(disable-self)
+)
+
+; Fast Fighter: 200 carbon 200 nova
+(defrule
+	(research-completed ut-fighter-2)
+=>
+	(cc-add-resource carbon 100)
+	(cc-add-resource nova 100)
+	(disable-self)
+)
+
+; Advanced Fighter: 400 carbon 400 nova
+(defrule
+	(research-completed ut-fighter-3)
+=>
+	(cc-add-resource carbon 200)
+	(cc-add-resource nova 200)
+	(disable-self)
+)
+
+; Enhanced Bomber: 200 carbon 200 nova
+(defrule
+	(research-completed ut-bomber-2)
+=>
+	(cc-add-resource carbon 100)
+	(cc-add-resource nova 100)
+	(disable-self)
+)
+
+; Advanced Bomber: 400 carbon 400 nova
+(defrule
+	(research-completed ut-bomber-3)
+=>
+	(cc-add-resource carbon 200)
+	(cc-add-resource nova 200)
+	(disable-self)
+)
+
+; New Class Modernization: 400 food 350 nova
+(defrule
+	(research-completed ut-newclassmod)
+=>
+	(cc-add-resource food 200)
+	(cc-add-resource nova 175)
+	(disable-self)
+)
+
+; Frigate 2: 180 carbon 90 nova
+(defrule
+	(research-completed ut-boat-laser-2)
+=>
+	(cc-add-resource carbon 90)
+	(cc-add-resource nova 45)
+	(disable-self)
+)
+
+; Frigate 3: 360 carbon 180 nova
+(defrule
+	(research-completed ut-boat-laser-3)
+=>
+	(cc-add-resource carbon 180)
+	(cc-add-resource nova 90)
+	(disable-self)
+)
+
+; Cruiser 2: 210 carbon 410 nova
+(defrule
+	(research-completed ut-boat-cutlaser-2)
+=>
+	(cc-add-resource carbon 105)
+	(cc-add-resource nova 205)
+	(disable-self)
+)
+
+; AA Destroyer 2: 210 carbon 410 nova
+(defrule
+	(research-completed ut-boat-missile-2)
+=>
+	(cc-add-resource carbon 105)
+	(cc-add-resource nova 205)
+	(disable-self)
+)
+
+; Destroyer 2: 200 carbon 400 nova
+(defrule
+	(research-completed ut-boat-artillery-2)
+=>
+	(cc-add-resource carbon 100)
+	(cc-add-resource nova 200)
+	(disable-self)
+)
+
+; Boat Grenade 2: 200 carbon 100 nova
+(defrule
+	(research-completed ut-boat-grenade-2)
+=>
+	(cc-add-resource carbon 100)
+	(cc-add-resource nova 50)
+	(disable-self)
+)
+
+; Jedi Knight: 250 food 250 nova
+(defrule
+	(research-completed ut-jedi-2)
+=>
+	(cc-add-resource food 125)
+	(cc-add-resource nova 125)
+	(disable-self)
+)
+
+; Airspeeder: 200 carbon 100 ore 100 nova
+(defrule
+	(research-completed ut-airspeeder)
+=>
+	(cc-add-resource carbon 100)
+	(cc-add-resource metal 50)
+	(cc-add-resource nova 50)
+	(disable-self)
+)
+
+; Berserker: 450 food 100 ore 100 nova
+(defrule
+	(research-completed ut-berserker)
+=>
+	(cc-add-resource food 225)
+	(cc-add-resource metal 50)
+	(cc-add-resource nova 50)
+	(disable-self)
+)
+
+; Dark Trooper: 800 carbon 100 ore 100 nova
+(defrule
+	(research-completed ut-dark-trooper)
+=>
+	(cc-add-resource carbon 400)
+	(cc-add-resource metal 50)
+	(cc-add-resource nova 50)
+	(disable-self)
+)
+
+; Defiler: 600 food 400 nova
+(defrule
+	(research-completed ut-defiler)
+=>
+	(cc-add-resource food 300)
+	(cc-add-resource nova 200)
+	(disable-self)
+)
+
+; Destroyer Droid: 200 carbon 150 ore 100 nova
+(defrule
+	(research-completed ut-destroyer-droid)
+=>
+	(cc-add-resource carbon 100)
+	(cc-add-resource metal 75)
+	(cc-add-resource nova 50)
+	(disable-self)
+)
+
+; Fambaa Shield Generator: 800 food 400 carbon 100 nova
+(defrule
+	(research-completed ut-faamba-shield-gen)
+=>
+	(cc-add-resource food 400)
+	(cc-add-resource carbon 200)
+	(cc-add-resource nova 50)
+	(disable-self)
+)
+
+; Geonosian Flyer: 200 food 100 nova
+(defrule
+	(research-completed ut-geonosian-flyer)
+=>
+	(cc-add-resource food 100)
+	(cc-add-resource nova 50)
+	(disable-self)
+)
+
+; Gladiator Droid: 300 carbon 150 ore 300 nova
+(defrule
+	(research-completed ut-gladiatordroid)
+=>
+	(cc-add-resource carbon 150)
+	(cc-add-resource metal 75)
+	(cc-add-resource nova 150)
+	(disable-self)
+)
+
+; Jedi Starfighter: 250 carbon 250 nova
+(defrule
+	(research-completed ut-jedi-starfighter)
+=>
+	(cc-add-resource carbon 125)
+	(cc-add-resource nova 125)
+	(disable-self)
+)
+
+; Magnaguard: 600 food 100 ore 500 nova
+(defrule
+	(research-completed ut-magnaguard)
+=>
+	(cc-add-resource food 300)
+	(cc-add-resource metal 50)
+	(cc-add-resource nova 250)
+	(disable-self)
+)
+
+; Riot Trooper: 500 food 100 ore 200 nova
+(defrule
+	(research-completed ut-riot-trooper)
+=>
+	(cc-add-resource food 250)
+	(cc-add-resource metal 50)
+	(cc-add-resource nova 100)
+	(disable-self)
+)
+
+; Royal Knight: 500 carbon 100 ore 100 nova
+(defrule
+	(research-completed ut-royal-knight)
+=>
+	(cc-add-resource carbon 250)
+	(cc-add-resource metal 50)
+	(cc-add-resource nova 50)
+	(disable-self)
+)
+
+; Scramjets: 200 food 250 nova
+(defrule
+	(research-completed ut-scramjets)
+=>
+	(cc-add-resource food 100)
+	(cc-add-resource nova 125)
+	(disable-self)
+)
+
+; Shadowtrooper: 850 food 550 carbon 400 nova
+(defrule
+	(research-completed ut-shadowtrooper)
+=>
+	(cc-add-resource food 425)
+	(cc-add-resource carbon 275)
+	(cc-add-resource nova 200)
+	(disable-self)
+)
+
+; Skispeeder: 400 carbon 100 ore 150 nova
+(defrule
+	(research-completed ut-skispeeder)
+=>
+	(cc-add-resource carbon 200)
+	(cc-add-resource metal 50)
+	(cc-add-resource nova 75)
+	(disable-self)
+)
+
+; Spirit Ichor: 600 nova
+(defrule
+	(research-completed ut-spiritichor)
+=>
+	(cc-add-resource nova 300)
+	(disable-self)
+)
+
+; V-Wing: 450 food 150 ore 300 nova
+(defrule
+	(research-completed ut-vwing)
+=>
+	(cc-add-resource food 225)
+	(cc-add-resource metal 75)
+	(cc-add-resource nova 150)
+	(disable-self)
+)
+
+; Vital upgrade grant ("bring back giving ai resources when vital techs
+; aren't researched"). Once per tech: when the lineup wants it and the AI is short of either
+; resource, add its full cost and mark it, so the refund above skips that tech (no double pay).
+
+; Repeater Trooper: 225 food 360 nova
+(defrule
+	(goal trooper-upgrade-want YES)
+	(or
+		(food-amount < 225)
+		(nova-amount < 360)
+	)
+=>
+	(cc-add-resource food 225)
+	(cc-add-resource nova 360)
+	(set-goal vital-grant-laser4 YES)
+	(disable-self)
+)
+
+; Heavy Artillery: 400 carbon 600 nova
+(defrule
+	(goal art-upgrade-want YES)
+	(or
+		(carbon-amount < 400)
+		(nova-amount < 600)
+	)
+=>
+	(cc-add-resource carbon 400)
+	(cc-add-resource nova 600)
+	(set-goal vital-grant-art2 YES)
+	(disable-self)
+)
+
+; Heavy Mech Destroyer: 500 carbon 750 nova
+(defrule
+	(current-age == tech-level-4)
+	(current-age-time > 300)
+	(or
+		(goal combat-arm DEATHBALL)
+		(goal combat-arm MECHBALL)
+	)
+	(goal special-map LAND)
+	(not (research-completed ut-dual-mech-2))
+	(research-available ut-dual-mech-2)
+	(unit-type-count-total UNIT-MECH2-LINE >= TL4-mech2-arm-p1)
+	(or
+		(carbon-amount < 500)
+		(nova-amount < 750)
+	)
+=>
+	(cc-add-resource carbon 500)
+	(cc-add-resource nova 750)
+	(set-goal vital-grant-mech2 YES)
+	(disable-self)
+)
+
+; Heavy Assault Mech: 600 food 600 nova
+(defrule
+	(current-age == tech-level-4)
+	(goal combat-arm DEATHBALL)
+	(goal support-assault-mech YES)
+	(goal special-map LAND)
+	(not (research-completed ut-multi-mech-2))
+	(research-available ut-multi-mech-2)
+	(unit-type-count-total UNIT-MECH3-LINE >= TL4-mech3-arm-p1)
+	(or
+		(food-amount < 600)
+		(nova-amount < 600)
+	)
+=>
+	(cc-add-resource food 600)
+	(cc-add-resource nova 600)
+	(set-goal vital-grant-mech3 YES)
+	(disable-self)
+)
+
+; Advanced AA Turret: 200 carbon 500 ore (user 2026-12-14; not refunded, so no double pay)
+(defrule
+	(goal aaturret-upgrade-want YES)
+	(or
+		(carbon-amount < 200)
+		(metal-amount < 500)
+	)
+=>
+	(cc-add-resource carbon 200)
+	(cc-add-resource metal 500)
+	(disable-self)
+)
+
+; TL4 hold techs that previously had no grant: STRIKE/HW, TROOP and AIR.
+; Heavy Strike Mech: 450 carbon 600 nova
+(defrule
+	(current-age == tech-level-4)
+	(goal combat-arm STRIKE/HW)
+	(goal support-strike YES)
+	(goal special-map LAND)
+	(not (research-completed ut-single-mech-2))
+	(research-available ut-single-mech-2)
+	(unit-type-count-total UNIT-MECH1-LINE >= TL4-mech1-arm-p2)
+	(or
+		(carbon-amount < 450)
+		(nova-amount < 600)
+	)
+=>
+	(cc-add-resource carbon 450)
+	(cc-add-resource nova 600)
+	(set-goal vital-grant-mech1 YES)
+	(disable-self)
+)
+
+; Heavy Assault Mech (TROOP): 600 food 600 nova
+(defrule
+	(current-age == tech-level-4)
+	(goal combat-arm TROOP)
+	(goal support-assault-mech YES)
+	(goal special-map LAND)
+	(not (research-completed ut-multi-mech-2))
+	(research-available ut-multi-mech-2)
+	(unit-type-count-total UNIT-MECH3-LINE >= TL4-mech3-supp-p2)
+	(or
+		(food-amount < 600)
+		(nova-amount < 600)
+	)
+=>
+	(cc-add-resource food 600)
+	(cc-add-resource nova 600)
+	(set-goal vital-grant-mech3 YES)
+	(disable-self)
+)
+
+; Shield Modifications: 250 food 500 nova
+(defrule
+	(current-age == tech-level-4)
+	(goal combat-arm AIR)
+	(not (research-completed rt-shield-mods))
+	(research-available rt-shield-mods)
+	(or
+		(food-amount < 250)
+		(nova-amount < 500)
+	)
+=>
+	(cc-add-resource food 250)
+	(cc-add-resource nova 500)
+	(disable-self)
+)
+
+; Efficient Manufacturing: 250 food 350 nova
+(defrule
+	(current-age == tech-level-4)
+	(goal combat-arm AIR)
+	(not (research-completed rt-drafted-labor))
+	(research-available rt-drafted-labor)
+	(or
+		(research-completed rt-shield-mods)
+		(not (research-available rt-shield-mods))
+	)
+	(or
+		(food-amount < 250)
+		(nova-amount < 350)
+	)
+=>
+	(cc-add-resource food 250)
+	(cc-add-resource nova 350)
+	(disable-self)
+)
+
+; Armored Platework: 350 carbon 200 nova
+(defrule
+	(current-age == tech-level-4)
+	(goal combat-arm AIR)
+	(not (research-completed rt-armor-plating))
+	(research-available rt-armor-plating)
+	(or
+		(research-completed rt-drafted-labor)
+		(not (research-available rt-drafted-labor))
+	)
+	(or
+		(carbon-amount < 350)
+		(nova-amount < 200)
+	)
+=>
+	(cc-add-resource carbon 350)
+	(cc-add-resource nova 200)
+	(disable-self)
+)
+
+#end-if
 
 #end-if
 
@@ -2808,21 +3420,7 @@
 #load-if-not-defined DIFFICULTY-EASIEST
 #load-if-not-defined DIFFICULTY-EASY
 
-; One-time TL1 opener bridge. Only fires if the first Troop Center is late,
-; so normal openers still need to gather most of their follow-on carbon.
-#load-if-not-defined DIFFICULTY-MODERATE
-; cc-add-resource - TL1
-(defrule
-	(current-age == tech-level-1)
-	(game-time > 240)
-	(carbon-amount < 100)
-	(building-type-count-total BLDG-POWERCORE > 0)
-	(building-type-count-total BLDG-TRAINTROOPER == 0)
-=>
-	(cc-add-resource carbon 40)
-	(disable-self)
-)
-#end-if
+; TL1 opener bridge (40 carbon) removed (review form)
 
 ; Retired the unlimited sub-30 ore top-up; ore must come from mining or timed support.
 
@@ -3067,40 +3665,7 @@
 )
 #end-if
 
-#load-if-defined DIFFICULTY-HARDEST
-; cc-add-resource - TL2+
-(defrule
-	(current-age >= tech-level-2)
-	(building-type-count-total BLDG-TURRET-LINE >= 1)
-=>
-	(cc-add-resource metal 31)
-	(disable-self)
-)
-; cc-add-resource - TL2+
-(defrule
-	(current-age >= tech-level-2)
-	(building-type-count-total BLDG-TURRET-LINE >= 2)
-=>
-	(cc-add-resource metal 31)
-	(disable-self)
-)
-; cc-add-resource - TL2+
-(defrule
-	(current-age >= tech-level-2)
-	(building-type-count-total BLDG-TURRET-LINE >= 3)
-=>
-	(cc-add-resource metal 31)
-	(disable-self)
-)
-; cc-add-resource - TL2+
-(defrule
-	(current-age >= tech-level-2)
-	(building-type-count-total BLDG-TURRET-LINE >= 4)
-=>
-	(cc-add-resource metal 31)
-	(disable-self)
-)
-#end-if
+; Hardest turret ore (31 x4) removed (review form)
 
 ; Retired the old stacked TL4 max-pop faucet. The worker-band economy above now
 ; handles scaling, so if the workers die the cheat income dies with them.

@@ -62,14 +62,17 @@
 	(building-type-count-total BLDG-TRAINTROOPER > 0)
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(can-build-with-escrow BLDG-DROPNOVA)
+	(goal build-retry-wait NO)
 =>
 	(release-escrow carbon)
 	(set-goal resourcerefund cnovaproc)
 	(build BLDG-DROPNOVA)
+	(set-goal build-retry-wait YES)
+	(enable-timer t-build-retry 10)
 )
 
 ; TL2 rule: a second processor only once the nearest nova is far from every drop-off
-; (first patch mined out or out of reach). Two by default was wasted carbon (tester 2026-11-25).
+; (first patch mined out or out of reach). Two by default was wasted carbon.
 (defrule
 	(current-age == tech-level-2)
 	(not (goal buildpause YES))
@@ -79,10 +82,13 @@
 	(not (dropsite-min-distance nova == 255))
 	(building-type-count-total BLDG-POWERCORE > 0)
 	(can-build-with-escrow BLDG-DROPNOVA)
+	(goal build-retry-wait NO)
 =>
 	(release-escrow carbon)
 	(set-goal resourcerefund cnovaproc)
 	(build BLDG-DROPNOVA)
+	(set-goal build-retry-wait YES)
+	(enable-timer t-build-retry 10)
 )
 
 ; Generic rule for T3+, controlled by camplevel which is set in sn homebase
@@ -103,9 +109,12 @@
 	(building-type-count-total BLDG-MAIN > 0)
 	(dropsite-min-distance nova > 7)
 	(can-build BLDG-DROPNOVA)
+	(goal build-retry-wait NO)
 =>
 	(set-goal resourcerefund cnovaproc)
 	(build BLDG-DROPNOVA)
+	(set-goal build-retry-wait YES)
+	(enable-timer t-build-retry 10)
 )
 
 ; Build BLDG-DROPNOVA (< 6) - TL3+
@@ -118,9 +127,12 @@
 	(building-type-count-total BLDG-MAIN > 0)
 	(dropsite-min-distance nova > 7)
 	(can-build BLDG-DROPNOVA)
+	(goal build-retry-wait NO)
 =>
 	(set-goal resourcerefund cnovaproc)
 	(build BLDG-DROPNOVA)
+	(set-goal build-retry-wait YES)
+	(enable-timer t-build-retry 10)
 )
 
 ; Build BLDG-DROPNOVA (< 9) - TL3+
@@ -133,9 +145,12 @@
 	(building-type-count-total BLDG-MAIN > 0)
 	(dropsite-min-distance nova > 7)
 	(can-build BLDG-DROPNOVA)
+	(goal build-retry-wait NO)
 =>
 	(set-goal resourcerefund cnovaproc)
 	(build BLDG-DROPNOVA)
+	(set-goal build-retry-wait YES)
+	(enable-timer t-build-retry 10)
 )
 
 ; Build BLDG-DROPNOVA (< 11) - TL3+
@@ -148,9 +163,12 @@
 	(building-type-count-total BLDG-MAIN > 0)
 	(dropsite-min-distance nova > 7)
 	(can-build BLDG-DROPNOVA)
+	(goal build-retry-wait NO)
 =>
 	(set-goal resourcerefund cnovaproc)
 	(build BLDG-DROPNOVA)
+	(set-goal build-retry-wait YES)
+	(enable-timer t-build-retry 10)
 )
 
 ; Build BLDG-DROPNOVA - TL3+
@@ -165,9 +183,12 @@
 	(building-type-count-total BLDG-MAIN > 0)
 	(dropsite-min-distance nova > 7)
 	(can-build BLDG-DROPNOVA)
+	(goal build-retry-wait NO)
 =>
 	(set-goal resourcerefund cnovaproc)
 	(build BLDG-DROPNOVA)
+	(set-goal build-retry-wait YES)
+	(enable-timer t-build-retry 10)
 )
 
 ; Research rt-beamdrill-nova-mining - TL3+

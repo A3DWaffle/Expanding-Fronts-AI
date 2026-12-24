@@ -164,10 +164,8 @@
 )
 ; Carbon Freezing (Bespin Govt Ctr)
 (defrule
-	(can-research-with-escrow nt-carbon-freezing) ; (actually decent tech)
+	(can-research nt-carbon-freezing) ; spare resources only (research plan)
 =>
-	(release-escrow carbon)
-	(release-escrow nova)
 	(research nt-carbon-freezing)
 )
 ; Power Convertors (Tatooine Market)
