@@ -945,6 +945,23 @@
 	(build BLDG-FARM)
 )
 
+; TL1 starved start: too few workers for the farm rules below.
+(defrule
+	(current-age == tech-level-1)
+	(game-time > 210)
+	(food-amount < 50)
+	(unit-type-count-total UNIT-WORKER < 9)
+	(not (goal savetheanimals YES))
+	(not (goal savetheanimals WAITING))
+	(not (goal buildpause YES))
+	(building-type-count-total BLDG-DROPCHOW > 0)
+	(building-type-count-total BLDG-FARM < 4)
+	(idle-farm-count < 1)
+	(can-build BLDG-FARM)
+=>
+	(build BLDG-FARM)
+)
+
 ; TL1 food safety valve: once the opener is complete, spend surplus carbon
 ; on farms if food is still dangerously low.
 (defrule

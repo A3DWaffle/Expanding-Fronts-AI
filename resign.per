@@ -133,6 +133,16 @@
 	(disable-timer t-resign)
 )
 
+; Countdown ran out, but the economy is back: stay in.
+(defrule
+	(goal ResignCountdown YES)
+	(timer-triggered t-resign)
+	(unit-type-count-total UNIT-WORKER >= 10)
+=>
+	(set-goal ResignCountdown NO)
+	(disable-timer t-resign)
+)
+
 ; Chat "WAFFLE: Resign called off - economy and army ..."
 
 
