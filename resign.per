@@ -50,6 +50,7 @@
 	(goal resign-goal 51)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Space Raiders resign - no message for this path.")
 	(disable-self)
 )
 
@@ -103,7 +104,20 @@
 )
 
 ; Chat "WAFFLE: Resign countdown started (240s)."
-
+(defrule
+	(game-time > 600)
+	(goal ResignCountdown NO)
+	(unit-type-count-total UNIT-WORKER <= 9)
+	(nor
+		(hold-holocrons)
+		(hold-koh-ruin)
+	)
+	(military-population <= 4)
+	(building-type-count-total BLDG-MONUMENT == 0)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "WAFFLE: Resign countdown started (240s).")
+)
 
 (defrule
 	(game-time > 600)
@@ -123,7 +137,13 @@
 
 ; Cancel the countdown once the army is clearly back. Cancelling at 5 (start is 4 or fewer)
 ; made it start and cancel several times a minute while units trickled out and died.
-
+(defrule
+	(goal ResignCountdown YES)
+	(military-population >= 8)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "WAFFLE: Resign countdown cancelled - 8+ military units.")
+)
 
 (defrule
 	(goal ResignCountdown YES)
@@ -144,7 +164,20 @@
 )
 
 ; Chat "WAFFLE: Resign called off - economy and army ..."
-
+(defrule
+	(game-time > 600)
+	(goal Resign YES)
+	(unit-type-count-total UNIT-WORKER >= 10)
+	(nor
+		(hold-holocrons)
+		(hold-koh-ruin)
+	)
+	(military-population >= 5)
+	(building-type-count-total BLDG-MONUMENT == 0)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "WAFFLE: Resign called off - economy and army recovered.")
+)
 
 (defrule
 	(game-time > 600)
@@ -189,6 +222,7 @@
 	)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Resign started. Sending excuse message.")
 	(disable-self)
 )
 
@@ -238,6 +272,7 @@
 	(goal messagestatus msg-NULL)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Resign excuse delivered.")
 	(disable-self)
 )
 
@@ -247,6 +282,7 @@
 	(not (goal messagestatus msg-NULL))
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Resign excuse NOT delivered - message slot overwritten or unhandled.")
 	(disable-self)
 )
 
@@ -290,6 +326,7 @@
 	(goal messagestatus msg-NULL)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Resign message delivered.")
 	(disable-self)
 )
 
@@ -299,6 +336,7 @@
 	(not (goal messagestatus msg-NULL))
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Resign message NOT delivered - message slot overwritten or unhandled.")
 	(disable-self)
 )
 
@@ -478,6 +516,7 @@
 ; (building-type-count BLDG-GOVTCTR == 0) ; possible issues with annex ?
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Resign: buildings cleared.")
 	(disable-self)
 )
 
@@ -555,6 +594,7 @@
 	(goal resign-goal 6)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Resigning now.")
 	(disable-self)
 )
 

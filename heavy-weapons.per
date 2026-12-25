@@ -78,6 +78,7 @@
 	(goal art-upgrade-want YES)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Heavy Artillery wanted.")
 	(disable-self)
 )
 
@@ -85,6 +86,7 @@
 	(goal art-upgrade-hold YES)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Heavy Artillery hold opened (HW training paused).")
 	(disable-self)
 )
 
@@ -97,6 +99,7 @@
 	(research-available ut-artillery-2)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Heavy Artillery waiting: Artillery below p2 (or not LAND).")
 	(disable-self)
 )
 
@@ -110,6 +113,7 @@
 	)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Heavy Artillery waiting: short of 400 carbon / 600 nova.")
 	(disable-self)
 )
 
@@ -117,6 +121,7 @@
 	(research-completed ut-artillery-2)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Heavy Artillery researched.")
 	(disable-self)
 )
 
@@ -370,7 +375,16 @@
 ; =====================================================
 
 ; --- Heavy Artillery: once p2 Artillery is made (upgrade once p2 is made) ---
-
+(defrule
+	(current-age >= tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map LAND)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2)
+	(can-research-with-escrow ut-artillery-2)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "WAFFLE: Heavy Artillery ordered (fallback).")
+)
 
 (defrule
 	(current-age >= tech-level-4)
@@ -384,7 +398,16 @@
 	(research ut-artillery-2)
 )
 
-
+(defrule
+	(current-age >= tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map WATER)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2-water)
+	(can-research-with-escrow ut-artillery-2)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "WAFFLE: Heavy Artillery ordered (fallback).")
+)
 
 (defrule
 	(current-age >= tech-level-4)
@@ -398,7 +421,16 @@
 	(research ut-artillery-2)
 )
 
-
+(defrule
+	(current-age >= tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map ASTEROID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2-asteroid)
+	(can-research-with-escrow ut-artillery-2)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "WAFFLE: Heavy Artillery ordered (fallback).")
+)
 
 (defrule
 	(current-age >= tech-level-4)
@@ -412,7 +444,16 @@
 	(research ut-artillery-2)
 )
 
-
+(defrule
+	(current-age >= tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map HYBRID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2-hybrid)
+	(can-research-with-escrow ut-artillery-2)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "WAFFLE: Heavy Artillery ordered (fallback).")
+)
 
 (defrule
 	(current-age >= tech-level-4)

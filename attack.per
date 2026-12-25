@@ -107,8 +107,13 @@
 
 ; openingstyle is selected by load-random in randomgame.per.
 ; The selected personality file then sets openingstyle itself.
-
-
+(defrule
+	(goal opening-announced NO)
+	(goal openingstyle STYLE-AGGRESSIVE)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "WAFFLE: Personality AGGRESSIVE")
+)
 
 (defrule
 	(goal opening-announced NO)
@@ -120,7 +125,13 @@
 )
 
 ; Chat "WAFFLE: Personality DEFENSIVE" - Defensive
-
+(defrule
+	(goal opening-announced NO)
+	(goal openingstyle STYLE-DEFENSIVE)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "WAFFLE: Personality DEFENSIVE")
+)
 
 (defrule
 	(goal opening-announced NO)
@@ -132,7 +143,13 @@
 )
 
 ; Chat "WAFFLE: Personality RUSH" - Rush
-
+(defrule
+	(goal opening-announced NO)
+	(goal openingstyle STYLE-RUSH)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "WAFFLE: Personality RUSH")
+)
 
 (defrule
 	(goal opening-announced NO)
@@ -1464,7 +1481,14 @@
 
 ; Temporary playtest messages: one hold and one clear per AI per match.
 ; Do not say an attack launched: independent siege/readiness checks still apply.
-
+(defrule
+	(goal attack-strength-debug-phase 0)
+	(goal attack-strength-hold YES)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "ATTACK STRENGTH: LOWER - HOLD")
+	(chat-local "ATTACK STRENGTH: LOWER - HOLD")
+)
 
 (defrule
 	(goal attack-strength-debug-phase 0)
@@ -1474,7 +1498,14 @@
 )
 
 ; Chat "ATTACK STRENGTH: RECOVERED - CLEAR"
-
+(defrule
+	(goal attack-strength-debug-phase 1)
+	(goal attack-strength-hold NO)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "ATTACK STRENGTH: RECOVERED - CLEAR")
+	(chat-local "ATTACK STRENGTH: RECOVERED - CLEAR")
+)
 
 (defrule
 	(goal attack-strength-debug-phase 1)
@@ -3663,7 +3694,14 @@
 )
 
 ; Chat "ATTACK GROUP: LOSSES - REGROUP"
-
+(defrule
+	(goal land-regroup-phase 2)
+	(goal land-regroup-debug 0)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "ATTACK GROUP: LOSSES - REGROUP")
+	(chat-local "ATTACK GROUP: LOSSES - REGROUP")
+)
 
 (defrule
 	(goal land-regroup-phase 2)
@@ -3727,7 +3765,15 @@
 )
 
 ; Chat "ATTACK GROUP: REBUILT - READY"
-
+(defrule
+	(goal land-regroup-debug 1)
+	(goal land-regroup-phase 0)
+	(goal land-attack-policy YES)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "ATTACK GROUP: REBUILT - READY")
+	(chat-local "ATTACK GROUP: REBUILT - READY")
+)
 
 (defrule
 	(goal land-regroup-debug 1)
@@ -5622,7 +5668,22 @@
 #load-if-not-defined DIFFICULTY-EASY
 #load-if-not-defined DIFFICULTY-MODERATE
 ; Counter-attack - TL2
-
+(defrule
+	(goal home-defense-seen 2)
+	(current-age == tech-level-2)
+	(goal aready NO)
+	(goal attacktype NORM)
+	(not (goal special-map WATER))
+	(not (goal openingstyle STYLE-DEFENSIVE))
+	(goal attacksonhold-auto NO)
+	(goal attacksonhold-manual NO)
+	(goal attacksonhold-scn NO)
+	(goal tl2-launch-strength YES)
+	(defend-soldier-count >= land-tl2-wave-aggressive)
+	(goal debug-chat YES)
+=>
+	(chat-local-to-self "ATTACK GROUP: COUNTER-ATTACK")
+)
 
 ; Same facts as the debug chat rule above, without the chat
 (defrule
@@ -5643,7 +5704,24 @@
 )
 
 ; Counter-attack - TL3+
-
+(defrule
+	(goal home-defense-seen 2)
+	(current-age >= tech-level-3)
+	(goal aready NO)
+	(goal attacktype NORM)
+	(not (goal special-map WATER))
+	(goal attacksonhold-auto NO)
+	(goal attacksonhold-manual NO)
+	(goal attacksonhold-scn NO)
+	(goal fortress-siege-hold NO)
+	(goal attack-strength-hold NO)
+	(not (goal land-regroup-phase 2))
+	(goal tl3-mobile-core-ready YES)
+	(defend-soldier-count >= land-rebuild-aggressive)
+	(goal debug-chat YES)
+=>
+	(chat-local-to-self "ATTACK GROUP: COUNTER-ATTACK")
+)
 
 ; Same facts as the debug chat rule above, without the chat
 (defrule
@@ -6317,7 +6395,16 @@
 
 ; Final LAND composition/recovery vetoes run before batch debug and ally signals.
 ; Keep existing readiness queued through the regular 30-second retry path.
-
+(defrule
+	(goal land-attack-policy YES)
+	(goal aready YES)
+	(goal ground-release-state GROUND-CORE-LOW)
+	(goal attack-batch-debug-phase 0)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "ATTACK GROUP: CORE LOW - WAIT")
+	(chat-local "ATTACK GROUP: CORE LOW - WAIT")
+)
 
 (defrule
 	(goal land-attack-policy YES)
@@ -6354,7 +6441,23 @@
 ; Total military and troops already attacking do not satisfy this check.
 #load-if-not-defined MONUMENT-RACE
 ; Chat "ATTACK GROUP: SMALL - WAIT" - TL3+ Rush
-
+(defrule
+	(current-age >= tech-level-3)
+	(goal aready YES)
+	(or
+		(goal special-map LAND)
+		(goal special-map HYBRID)
+	)
+	(not (goal combat-arm AIR))
+	(not (goal combat-arm SEA))
+	(goal openingstyle STYLE-RUSH)
+	(goal ground-release-state GROUND-GATHERING)
+	(goal attack-batch-debug-phase 0)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "ATTACK GROUP: SMALL - WAIT")
+	(chat-local "ATTACK GROUP: SMALL - WAIT")
+)
 
 (defrule
 	(current-age >= tech-level-3)
@@ -6391,7 +6494,23 @@
 )
 
 ; Chat "ATTACK GROUP: SMALL - WAIT" - TL3+ Aggressive
-
+(defrule
+	(current-age >= tech-level-3)
+	(goal aready YES)
+	(or
+		(goal special-map LAND)
+		(goal special-map HYBRID)
+	)
+	(not (goal combat-arm AIR))
+	(not (goal combat-arm SEA))
+	(goal openingstyle STYLE-AGGRESSIVE)
+	(goal ground-release-state GROUND-GATHERING)
+	(goal attack-batch-debug-phase 0)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "ATTACK GROUP: SMALL - WAIT")
+	(chat-local "ATTACK GROUP: SMALL - WAIT")
+)
 
 (defrule
 	(current-age >= tech-level-3)
@@ -6428,7 +6547,23 @@
 )
 
 ; Chat "ATTACK GROUP: SMALL - WAIT" - TL3+ Defensive
-
+(defrule
+	(current-age >= tech-level-3)
+	(goal aready YES)
+	(or
+		(goal special-map LAND)
+		(goal special-map HYBRID)
+	)
+	(not (goal combat-arm AIR))
+	(not (goal combat-arm SEA))
+	(goal openingstyle STYLE-DEFENSIVE)
+	(goal ground-release-state GROUND-GATHERING)
+	(goal attack-batch-debug-phase 0)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "ATTACK GROUP: SMALL - WAIT")
+	(chat-local "ATTACK GROUP: SMALL - WAIT")
+)
 
 (defrule
 	(current-age >= tech-level-3)
@@ -6465,7 +6600,22 @@
 )
 
 ; Chat "ATTACK GROUP: READY" - TL3+
-
+(defrule
+	(current-age >= tech-level-3)
+	(goal aready YES)
+	(or
+		(goal special-map LAND)
+		(goal special-map HYBRID)
+	)
+	(not (goal combat-arm AIR))
+	(not (goal combat-arm SEA))
+	(goal attack-batch-debug-phase 1)
+	(goal ground-release-state GROUND-READY)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "ATTACK GROUP: READY")
+	(chat-local "ATTACK GROUP: READY")
+)
 
 (defrule
 	(current-age >= tech-level-3)

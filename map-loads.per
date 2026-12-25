@@ -857,6 +857,7 @@
 	(cc-players-unit-type-count 0 OBJ-LANDMAP > 0)
 	(goal debug-chat YES)
 =>
+	(chat-local-to-self "WAFFLE: Land map marker detected")
 	(disable-self)
 )
 
@@ -876,6 +877,7 @@
 	(cc-players-unit-type-count 0 OBJ-HYBRIDMAP > 0)
 	(goal debug-chat YES)
 =>
+	(chat-local-to-self "WAFFLE: Hybrid map marker detected")
 	(disable-self)
 )
 
@@ -895,6 +897,7 @@
 	(cc-players-unit-type-count 0 OBJ-WATERMAP > 0)
 	(goal debug-chat YES)
 =>
+	(chat-local-to-self "WAFFLE: Water map marker detected")
 	(disable-self)
 )
 
@@ -914,6 +917,7 @@
 	(cc-players-unit-type-count 0 OBJ-ASTEROIDMAP > 0)
 	(goal debug-chat YES)
 =>
+	(chat-local-to-self "WAFFLE: Asteroid map marker detected")
 	(disable-self)
 )
 
@@ -953,6 +957,7 @@
 	(goal special-map LAND)
 	(goal debug-chat YES)
 =>
+	(chat-local-to-self "WAFFLE: Final map mode LAND")
 	(disable-self)
 )
 
@@ -962,6 +967,7 @@
 	(goal special-map WATER)
 	(goal debug-chat YES)
 =>
+	(chat-local-to-self "WAFFLE: Final map mode WATER")
 	(disable-self)
 )
 
@@ -971,6 +977,7 @@
 	(goal special-map HYBRID)
 	(goal debug-chat YES)
 =>
+	(chat-local-to-self "WAFFLE: Final map mode HYBRID")
 	(disable-self)
 )
 
@@ -980,5 +987,6 @@
 	(goal special-map ASTEROID)
 	(goal debug-chat YES)
 =>
+	(chat-local-to-self "WAFFLE: Final map mode ASTEROID")
 	(disable-self)
 )

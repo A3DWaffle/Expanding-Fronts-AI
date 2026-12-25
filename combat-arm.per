@@ -49,6 +49,7 @@
 	)
 	(goal debug-chat YES)
 =>
+	(chat-local-to-self "WAFFLE: Combat support SEA enabled.")
 	(disable-self)
 )
 
@@ -68,6 +69,7 @@
 	(goal special-map WATER)
 	(goal debug-chat YES)
 =>
+	(chat-local-to-self "WAFFLE: Water map support: air and sealift enabled.")
 	(disable-self)
 )
 
@@ -114,6 +116,7 @@
 	(goal combat-arm TROOP)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Main lineup TROOP")
 	(disable-self)
 )
 
@@ -123,6 +126,7 @@
 	(goal combat-arm TROOP/HW)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Main lineup TROOP/HW")
 	(disable-self)
 )
 
@@ -132,6 +136,7 @@
 	(goal combat-arm STRIKE/HW)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Main lineup STRIKE/HW")
 	(disable-self)
 )
 
@@ -141,6 +146,7 @@
 	(goal combat-arm MECHBALL)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Main lineup MECHBALL")
 	(disable-self)
 )
 
@@ -150,6 +156,7 @@
 	(goal combat-arm DEATHBALL)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Main lineup DEATHBALL")
 	(disable-self)
 )
 
@@ -159,6 +166,7 @@
 	(goal combat-arm AIR)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Main lineup AIR")
 	(disable-self)
 )
 
@@ -168,6 +176,7 @@
 	(goal combat-arm SEA)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Main lineup SEA")
 	(disable-self)
 )
 
@@ -177,6 +186,7 @@
 	(goal support-aircraft YES)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Support AIRCRAFT")
 	(disable-self)
 )
 
@@ -186,6 +196,7 @@
 	(goal support-artillery YES)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Support ARTILLERY")
 	(disable-self)
 )
 
@@ -195,6 +206,7 @@
 	(goal support-assault-mech YES)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Support ASSAULT-MECH")
 	(disable-self)
 )
 
@@ -204,6 +216,7 @@
 	(goal support-grenadiers YES)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Support GRENADIERS")
 	(disable-self)
 )
 
@@ -213,6 +226,7 @@
 	(goal support-masters YES)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Support MASTERS")
 	(disable-self)
 )
 
@@ -222,6 +236,7 @@
 	(goal support-uu YES)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Support UU")
 	(disable-self)
 )
 
@@ -231,6 +246,7 @@
 	(goal support-mounted YES)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Support MOUNTED")
 	(disable-self)
 )
 
@@ -240,6 +256,7 @@
 	(goal support-acklay YES)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Support ACKLAY")
 	(disable-self)
 )
 
@@ -249,6 +266,7 @@
 	(goal support-sea YES)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Support SEA")
 	(disable-self)
 )
 
@@ -258,6 +276,7 @@
 	(goal support-sealift YES)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Support SEALIFT")
 	(disable-self)
 )
 
@@ -267,6 +286,67 @@
 	(goal support-airlift YES)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: Support AIRLIFT")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Support REPEATER"
+(defrule
+	(game-time > 2)
+	(goal support-repeater YES)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "WAFFLE: Support REPEATER")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Support STRIKE"
+(defrule
+	(game-time > 2)
+	(goal support-strike YES)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "WAFFLE: Support STRIKE")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Support DESTROYER"
+(defrule
+	(game-time > 2)
+	(goal support-destroyer YES)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "WAFFLE: Support DESTROYER")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Support APC"
+(defrule
+	(game-time > 2)
+	(goal support-apc YES)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "WAFFLE: Support APC")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Support SAM"
+(defrule
+	(game-time > 2)
+	(goal support-sam YES)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "WAFFLE: Support SAM")
+	(disable-self)
+)
+
+; Chat "WAFFLE: Main lineup NONE PICKED" - no civ matrix rule matched
+(defrule
+	(game-time > 2)
+	(goal combat-arm NOTICE)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "WAFFLE: Main lineup NONE PICKED")
 	(disable-self)
 )
 
@@ -1720,6 +1800,7 @@
 	(goal support-aircraft NO)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: TL3 lane STRIKE MECHS (AA Trooper support)")
 	(disable-self)
 )
 
@@ -1729,6 +1810,7 @@
 	(goal support-aircraft YES)
 	(goal debug-chat YES)
 =>
+	(chat-to-all "WAFFLE: TL3 lane FIGHTERS (Bomber support)")
 	(disable-self)
 )
 

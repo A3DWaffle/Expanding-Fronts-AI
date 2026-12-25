@@ -34,7 +34,7 @@
 
 ; DEBUG CHAT: set to YES to have the AI report its lineup, attack-group state, resign steps
 ; and upgrade holds in chat while testing. Leave NO for normal games.
-(defconst DEBUG-CHAT-SETTING 0) ; 0 = NO, 1 = YES (YES/NO are defined further down)
+(defconst DEBUG-CHAT-SETTING 1) ; 0 = NO, 1 = YES (YES/NO are defined further down)
 
 ; Goal IDs added on top of the original script.
 (defconst MOBILE-RESERVE 2) ; Private value of tl3-mobile-priority, not a new goal slot
@@ -910,54 +910,462 @@
 ; Debug readout: at 0:03, report the engine starting values of the target weights.
 ; sn-soldiers.per sets sn-target-evaluation-siege-weapon only after this readout.
 ; One line per weight, as a range. Runs once, only with DEBUG-CHAT-SETTING 1.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-siege-weapon < 0)
+=>
+	(chat-local "WAFFLE: default target weight siege-weapon = below 0")
+	(chat-to-all "WAFFLE: default target weight siege-weapon = below 0")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-siege-weapon == 0)
+=>
+	(chat-local "WAFFLE: default target weight siege-weapon = 0")
+	(chat-to-all "WAFFLE: default target weight siege-weapon = 0")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-siege-weapon >= 1)
+	(strategic-number sn-target-evaluation-siege-weapon < 10)
+=>
+	(chat-local "WAFFLE: default target weight siege-weapon = 1-9")
+	(chat-to-all "WAFFLE: default target weight siege-weapon = 1-9")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-siege-weapon >= 10)
+	(strategic-number sn-target-evaluation-siege-weapon < 100)
+=>
+	(chat-local "WAFFLE: default target weight siege-weapon = 10-99")
+	(chat-to-all "WAFFLE: default target weight siege-weapon = 10-99")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-siege-weapon >= 100)
+	(strategic-number sn-target-evaluation-siege-weapon < 1000)
+=>
+	(chat-local "WAFFLE: default target weight siege-weapon = 100-999")
+	(chat-to-all "WAFFLE: default target weight siege-weapon = 100-999")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-siege-weapon >= 1000)
+=>
+	(chat-local "WAFFLE: default target weight siege-weapon = 1000+")
+	(chat-to-all "WAFFLE: default target weight siege-weapon = 1000+")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-in-progress < 0)
+=>
+	(chat-local "WAFFLE: default target weight in-progress = below 0")
+	(chat-to-all "WAFFLE: default target weight in-progress = below 0")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-in-progress == 0)
+=>
+	(chat-local "WAFFLE: default target weight in-progress = 0")
+	(chat-to-all "WAFFLE: default target weight in-progress = 0")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-in-progress >= 1)
+	(strategic-number sn-target-evaluation-in-progress < 10)
+=>
+	(chat-local "WAFFLE: default target weight in-progress = 1-9")
+	(chat-to-all "WAFFLE: default target weight in-progress = 1-9")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-in-progress >= 10)
+	(strategic-number sn-target-evaluation-in-progress < 100)
+=>
+	(chat-local "WAFFLE: default target weight in-progress = 10-99")
+	(chat-to-all "WAFFLE: default target weight in-progress = 10-99")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-in-progress >= 100)
+	(strategic-number sn-target-evaluation-in-progress < 1000)
+=>
+	(chat-local "WAFFLE: default target weight in-progress = 100-999")
+	(chat-to-all "WAFFLE: default target weight in-progress = 100-999")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-in-progress >= 1000)
+=>
+	(chat-local "WAFFLE: default target weight in-progress = 1000+")
+	(chat-to-all "WAFFLE: default target weight in-progress = 1000+")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-distance < 0)
+=>
+	(chat-local "WAFFLE: default target weight distance = below 0")
+	(chat-to-all "WAFFLE: default target weight distance = below 0")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-distance == 0)
+=>
+	(chat-local "WAFFLE: default target weight distance = 0")
+	(chat-to-all "WAFFLE: default target weight distance = 0")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-distance >= 1)
+	(strategic-number sn-target-evaluation-distance < 10)
+=>
+	(chat-local "WAFFLE: default target weight distance = 1-9")
+	(chat-to-all "WAFFLE: default target weight distance = 1-9")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-distance >= 10)
+	(strategic-number sn-target-evaluation-distance < 100)
+=>
+	(chat-local "WAFFLE: default target weight distance = 10-99")
+	(chat-to-all "WAFFLE: default target weight distance = 10-99")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-distance >= 100)
+	(strategic-number sn-target-evaluation-distance < 1000)
+=>
+	(chat-local "WAFFLE: default target weight distance = 100-999")
+	(chat-to-all "WAFFLE: default target weight distance = 100-999")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-distance >= 1000)
+=>
+	(chat-local "WAFFLE: default target weight distance = 1000+")
+	(chat-to-all "WAFFLE: default target weight distance = 1000+")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-hitpoints < 0)
+=>
+	(chat-local "WAFFLE: default target weight hitpoints = below 0")
+	(chat-to-all "WAFFLE: default target weight hitpoints = below 0")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-hitpoints == 0)
+=>
+	(chat-local "WAFFLE: default target weight hitpoints = 0")
+	(chat-to-all "WAFFLE: default target weight hitpoints = 0")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-hitpoints >= 1)
+	(strategic-number sn-target-evaluation-hitpoints < 10)
+=>
+	(chat-local "WAFFLE: default target weight hitpoints = 1-9")
+	(chat-to-all "WAFFLE: default target weight hitpoints = 1-9")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-hitpoints >= 10)
+	(strategic-number sn-target-evaluation-hitpoints < 100)
+=>
+	(chat-local "WAFFLE: default target weight hitpoints = 10-99")
+	(chat-to-all "WAFFLE: default target weight hitpoints = 10-99")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-hitpoints >= 100)
+	(strategic-number sn-target-evaluation-hitpoints < 1000)
+=>
+	(chat-local "WAFFLE: default target weight hitpoints = 100-999")
+	(chat-to-all "WAFFLE: default target weight hitpoints = 100-999")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-hitpoints >= 1000)
+=>
+	(chat-local "WAFFLE: default target weight hitpoints = 1000+")
+	(chat-to-all "WAFFLE: default target weight hitpoints = 1000+")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-damage-capability < 0)
+=>
+	(chat-local "WAFFLE: default target weight damage-capability = below 0")
+	(chat-to-all "WAFFLE: default target weight damage-capability = below 0")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-damage-capability == 0)
+=>
+	(chat-local "WAFFLE: default target weight damage-capability = 0")
+	(chat-to-all "WAFFLE: default target weight damage-capability = 0")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-damage-capability >= 1)
+	(strategic-number sn-target-evaluation-damage-capability < 10)
+=>
+	(chat-local "WAFFLE: default target weight damage-capability = 1-9")
+	(chat-to-all "WAFFLE: default target weight damage-capability = 1-9")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-damage-capability >= 10)
+	(strategic-number sn-target-evaluation-damage-capability < 100)
+=>
+	(chat-local "WAFFLE: default target weight damage-capability = 10-99")
+	(chat-to-all "WAFFLE: default target weight damage-capability = 10-99")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-damage-capability >= 100)
+	(strategic-number sn-target-evaluation-damage-capability < 1000)
+=>
+	(chat-local "WAFFLE: default target weight damage-capability = 100-999")
+	(chat-to-all "WAFFLE: default target weight damage-capability = 100-999")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-damage-capability >= 1000)
+=>
+	(chat-local "WAFFLE: default target weight damage-capability = 1000+")
+	(chat-to-all "WAFFLE: default target weight damage-capability = 1000+")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-attack-attempts < 0)
+=>
+	(chat-local "WAFFLE: default target weight attack-attempts = below 0")
+	(chat-to-all "WAFFLE: default target weight attack-attempts = below 0")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-attack-attempts == 0)
+=>
+	(chat-local "WAFFLE: default target weight attack-attempts = 0")
+	(chat-to-all "WAFFLE: default target weight attack-attempts = 0")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-attack-attempts >= 1)
+	(strategic-number sn-target-evaluation-attack-attempts < 10)
+=>
+	(chat-local "WAFFLE: default target weight attack-attempts = 1-9")
+	(chat-to-all "WAFFLE: default target weight attack-attempts = 1-9")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-attack-attempts >= 10)
+	(strategic-number sn-target-evaluation-attack-attempts < 100)
+=>
+	(chat-local "WAFFLE: default target weight attack-attempts = 10-99")
+	(chat-to-all "WAFFLE: default target weight attack-attempts = 10-99")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-attack-attempts >= 100)
+	(strategic-number sn-target-evaluation-attack-attempts < 1000)
+=>
+	(chat-local "WAFFLE: default target weight attack-attempts = 100-999")
+	(chat-to-all "WAFFLE: default target weight attack-attempts = 100-999")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-attack-attempts >= 1000)
+=>
+	(chat-local "WAFFLE: default target weight attack-attempts = 1000+")
+	(chat-to-all "WAFFLE: default target weight attack-attempts = 1000+")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-randomness < 0)
+=>
+	(chat-local "WAFFLE: default target weight randomness = below 0")
+	(chat-to-all "WAFFLE: default target weight randomness = below 0")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-randomness == 0)
+=>
+	(chat-local "WAFFLE: default target weight randomness = 0")
+	(chat-to-all "WAFFLE: default target weight randomness = 0")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-randomness >= 1)
+	(strategic-number sn-target-evaluation-randomness < 10)
+=>
+	(chat-local "WAFFLE: default target weight randomness = 1-9")
+	(chat-to-all "WAFFLE: default target weight randomness = 1-9")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-randomness >= 10)
+	(strategic-number sn-target-evaluation-randomness < 100)
+=>
+	(chat-local "WAFFLE: default target weight randomness = 10-99")
+	(chat-to-all "WAFFLE: default target weight randomness = 10-99")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-randomness >= 100)
+	(strategic-number sn-target-evaluation-randomness < 1000)
+=>
+	(chat-local "WAFFLE: default target weight randomness = 100-999")
+	(chat-to-all "WAFFLE: default target weight randomness = 100-999")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-randomness >= 1000)
+=>
+	(chat-local "WAFFLE: default target weight randomness = 1000+")
+	(chat-to-all "WAFFLE: default target weight randomness = 1000+")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-time-kill-ratio < 0)
+=>
+	(chat-local "WAFFLE: default target weight time-kill-ratio = below 0")
+	(chat-to-all "WAFFLE: default target weight time-kill-ratio = below 0")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-time-kill-ratio == 0)
+=>
+	(chat-local "WAFFLE: default target weight time-kill-ratio = 0")
+	(chat-to-all "WAFFLE: default target weight time-kill-ratio = 0")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-time-kill-ratio >= 1)
+	(strategic-number sn-target-evaluation-time-kill-ratio < 10)
+=>
+	(chat-local "WAFFLE: default target weight time-kill-ratio = 1-9")
+	(chat-to-all "WAFFLE: default target weight time-kill-ratio = 1-9")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-time-kill-ratio >= 10)
+	(strategic-number sn-target-evaluation-time-kill-ratio < 100)
+=>
+	(chat-local "WAFFLE: default target weight time-kill-ratio = 10-99")
+	(chat-to-all "WAFFLE: default target weight time-kill-ratio = 10-99")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-time-kill-ratio >= 100)
+	(strategic-number sn-target-evaluation-time-kill-ratio < 1000)
+=>
+	(chat-local "WAFFLE: default target weight time-kill-ratio = 100-999")
+	(chat-to-all "WAFFLE: default target weight time-kill-ratio = 100-999")
+)
+(defrule
+	(not (goal sn-readout-done YES))
+	(game-time >= 3) ; chat sent on the first pass (0:00) never shows
+	(goal debug-chat YES)
+	(strategic-number sn-target-evaluation-time-kill-ratio >= 1000)
+=>
+	(chat-local "WAFFLE: default target weight time-kill-ratio = 1000+")
+	(chat-to-all "WAFFLE: default target weight time-kill-ratio = 1000+")
+)
 
 (defrule
 	(game-time >= 3)

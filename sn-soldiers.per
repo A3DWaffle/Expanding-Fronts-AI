@@ -1018,9 +1018,24 @@
 )
 
 ; Debug chat (one-shot per transition): rally window opens / closes
+(defrule
+	(goal debug-chat YES)
+	(goal defense-rally 1)
+	(goal cc-retry-wait YES)
+	(strategic-number sn-gather-defense-units == 0)
+	(attack-soldier-count < 1)
+=>
+	(chat-to-all "WAFFLE: CC rally ON - defenders gather at the Command Center")
+)
 
-
-
+(defrule
+	(goal debug-chat YES)
+	(goal defense-rally 1)
+	(not (goal cc-retry-wait YES))
+	(strategic-number sn-gather-defense-units == 1)
+=>
+	(chat-to-all "WAFFLE: CC rally OFF - defenders back to normal")
+)
 
 ; SN sn-gather-defense-units=1 - under attack, while a Command Center is going up
 ; (encyclopedia: 1 lets units defend buildings under construction). cc-retry-wait is YES for

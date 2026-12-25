@@ -72,7 +72,15 @@
 ; every earlier file (troop-center, mech-factory, airbase, ...) spent the nova first and the
 ; 400 carbon / 600 nova upgrade was never bought in 29 min of TL4. Same gates as the
 ; heavy-weapons.per rules, which stay as a fallback for branches that skip this file.
-
+(defrule
+	(current-age >= tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map LAND)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2)
+	(can-research-with-escrow ut-artillery-2)
+	(goal debug-chat YES)
+	=>
+	(chat-to-all "WAFFLE: Heavy Artillery ordered (priority)."))
 
 (defrule
 	(current-age >= tech-level-4)
@@ -85,7 +93,15 @@
 	(release-escrow nova)
 	(research ut-artillery-2))
 
-
+(defrule
+	(current-age >= tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map WATER)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2-water)
+	(can-research-with-escrow ut-artillery-2)
+	(goal debug-chat YES)
+	=>
+	(chat-to-all "WAFFLE: Heavy Artillery ordered (priority)."))
 
 (defrule
 	(current-age >= tech-level-4)
@@ -98,7 +114,15 @@
 	(release-escrow nova)
 	(research ut-artillery-2))
 
-
+(defrule
+	(current-age >= tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map ASTEROID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2-asteroid)
+	(can-research-with-escrow ut-artillery-2)
+	(goal debug-chat YES)
+	=>
+	(chat-to-all "WAFFLE: Heavy Artillery ordered (priority)."))
 
 (defrule
 	(current-age >= tech-level-4)
@@ -111,7 +135,15 @@
 	(release-escrow nova)
 	(research ut-artillery-2))
 
-
+(defrule
+	(current-age >= tech-level-4)
+	(goal support-artillery YES)
+	(goal special-map HYBRID)
+	(unit-type-count-total SIEGE-ARTILLERY-LINE >= TL4-artillery-arm-p2-hybrid)
+	(can-research-with-escrow ut-artillery-2)
+	(goal debug-chat YES)
+	=>
+	(chat-to-all "WAFFLE: Heavy Artillery ordered (priority)."))
 
 (defrule
 	(current-age >= tech-level-4)
@@ -245,12 +277,14 @@
 	(goal aaturret-upgrade-want YES)
 	(goal debug-chat YES)
 	=>
+	(chat-to-all "WAFFLE: Adv AA Turret wanted.")
 	(disable-self))
 
 (defrule
 	(goal aaturret-upgrade-hold YES)
 	(goal debug-chat YES)
 	=>
+	(chat-to-all "WAFFLE: Adv AA Turret hold opened (Research Center research paused).")
 	(disable-self))
 
 (defrule
@@ -261,6 +295,7 @@
 		(metal-amount < 500))
 	(goal debug-chat YES)
 	=>
+	(chat-to-all "WAFFLE: Adv AA Turret waiting: short of 200 carbon / 500 ore.")
 	(disable-self))
 
 

@@ -26,6 +26,15 @@
 	(disable-self)
 )
 
+; Debug: announce when a temple unit successfully claims a holocron.
+(defrule
+	(unit-type-count-total UNIT-JEDIHOLO-LINE > 0)
+	(goal debug-chat YES)
+=>
+	(chat-to-all "252: My holocron!")
+	(disable-self)
+)
+
 ; =====================================================
 ; *** Chapter 1: BUILDINGS ***
 ; =====================================================
