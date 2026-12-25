@@ -334,6 +334,16 @@
 		(defconst NOTWATER 4) 				; used as an override check for maps like Motherlode
 	(defconst blahblahdipolblahblah 51)		; 51-58 are used by ID (not by name) for the treaty diplomacy system. They are not constanted.
 
+	; Research priority: one stage goal per tech level, set per combat-arm in research.per
+	(defconst tl1-research-gate 11)
+	(defconst tl2-research-gate 12)
+	(defconst tl3-research-gate 13)
+	(defconst tl4-research-gate 14)
+		(defconst RESEARCH-PLATINUM 1)
+		(defconst RESEARCH-GOLD 2)
+		(defconst RESEARCH-SILVER 3)
+		(defconst RESEARCH-BRONZE 4)
+
 	; Shared battlefield detection states.
 	; These goals are read by multiple production files, so keep the meanings broad:
 	; - enemyairsighted feeds AA and air-response packages

@@ -192,8 +192,13 @@
 
 (defrule
 	(current-age == tech-level-3)
-	(goal cc-tl3-spine YES)
-	(building-type-count BLDG-MAIN >= 3)
+	(or
+		(goal tl3-mobile-priority MOBILE-RESERVE)
+		(and
+			(goal cc-tl3-spine YES)
+			(building-type-count BLDG-MAIN >= 3)
+		)
+	)
 =>
 	(set-goal tl3-army-escrow YES)
 )
@@ -1206,6 +1211,7 @@
 (defrule
 	(not (goal special-map WATER))
 	(current-age == tech-level-3)
+	(goal cc-tl3-spine YES)
 	(goal hunt-present NO)
 	(goal allowfarm YES)
 	(not (goal buildpause YES))
@@ -1219,6 +1225,7 @@
 (defrule
 	(not (goal special-map WATER))
 	(current-age == tech-level-3)
+	(goal cc-tl3-spine YES)
 	(goal hunt-present NO)
 	(goal allowfarm YES)
 	(not (goal buildpause YES))
@@ -1310,6 +1317,7 @@
 (defrule
 	(not (goal special-map WATER))
 	(current-age == tech-level-3)
+	(goal cc-tl3-spine YES)
 	(goal hunt-present YES)
 	(current-age-time > 180)
 	(goal allowfarm YES)
@@ -1324,6 +1332,7 @@
 (defrule
 	(not (goal special-map WATER))
 	(current-age == tech-level-3)
+	(goal cc-tl3-spine YES)
 	(goal hunt-present YES)
 	(current-age-time > 180)
 	(goal allowfarm YES)
@@ -1436,6 +1445,7 @@
 (defrule
 	(not (goal special-map WATER))
 	(current-age == tech-level-3)
+	(goal cc-tl3-spine YES)
 	(goal allowfarm YES)
 	(not (goal buildpause YES))
 	(idle-farm-count < 5)

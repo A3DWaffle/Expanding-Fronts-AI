@@ -221,20 +221,6 @@
 	(research ut-laser-2)
 )
 
-; ut-laser-3: ASAP for TROOP, TROOP/HW (research plan)
-(defrule
-	(current-age >= tech-level-3)
-	(or
-		(goal combat-arm TROOP)
-		(goal combat-arm TROOP/HW)
-	)
-	(can-research-with-escrow ut-laser-3)
-=>
-	(release-escrow food)
-	(release-escrow nova)
-	(research ut-laser-3)
-)
-
 ; Research Hvy Trooper
 (defrule
 	(current-age >= tech-level-3)
@@ -246,138 +232,36 @@
 	(research ut-laser-3)
 )
 
-; ut-laser-4: TROOP, TROOP/HW once p2 Troopers are made (upgrade once p2 is made)
-(defrule
-	(current-age >= tech-level-4)
-	(or
-		(goal combat-arm TROOP)
-		(goal combat-arm TROOP/HW)
-	)
-	(goal support-repeater YES)
-	(goal special-map LAND)
-	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2)
-	(can-research-with-escrow ut-laser-4)
-=>
-	(release-escrow food)
-	(release-escrow nova)
-	(research ut-laser-4)
-)
-
-(defrule
-	(current-age >= tech-level-4)
-	(or
-		(goal combat-arm TROOP)
-		(goal combat-arm TROOP/HW)
-	)
-	(goal support-repeater YES)
-	(goal special-map WATER)
-	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2-water)
-	(can-research-with-escrow ut-laser-4)
-=>
-	(release-escrow food)
-	(release-escrow nova)
-	(research ut-laser-4)
-)
-
-(defrule
-	(current-age >= tech-level-4)
-	(or
-		(goal combat-arm TROOP)
-		(goal combat-arm TROOP/HW)
-	)
-	(goal support-repeater YES)
-	(goal special-map ASTEROID)
-	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2-asteroid)
-	(can-research-with-escrow ut-laser-4)
-=>
-	(release-escrow food)
-	(release-escrow nova)
-	(research ut-laser-4)
-)
-
-(defrule
-	(current-age >= tech-level-4)
-	(or
-		(goal combat-arm TROOP)
-		(goal combat-arm TROOP/HW)
-	)
-	(goal support-repeater YES)
-	(goal special-map HYBRID)
-	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2-hybrid)
-	(can-research-with-escrow ut-laser-4)
-=>
-	(release-escrow food)
-	(release-escrow nova)
-	(research ut-laser-4)
-)
-
-; Repeater Trooper: Repeater support outside the troop lineups, once p2 is made (support p2)
-(defrule
-	(current-age >= tech-level-4)
-	(goal support-repeater YES)
-	(not (goal combat-arm TROOP))
-	(not (goal combat-arm TROOP/HW))
-	(goal special-map LAND)
-	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2)
-	(can-research-with-escrow ut-laser-4)
-=>
-	(release-escrow food)
-	(release-escrow nova)
-	(research ut-laser-4)
-)
-
-(defrule
-	(current-age >= tech-level-4)
-	(goal support-repeater YES)
-	(not (goal combat-arm TROOP))
-	(not (goal combat-arm TROOP/HW))
-	(goal special-map WATER)
-	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2-water)
-	(can-research-with-escrow ut-laser-4)
-=>
-	(release-escrow food)
-	(release-escrow nova)
-	(research ut-laser-4)
-)
-
-(defrule
-	(current-age >= tech-level-4)
-	(goal support-repeater YES)
-	(not (goal combat-arm TROOP))
-	(not (goal combat-arm TROOP/HW))
-	(goal special-map ASTEROID)
-	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2-asteroid)
-	(can-research-with-escrow ut-laser-4)
-=>
-	(release-escrow food)
-	(release-escrow nova)
-	(research ut-laser-4)
-)
-
-(defrule
-	(current-age >= tech-level-4)
-	(goal support-repeater YES)
-	(not (goal combat-arm TROOP))
-	(not (goal combat-arm TROOP/HW))
-	(goal special-map HYBRID)
-	(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2-hybrid)
-	(can-research-with-escrow ut-laser-4)
-=>
-	(release-escrow food)
-	(release-escrow nova)
-	(research ut-laser-4)
-)
-
 ; Research Repeater Trooper
 (defrule
 	(current-age >= tech-level-4)
-	(goal defense-techs-open YES) ; late for other lineups: core TL4 techs first
-	(not (goal combat-arm TROOP)) ; waits for p2
-	(not (goal combat-arm TROOP/HW))
-	(building-type-count-total BLDG-TRAINTROOPER >= 2) ; was > 3: DEATHBALL builds only 2 (FO)
 	(goal support-repeater YES)
-	(can-research ut-laser-4)
+	(or
+		(and
+			(goal special-map LAND)
+			(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2)
+		)
+		(or
+			(and
+				(goal special-map WATER)
+				(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2-water)
+			)
+			(or
+				(and
+					(goal special-map ASTEROID)
+					(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2-asteroid)
+				)
+				(and
+					(goal special-map HYBRID)
+					(unit-type-count-total UNIT-LASER-LINE >= TL4-trooper-arm-p2-hybrid)
+				)
+			)
+		)
+	)
+	(can-research-with-escrow ut-laser-4)
 =>
+	(release-escrow food)
+	(release-escrow nova)
 	(research ut-laser-4)
 )
 

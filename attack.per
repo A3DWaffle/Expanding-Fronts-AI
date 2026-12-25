@@ -4735,7 +4735,7 @@
 	(goal attacksonhold-manual NO)
 	(goal attacksonhold-scn NO)
 	(game-time > 20)
-	(unit-type-count UNIT-LASER-LINE >= TL2-trooper-core-p3) ; completed units; scales with population cap
+	(unit-type-count UNIT-LASER-LINE >= TL2-trooper-core-p1) ; completed units; scales with population cap
 	(or
 		(unit-type-count UNIT-MOUNTED-LINE >= TL2-mounted-core-p2)
 		(current-age-time > 300) ; do not wait forever on Mounties
@@ -5776,7 +5776,7 @@
 	(not (goal combat-arm AIR))
 	(not (goal combat-arm SEA))
 	(goal openingstyle STYLE-RUSH)
-	(defend-soldier-count < land-tl2-wave-rush)
+	(defend-soldier-count < land-core-spare-2)
 =>
 	(set-goal aready NO)
 	(disable-timer t-attackgroup-alt)

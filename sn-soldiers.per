@@ -37,6 +37,7 @@
 (defrule
 	(strategic-number sn-gather-idle-soldiers-at-center == 0)
 	(goal defense-rally 0)
+	(attack-soldier-count < 1)
 	(not (strategic-number sn-gather-defense-units == 1))
 =>
 	(set-strategic-number sn-gather-defense-units 1)
@@ -1036,6 +1037,13 @@
 (defrule
 	(goal defense-rally 1)
 	(not (goal cc-retry-wait YES))
+	(not (strategic-number sn-gather-defense-units == 0))
+=>
+	(set-strategic-number sn-gather-defense-units 0)
+)
+
+(defrule
+	(attack-soldier-count > 0)
 	(not (strategic-number sn-gather-defense-units == 0))
 =>
 	(set-strategic-number sn-gather-defense-units 0)
